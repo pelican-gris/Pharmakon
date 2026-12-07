@@ -1,0 +1,12 @@
+pub mod corpus;
+pub mod donnee;
+pub mod modele;
+pub mod selection;
+pub mod entite;
+//pub mod lien;
+pub mod registre;
+pub mod champ_entite;
+pub mod carte;
+pub mod relation;
+pub mod champ_modele;
+pub mod formule;

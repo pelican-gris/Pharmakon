@@ -1,0 +1,79 @@
+use super::bibliotheque_calculateur::BibliothequeCalculateur;
+use super::referenceur::referencer;
+use super::contexte::*;
+use super::atomiseur::*;
+use super::calculateur::*;
+
+use crate::calculateur::domaine_validite::VDomaine;
+use crate::corpus::{corpus::Corpus, formule::Formule};
+
+// ici on lit un corpus, identifie les formules et renvoie un calculateur
+pub fn parser(corpus:&mut Corpus) -> Calculateur {
+    let mut calculateur = Calculateur::creer();
+
+    println!("parsing ...");
+    let bibliotheque = BibliothequeCalculateur::generer_base();
+
+    corpus.initialiser_reference_calculateur();
+    // on recupere toutes les formules et leur contexte
+    let formules:Vec<(Formule, Contexte)> = corpus.formules();
+
+    // on les analyses une à une
+    // 1. atomisation
+    // 2. referencement
+    // 3. creation des relations
+    for (formule, contexte) in formules {
+        println!("---------");
+
+        let atomisation = atomiser(formule.formule(), &bibliotheque);
+
+        println!("formule : {}", formule.formule());
+        match atomisation.clone() {
+            Ok(v) => {
+                for a in v {
+                    print!("{} ", a.texte());
+                }
+                println!();
+            },
+            Err(e) => println!("Erreur : {}", e),
+        }
+
+        // maintenant on crée les références
+        if let Ok(atomes) = atomisation {
+            let atomes_references = referencer(atomes, &bibliotheque, contexte, corpus, &mut calculateur);
+            
+            match atomes_references.clone() {
+                Ok(v) => {
+                    for a in &v {
+                        print!("{} ", a.texte());
+                    }
+                    println!();
+
+                    
+                    let resultat = calculateur.integrer_atomes(v, &bibliotheque, corpus);
+                    
+                    // normalement le resultat est vide à ce stade si on est sur ... = ... mais techniquemen t, ça pourrait etre autre-chose
+                    match resultat {
+                        Ok(_refs) => {
+                            
+                        },
+                        Err(e) => println!("Erreur : {}", e),
+                    }
+                },
+                Err(e) => println!("Erreur : {}", e),
+            }
+        }
+    }
+
+    if let Some(d_ts) = corpus.date_debut.en_nombre()
+    && let Some(f_ts) = corpus.date_fin.en_nombre(){
+        let vd = VDomaine::Temporel(d_ts, f_ts);
+        if let Some(pas) = corpus.pas() {
+            calculateur.decrire();
+            calculateur.calculer(&corpus.bibliotheque_unite, &vd, pas);
+            calculateur.decrire();
+        }
+    }
+
+    calculateur
+}
