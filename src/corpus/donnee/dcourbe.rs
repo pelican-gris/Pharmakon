@@ -1,11 +1,8 @@
-use std::collections::{BTreeMap, BTreeSet};
-use std::ops::Range;
+use std::collections::BTreeMap;
 
-use chrono::{DateTime,Utc};
 use serde::{Deserialize, Serialize};
 
 use crate::calculateur::domaine_validite::{ VDomaine};
-use crate::calculateur::operateur_referencement::ActionReferencement::Constant;
 use crate::corpus::donnee::dtexte::DTexte;
 use crate::corpus::donnee::{Donnee, TypeDonnee};
 use crate::corpus::donnee::ddonnee::DDonnee;
@@ -119,7 +116,7 @@ impl DDonnee for DCourbe {
                     let mut fin_self = None;
                     if let Some((ts,_)) = self.enregistrement.last_key_value(){
                         fin_self = Some(*ts);
-                        autre_enr.retain(|k,v| k>ts);
+                        autre_enr.retain(|k,_v| k>ts);
 
                     }
 
@@ -163,7 +160,7 @@ impl DDonnee for DCourbe {
     //fn add(&self, autre:&Donnee, biblio_u:&BibliothequeUnite) -> Option<Donnee>
     fn add(&self, donnee:&Donnee, biblio_u:&BibliothequeUnite, domaine:&VDomaine) -> Option<Donnee> {
         match donnee {
-            Donnee::Nombre(dnombre) => {
+            Donnee::Nombre(_dnombre) => {
                 println!("TODO - dfs");
                 None
             },
@@ -292,7 +289,7 @@ impl DCourbe {
             }
         }
         // si on est sur le dernier point
-        if let Some(point) = self.enregistrement.get(&dt) {
+        if let Some(_point) = self.enregistrement.get(&dt) {
             /*if point.interpolation == Interpolation::Pente {
                 return Some(point.pente);
             }
@@ -408,7 +405,7 @@ impl DCourbe {
         // on calcule une primitive de la fonction entre debut et fin valant zero au depart
         let mut r = DCourbe::creer();
         if let Some(u_s) = &self.unite {
-            let (u_precalc,mut facteur) = u_s.multiplier(&bibliotheque.creer_unite_seconde(), bibliotheque);
+            let (u_precalc,facteur) = u_s.multiplier(&bibliotheque.creer_unite_seconde(), bibliotheque);
             
             //println!("F1 : {}", facteur);
             /*if let Some(fac_2) = bibliotheque.essayer_convertir(1.0,&u_precalc , unite) {
@@ -484,8 +481,8 @@ impl DCourbe {
             
             // de meme s'il faut etendre
             if curseur < fin {
-                if let Some((ts, pc)) = self.enregistrement.range(debut..fin).next(){
-                    if let Some((ts_suivant, suivant)) = self.enregistrement.range(fin..).next()
+                if let Some((_ts, pc)) = self.enregistrement.range(debut..fin).next(){
+                    if let Some((_ts_suivant, _suivant)) = self.enregistrement.range(fin..).next()
                     && let Some(v) = self.valeur((fin+curseur)/2) {
                         cumul_val+=((fin - curseur) as f32) * v * facteur;
                         curseur = fin;
@@ -634,7 +631,7 @@ impl DCourbe {
             r.unite = Some(u);
 
             if let Some(v) = facteur.valeur(){
-                for (ts, enr) in &mut r.enregistrement {
+                for (_ts, enr) in &mut r.enregistrement {
                     enr.valeur *= v * f_conv;
                 }
             }

@@ -1,6 +1,5 @@
-use iced::border::Radius;
 use iced::widget::canvas::{self, Path};
-use iced::{Color, Length, Point, Rectangle, Renderer, Size, Theme, mouse, widget};
+use iced::{Color, Length, Point, Rectangle, Renderer, Theme, mouse, widget};
 
 use crate::calculateur::donnee_calc::DonneeCalc;
 use crate::corpus::corpus::Identifiant;
@@ -76,7 +75,7 @@ pub struct GrapheProgramme<'a> {
 impl<'a> canvas::Program<Message> for GrapheProgramme<'a> {
     type State = EtatGrapheProgamme;
 
-    fn draw(&self, etat: &EtatGrapheProgamme,renderer: &Renderer,_theme: &Theme,bounds: Rectangle,_cursor: mouse::Cursor) -> Vec<canvas::Geometry> {
+    fn draw(&self, _etat: &EtatGrapheProgamme,renderer: &Renderer,_theme: &Theme,bounds: Rectangle,_cursor: mouse::Cursor) -> Vec<canvas::Geometry> {
         let mut frame = canvas::Frame::new(renderer, bounds.size());
         let peinture_fond = canvas::Fill::from(Color::from_rgb(1.0,1.0,1.0));
         frame.fill_rectangle(Point::new(0.0,0.0),bounds.size(), peinture_fond);
@@ -88,7 +87,7 @@ impl<'a> canvas::Program<Message> for GrapheProgramme<'a> {
         
         frame.stroke(&Path::line(Point{x:0.0,y:bounds.height/2.0},Point{x:bounds.width,y:bounds.height/2.0}), gris);
 
-        let mut dec = 0.0;
+        let _dec = 0.0;
         let mut index_couleur = 0;
 
         for i in self.manager.corpus.selection.selection() {
@@ -207,8 +206,8 @@ impl<'a> canvas::Program<Message> for GrapheProgramme<'a> {
 
                             let mut old_p = None;
 
-                            let mut v_max = chemin.iter().map(|(_,v)| *v).fold(f32::MIN, |a,b| a.max(b));
-                            let mut v_min = chemin.iter().map(|(_,v)| *v).fold(f32::MAX, |a,b| a.min(b));
+                            let v_max = chemin.iter().map(|(_,v)| *v).fold(f32::MIN, |a,b| a.max(b));
+                            let v_min = chemin.iter().map(|(_,v)| *v).fold(f32::MAX, |a,b| a.min(b));
 
                             let mut echelle =bounds.height*0.8/ (v_max-v_min);
 

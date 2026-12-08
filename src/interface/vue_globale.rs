@@ -3,7 +3,6 @@
 use crate::{message::message::*, projet::elements_graphiques::*};
 use super::vue_locale::*;
 use crate::application::supervisor::Manager;
-use crate::projet::styles::bouton_sans_fond;
 
 use iced::widget;
 use iced::widget::pane_grid::Configuration;

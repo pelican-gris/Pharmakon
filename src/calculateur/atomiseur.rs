@@ -1,5 +1,4 @@
 
-use crate::calculateur::fonction;
 
 use super::signe::*;
 use super::bibliotheque_calculateur::*;

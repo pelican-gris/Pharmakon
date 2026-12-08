@@ -1,5 +1,5 @@
 use iced::widget::*;
-use iced::{Length, Color};
+use iced::Color;
 
 use crate::application::supervisor::Manager;
 use crate::corpus::corpus::Identifiant;
@@ -8,7 +8,6 @@ use crate::interface::vue_locale::*;
 use crate::message::message::*;
 use crate::projet::elements_graphiques::*
 ;
-use crate::projet::styles::*;
 
 
 #[derive(Clone)]

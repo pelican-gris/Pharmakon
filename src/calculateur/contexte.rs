@@ -54,7 +54,7 @@ fn reference_entite(e:&mut Entite, m:&Modele, t:String, calculateur:&mut Calcula
     if let Some(ce) = m.champs().acceder_attribut(LAttributSelection::ParClef(t.clone())) {
         let mut cp = e.pont_champ_modele_calculateur.clone();
         cp.retain(|(id_c,_)| *id_c == ce.id);
-        if let Some((id_c, id_ref)) = cp.get(0) {
+        if let Some((_id_c, id_ref)) = cp.get(0) {
             return Some(Reference{id:*id_ref, type_donnee:TypeDonneeCalc::Simple(ce.type_valeur.clone())})
         }
         else {

@@ -3,26 +3,26 @@ use crate::{calculateur::{calculateur::Calculateur, domaine_validite::*, donnee_
 pub fn essayer_resoudre_multiplication(calc: &mut Calculateur, args: &Vec<usize>, res: &Vec<usize>, biblio_u:&BibliothequeUnite) {
     if args.len() == 2 && res.len() == 1 {
 
-        if let Some(DonneeCalc::Simple(md_a,Donnee::Nombre(d_a))) = calc.acceder(args[0]) 
-        && let Some(DonneeCalc::Simple(md_b,Donnee::Nombre(d_b))) = calc.acceder(args[1])
-        &&  let Some(DonneeCalc::Simple(md_r,Donnee::Nombre(d_r))) = calc.acceder(res[0]) {
+        if let Some(DonneeCalc::Simple(_md_a,Donnee::Nombre(d_a))) = calc.acceder(args[0]) 
+        && let Some(DonneeCalc::Simple(_md_b,Donnee::Nombre(d_b))) = calc.acceder(args[1])
+        &&  let Some(DonneeCalc::Simple(_md_r,Donnee::Nombre(d_r))) = calc.acceder(res[0]) {
 
             // si on connait les deux premiers
             if d_a.validité().intersection(&d_b.validité()).contient_strictement(&d_r.validité()) {
                 let r = d_a .mul(d_b, biblio_u);
 
-                let d_validite: VDomaine = d_a.validité().intersection(&d_b.validité());
+                let _d_validite: VDomaine = d_a.validité().intersection(&d_b.validité());
 
-                if let Some(DonneeCalc::Simple(md_r_mut,Donnee::Nombre(d_r_mut))) = calc.acceder_mut(res[0]) {
+                if let Some(DonneeCalc::Simple(_md_r_mut,Donnee::Nombre(d_r_mut))) = calc.acceder_mut(res[0]) {
                     d_r_mut.affiner(r, biblio_u);
                     println!("mult ! {:?}", &d_r_mut.valeur());
                 }
             }
         }
 
-        if let Some(DonneeCalc::Simple(md_a,Donnee::Courbe(d_a))) = calc.acceder(args[0]) 
-        && let Some(DonneeCalc::Simple(md_b,Donnee::Courbe(d_b))) = calc.acceder(args[1])
-        &&  let Some(DonneeCalc::Simple(md_r,Donnee::Courbe(d_r))) = calc.acceder(res[0]) {
+        if let Some(DonneeCalc::Simple(_md_a,Donnee::Courbe(d_a))) = calc.acceder(args[0]) 
+        && let Some(DonneeCalc::Simple(_md_b,Donnee::Courbe(d_b))) = calc.acceder(args[1])
+        &&  let Some(DonneeCalc::Simple(_md_r,Donnee::Courbe(d_r))) = calc.acceder(res[0]) {
 
 
             // si on connait mieux les deux premiers que le resultation
@@ -31,9 +31,9 @@ pub fn essayer_resoudre_multiplication(calc: &mut Calculateur, args: &Vec<usize>
                 
                 debug_assert!(debut_calc <= fin_calc, "{} {}", debut_calc, fin_calc);
                 let od_r = d_a.mul(d_b, biblio_u,debut_calc, fin_calc);
-                let d_validite: VDomaine = d_a.validité().intersection(&d_b.validité());
+                let _d_validite: VDomaine = d_a.validité().intersection(&d_b.validité());
                 if let Some(d_r) = od_r
-                && let Some(DonneeCalc::Simple(md_r_mut,Donnee::Courbe(d_r_mut))) = calc.acceder_mut(res[0]) {
+                && let Some(DonneeCalc::Simple(_md_r_mut,Donnee::Courbe(d_r_mut))) = calc.acceder_mut(res[0]) {
                     //md_r_mut.validité = d_validite;
                     d_r_mut.affiner(&Donnee::Courbe(d_r), biblio_u);
                 }

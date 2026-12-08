@@ -110,10 +110,10 @@ impl Donnee {
 
     pub fn gest_unite(&self) -> Option<&dyn PossedeUnite> {
         match self {
-            Donnee::Texte(s) => None,
+            Donnee::Texte(_s) => None,
             Donnee::Nombre(x) => Some(x),
             //Donnee::Vide => String::new(),
-            Donnee::Date(s) => None,
+            Donnee::Date(_s) => None,
             //Donnee::Image(s) => Box::new(s),
             Donnee::Courbe(c) => Some(c),
             Donnee::Probabilité(p) => Some(p),
@@ -122,12 +122,12 @@ impl Donnee {
 
     pub fn gest_maillage(&self) -> Option<&dyn PossedeMaillage> {
         match self {
-            Donnee::Texte(s) => None,
-            Donnee::Nombre(x) => None,
+            Donnee::Texte(_s) => None,
+            Donnee::Nombre(_x) => None,
             //Donnee::Vide => String::new(),
-            Donnee::Date(s) => None,
+            Donnee::Date(_s) => None,
             //Donnee::Image(s) => Box::new(s),
-            Donnee::Courbe(c) => None,
+            Donnee::Courbe(_c) => None,
             Donnee::Probabilité(p) => Some(p),
         }
     }
@@ -135,24 +135,24 @@ impl Donnee {
     pub fn gest_editable_mut(&mut self) -> Option<&mut dyn DEditable> {
         match self {
             Donnee::Texte(s) => Some(s),
-            Donnee::Nombre(x) => None,
+            Donnee::Nombre(_x) => None,
             //Donnee::Vide => String::new(),
-            Donnee::Date(s) => None,
+            Donnee::Date(_s) => None,
             //Donnee::Image(s) => Box::new(s),
-            Donnee::Courbe(c) => None,
-            Donnee::Probabilité(p) => None,
+            Donnee::Courbe(_c) => None,
+            Donnee::Probabilité(_p) => None,
         }
     }
 
     pub fn gest_editable(&self) -> Option<& dyn DEditable> {
         match self {
             Donnee::Texte(s) => Some(s),
-            Donnee::Nombre(x) => None,
+            Donnee::Nombre(_x) => None,
             //Donnee::Vide => String::new(),
-            Donnee::Date(s) => None,
+            Donnee::Date(_s) => None,
             //Donnee::Image(s) => Box::new(s),
-            Donnee::Courbe(c) => None,
-            Donnee::Probabilité(p) => None,
+            Donnee::Courbe(_c) => None,
+            Donnee::Probabilité(_p) => None,
         }
     }
 
@@ -203,7 +203,7 @@ impl Donnee {
             //Donnee::Image(_) => TypeDonnee::Image,
             Donnee::Courbe(_dcourbe) => TypeDonnee::Courbe,
             // TODO : retenir le generateur ?
-            Donnee::Probabilité(dproba) => TypeDonnee::Probabilité(GenerateurTypeDonnee::SansGenerateur),
+            Donnee::Probabilité(_dproba) => TypeDonnee::Probabilité(GenerateurTypeDonnee::SansGenerateur),
         }
     }
 

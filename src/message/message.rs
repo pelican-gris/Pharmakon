@@ -2,7 +2,6 @@
 use crate::corpus::corpus::{Identifiant, IdNom};
 use crate::corpus::donnee::TypeDonnee;
 use crate::corpus::donnee::dcourbe::Interpolation;
-use crate::corpus::entite::Entite;
 //use crate::donnee::selection::Selection;
 use crate::corpus::modele::{Modele, TypeModele};
 use crate::interface::vue_locale::VueType;

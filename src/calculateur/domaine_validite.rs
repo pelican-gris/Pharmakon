@@ -13,7 +13,7 @@ impl VDomaine {
             VDomaine::Temporel(debut_s, fin_s) => {
                 match autre {
                     VDomaine::Temporel(debut_autre, fin_autre) => {
-                        return (debut_s <= debut_autre && fin_s >= fin_autre)
+                        return debut_s <= debut_autre && fin_s >= fin_autre
                     },
                     VDomaine::Neant => true,
                     VDomaine::Univers => false,
@@ -34,7 +34,7 @@ impl VDomaine {
             VDomaine::Temporel(debut_s, fin_s) => {
                 match autre {
                     VDomaine::Temporel(debut_autre, fin_autre) => {
-                        return ((debut_s < debut_autre && fin_s >= fin_autre) || (debut_s <= debut_autre && fin_s > fin_autre))
+                        return (debut_s < debut_autre && fin_s >= fin_autre) || (debut_s <= debut_autre && fin_s > fin_autre)
                     },
                     VDomaine::Neant => true,
                     VDomaine::Univers => false,
@@ -122,7 +122,7 @@ impl VDomaine {
     // ce qui se situe apres autre dans self
     pub(crate) fn droite(&self, autre: &VDomaine) -> VDomaine {
         match self {
-            VDomaine::Temporel(debut, fin) => {
+            VDomaine::Temporel(_debut, fin) => {
                 match autre {
                     VDomaine::Temporel(_, f_a) => {
                         if f_a > fin {

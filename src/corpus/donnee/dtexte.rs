@@ -21,7 +21,7 @@ impl DTexte {
 }
 
 impl DDonnee for DTexte {
-    fn synthese(&self, bibliotheque:&super::unite::BibliothequeUnite, date_actuelle: super::ddate::DDate) -> String {
+    fn synthese(&self, _bibliotheque:&super::unite::BibliothequeUnite, _date_actuelle: super::ddate::DDate) -> String {
         self.texte.clone()
     }
     
@@ -51,19 +51,19 @@ impl DDonnee for DTexte {
         VDomaine::Univers
     }
     
-    fn affiner(&mut self, autre:&super::Donnee, biblio_u:&super::unite::BibliothequeUnite) {
+    fn affiner(&mut self, _autre:&super::Donnee, _biblio_u:&super::unite::BibliothequeUnite) {
         todo!()
     }
     
-    fn add(&self, autre:&super::Donnee, biblio_u:&super::unite::BibliothequeUnite, domaine:&VDomaine) -> Option<super::Donnee> {
+    fn add(&self, _autre:&super::Donnee, _biblio_u:&super::unite::BibliothequeUnite, _domaine:&VDomaine) -> Option<super::Donnee> {
         None
     }
     
-    fn sub(&self, autre:&super::Donnee, biblio_u:&super::unite::BibliothequeUnite, domaine:&VDomaine) -> Option<super::Donnee> {
+    fn sub(&self, _autre:&super::Donnee, _biblio_u:&super::unite::BibliothequeUnite, _domaine:&VDomaine) -> Option<super::Donnee> {
         None
     }
     
-    fn oppose(&self, biblio_u:&super::unite::BibliothequeUnite) -> Option<super::Donnee> {
+    fn oppose(&self, _biblio_u:&super::unite::BibliothequeUnite) -> Option<super::Donnee> {
         None
     }
 }

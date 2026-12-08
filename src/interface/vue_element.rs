@@ -11,7 +11,6 @@ use crate::interface::widget::affichable;
 //use crate::interface::vue_globale::Affichable;
 use crate::message::message::*;
 use crate::corpus::modele::*;
-use crate::projet::styles::*;
 use crate::projet::elements_graphiques::*;
 
 use iced::{Length, Color};

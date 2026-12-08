@@ -2,7 +2,6 @@ use super::calculateur::Calculateur;
 use super::operateur_referencement::ActionReferencement;
 use crate::calculateur::donnee_calc::TypeDonneeCalc;
 use crate::corpus::corpus::Corpus;
-use crate::corpus::donnee::unite::BibliothequeUnite;
 
 use super::contexte::*;
 use super::atomiseur::Atome;

@@ -1,19 +1,12 @@
-use iced::border::Radius;
 use iced::widget::canvas::{self, Path};
-use iced::{Color, Length, Point, Rectangle, Renderer, Size, Theme, mouse, widget};
+use iced::{Color, Length, Point, Rectangle, Renderer, Theme, mouse, widget};
 
-use crate::calculateur::donnee_calc::DonneeCalc;
 use crate::corpus::corpus::Identifiant;
 use crate::corpus::donnee::Donnee;
-use crate::corpus::donnee::dcourbe::PointCourbe;
-use crate::corpus::donnee::ddate::DDate;
-use crate::corpus::donnee::ddonnee::DDonnee;
-use crate::outils::listefloat::EnsembleOrdonneeFloat;
-use crate::projet::elements_graphiques::*;
 use crate::projet::styles;
 use crate::application::supervisor::Manager;
 use crate::interface::vue_locale::{EtatDurableVide, EtatVide, MoteurVL, VueType}; 
-use crate::message::message::{CorpusMessage, LAttributSelection, Message};
+use crate::message::message::{LAttributSelection, Message};
 
 const MARGE_GAUCHE:f32 = 0.0;
 
@@ -23,7 +16,7 @@ pub struct MoteurVueProba {
 }
 
 impl<'de> MoteurVL<'de, EtatVide, EtatDurableVide> for MoteurVueProba {
-    fn afficher_tete<'a>(&self, _pane:iced::widget::pane_grid::Pane, manager:&'a crate::application::supervisor::Manager, _etat:&'a EtatVide, _etat_durable:&'a EtatDurableVide) -> iced::widget::Container<'a, crate::message::message::Message> {
+    fn afficher_tete<'a>(&self, _pane:iced::widget::pane_grid::Pane, _manager:&'a crate::application::supervisor::Manager, _etat:&'a EtatVide, _etat_durable:&'a EtatDurableVide) -> iced::widget::Container<'a, crate::message::message::Message> {
         widget::container(widget::row![])
     }
 
@@ -67,7 +60,7 @@ pub struct GrapheProgramme<'a> {
 impl<'a> canvas::Program<Message> for GrapheProgramme<'a> {
     type State = EtatProbaProgamme;
 
-    fn draw(&self, etat: &EtatProbaProgamme,renderer: &Renderer,_theme: &Theme,bounds: Rectangle,_cursor: mouse::Cursor) -> Vec<canvas::Geometry> {
+    fn draw(&self, _etat: &EtatProbaProgamme,renderer: &Renderer,_theme: &Theme,bounds: Rectangle,_cursor: mouse::Cursor) -> Vec<canvas::Geometry> {
         let mut frame = canvas::Frame::new(renderer, bounds.size());
         let peinture_fond = canvas::Fill::from(Color::from_rgb(1.0,1.0,1.0));
         frame.fill_rectangle(Point::new(0.0,0.0),bounds.size(), peinture_fond);
@@ -79,8 +72,8 @@ impl<'a> canvas::Program<Message> for GrapheProgramme<'a> {
         
         frame.stroke(&Path::line(Point{x:0.0,y:3.0*bounds.height/4.0},Point{x:bounds.width,y:3.0*bounds.height/4.0}), gris);
 
-        let mut dec = 0.0;
-        let mut index_couleur = 0;
+        let _dec = 0.0;
+        let index_couleur = 0;
 
         for i in self.manager.corpus.selection.selection() {
             match i {
@@ -106,8 +99,8 @@ impl<'a> canvas::Program<Message> for GrapheProgramme<'a> {
                             style: canvas::Style::Solid(styles::COULEUR_COURBES[index_couleur%styles::COULEUR_COURBES.len()]),
                             ..canvas::Stroke::default()};
                         
-                        if let Some(t_debut) = self.manager.corpus.date_debut.en_nombre()
-                        && let Some(t_fin) = self.manager.corpus.date_fin.en_nombre() {
+                        if let Some(_t_debut) = self.manager.corpus.date_debut.en_nombre()
+                        && let Some(_t_fin) = self.manager.corpus.date_fin.en_nombre() {
                             match ce.valeur() {
                                 Donnee::Probabilité(dproba) => {
                                     let o_cumul = dproba.cumul_distrib();

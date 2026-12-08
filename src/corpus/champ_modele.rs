@@ -17,7 +17,7 @@ impl Registrable for ChampModele {
         &self.clef
     }
 
-    fn actualiser(&mut self, message:crate::message::message::AttributMessage, _bibliotheque:&BibliothequeUnite, date_actuelle:DDate) {
+    fn actualiser(&mut self, message:crate::message::message::AttributMessage, _bibliotheque:&BibliothequeUnite, _date_actuelle:DDate) {
         match message {
             crate::message::message::AttributMessage::ChangerClef(clef) => self.clef = clef,
             crate::message::message::AttributMessage::ChangerType(td) => self.type_valeur = td,

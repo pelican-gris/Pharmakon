@@ -1,5 +1,3 @@
-use crate::calculateur::operateur::Operateur;
-use crate::calculateur::operations::ooperateur::OOperateur;
 use crate::corpus::donnee::TypeDonnee;
 
 use super::donnee_calc::TypeDonneeCalc;

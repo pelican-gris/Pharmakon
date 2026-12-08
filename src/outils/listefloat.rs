@@ -56,7 +56,7 @@ impl<A:Clone> EnsembleOrdonneeFloat<A> {
         Self{contenu}
     }
     
-    pub(crate) fn map<B:Clone>(&self, mut f: impl FnMut((&A)) -> B) -> EnsembleOrdonneeFloat<B> {
+    pub(crate) fn map<B:Clone>(&self, mut f: impl FnMut(&A ) -> B) -> EnsembleOrdonneeFloat<B> {
         let contenu: BTreeMap<F32, B> = self.contenu.iter().map(|(k,v)| (k.clone(), f(v))).collect();
         EnsembleOrdonneeFloat{contenu}
     }

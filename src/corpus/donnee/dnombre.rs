@@ -47,7 +47,7 @@ impl PossedeUnite for DNombre {
 }
 
 impl DDonnee for DNombre {
-    fn synthese(&self, bibliotheque:&BibliothequeUnite, date_actuelle: super::ddate::DDate) -> String {
+    fn synthese(&self, bibliotheque:&BibliothequeUnite, _date_actuelle: super::ddate::DDate) -> String {
         //self.texte_valeur.clone() +" "+ &self.texte_unite
         let mut r = String::new();
         if let Some(v) = &self.valeur {
@@ -152,7 +152,7 @@ impl DDonnee for DNombre {
         
     }
     
-    fn oppose(&self, biblio_u:&BibliothequeUnite) -> Option<Donnee> {
+    fn oppose(&self, _biblio_u:&BibliothequeUnite) -> Option<Donnee> {
         let mut r = self.clone();
         if let Some(v) = r.valeur {
             r.changer_valeur(-v);

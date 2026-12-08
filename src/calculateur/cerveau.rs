@@ -17,7 +17,7 @@ impl Calculateur {
         r
     }
 
-    pub fn niveau_resolution_unite(&self, domaine:&VDomaine) -> f32 {
+    pub fn niveau_resolution_unite(&self, _domaine:&VDomaine) -> f32 {
         let mut r = 0.0;
         for (_, d) in self.donnees_calc() {
             r+= if !d.unite().is_none() {1.0} else {0.0};
@@ -33,7 +33,7 @@ impl Calculateur {
     }
 
     pub fn controle(&self) {
-        for (id, d) in self.donnees_calc() {
+        for (_id, d) in self.donnees_calc() {
             if let DonneeCalc::Simple(_,Donnee::Courbe(dc)) = d {
                 if let Some((pc_deb,_)) = dc.enregistrement().first_key_value()
                 && let Some((pc_fin,_)) = dc.enregistrement().last_key_value() {
@@ -78,7 +78,7 @@ impl Calculateur {
     pub fn calculer_valeur(&mut self, biblio_u:&BibliothequeUnite, domaine:&VDomaine, pas:i64) {
         println!("debut des calculs");
         let mut score = self.niveau_resolution_domaine(domaine);
-        let mut iter_c = 0;
+        let _iter_c = 0;
 
         loop {
             self.controle();

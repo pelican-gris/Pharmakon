@@ -6,7 +6,7 @@ use crate::corpus::donnee::TypeDonnee;
 use crate::corpus::donnee::Donnee;
 use crate::corpus::donnee::ddonnee::DDonnee;
 use crate::corpus::donnee::dtexte::DTexte;
-use crate::corpus::donnee::unite::{BibliothequeUnite, PossedeUnite};
+use crate::corpus::donnee::unite::BibliothequeUnite;
 use crate::corpus::donnee::dnombre::DNombre;
 use crate::calculateur::domaine_validite::VDomaine;
 
@@ -31,7 +31,7 @@ pub struct DDate {
 
 impl DDonnee for DDate {
     // TODO : a voir si dans en texte, on attend pas la valeur propre
-    fn synthese(&self, bibliotheque:&BibliothequeUnite, date_actuelle: DDate) -> String {
+    fn synthese(&self, _bibliotheque:&BibliothequeUnite, _date_actuelle: DDate) -> String {
         self.texte.clone()
     }
     
@@ -62,7 +62,7 @@ impl DDonnee for DDate {
         if self.valide() {VDomaine::Univers} else {VDomaine::Neant}
     }
     
-    fn affiner(&mut self, autre:&Donnee, biblio_u:&BibliothequeUnite) {
+    fn affiner(&mut self, autre:&Donnee, _biblio_u:&BibliothequeUnite) {
         match autre {
             Donnee::Date(d) => {
                 self.timestamp = d.timestamp;
@@ -72,7 +72,7 @@ impl DDonnee for DDate {
         }
     }
     
-    fn add(&self, autre:&Donnee, biblio_u:&BibliothequeUnite, domaine:&VDomaine) -> Option<Donnee> {
+    fn add(&self, autre:&Donnee, biblio_u:&BibliothequeUnite, _domaine:&VDomaine) -> Option<Donnee> {
         match autre {
             Donnee::Nombre(rhs) => {
                 if let Some(ts_a) = self.en_nombre()
@@ -89,7 +89,7 @@ impl DDonnee for DDate {
         }
     }
     
-    fn sub(&self, autre:&Donnee, biblio_u:&BibliothequeUnite, domaine:&VDomaine) -> Option<Donnee> {
+    fn sub(&self, autre:&Donnee, biblio_u:&BibliothequeUnite, _domaine:&VDomaine) -> Option<Donnee> {
         match autre {
             Donnee::Date(rhs) => {
                 if let Some(ts_a) = self.en_nombre()
@@ -104,7 +104,7 @@ impl DDonnee for DDate {
         }
     }
     
-    fn oppose(&self, biblio_u:&BibliothequeUnite) -> Option<Donnee> {
+    fn oppose(&self, _biblio_u:&BibliothequeUnite) -> Option<Donnee> {
         None
     }
 }

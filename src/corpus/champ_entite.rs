@@ -54,7 +54,7 @@ impl Registrable for ChampEntite {
         match message {
             AttributMessage::ChangerClef (nouvelle_clef) => self.clef = nouvelle_clef,
             AttributMessage::ChangerTexte (nouvelle_val) => {
-                if let Some(mut ge) = self.valeur.gest_editable_mut() {
+                if let Some(ge) = self.valeur.gest_editable_mut() {
                     ge.changer_texte(&nouvelle_val);
                 }
             },
@@ -148,7 +148,7 @@ impl ChampEntite {
                 }
                 else {
                     if let Some(rc) = self.ref_calc 
-                    && let Some(DonneeCalc::Simple(md,Donnee::Nombre(dn) )) = calc.acceder(rc) 
+                    && let Some(DonneeCalc::Simple(_md,Donnee::Nombre(dn) )) = calc.acceder(rc) 
                     && dn.validité() != VDomaine::Neant {
                         if let Some(unite) = dnombre.unite() 
                         && let Some(conversion) = dn.convertir(unite, bibliotheque_unite) {
@@ -169,7 +169,7 @@ impl ChampEntite {
                 }
                 else {
                     if let Some(rc) = self.ref_calc 
-                    && let Some(DonneeCalc::Simple(md,Donnee::Courbe(dc) )) = calc.acceder(rc) 
+                    && let Some(DonneeCalc::Simple(_md,Donnee::Courbe(dc) )) = calc.acceder(rc) 
                     && dc.validité() != VDomaine::Neant {
                         if let Some(unite) = dcourbe.unite() 
                         && let Some(conversion) = dc.convertir(unite, bibliotheque_unite) {

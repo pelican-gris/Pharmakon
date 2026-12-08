@@ -15,7 +15,7 @@ use crate::{corpus::{champ_entite::ChampEntite, donnee::{Donnee, TypeDonnee}}, m
 }*/
 
 pub fn afficher_champ_entite<'a, F:Fn(EntiteMessage) -> Message + 'static + Copy>(
-    identite_e:Identifiant, ce:&ChampEntite, etat_liste_donnees : &'a State<TypeDonnee>, 
+    _identite_e:Identifiant, ce:&ChampEntite, etat_liste_donnees : &'a State<TypeDonnee>, 
     etat_liste_interpolation : &'a State<Interpolation>, f:F) -> Container<'a, Message> {
     let mut colonne:iced::widget::Column<'a,Message> = iced::widget::Column::new().spacing(5.0).padding(5.0);
 

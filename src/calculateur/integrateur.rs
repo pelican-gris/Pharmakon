@@ -1,5 +1,4 @@
 use crate::calculateur::donnee_calc::TypeDonneeCalc;
-use crate::calculateur::signe;
 use crate::corpus::corpus::Corpus;
 
 use super::bibliotheque_calculateur::BibliothequeCalculateur;

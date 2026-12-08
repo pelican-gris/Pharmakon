@@ -262,7 +262,7 @@ impl Corpus {
             Identifiant::Modele(_id) => todo!(),
             Identifiant::Carte(_id) => todo!(),
             Identifiant::NA => todo!(),
-            Identifiant::Attribut(identifiant, _) => todo!(),
+            Identifiant::Attribut(_identifiant, _) => todo!(),
             Identifiant::EntiteDeLien(_, _, _) => todo!(),
         }
     }

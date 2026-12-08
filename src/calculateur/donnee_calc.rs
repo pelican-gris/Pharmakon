@@ -122,11 +122,11 @@ impl DonneeCalc {
     // TODO : por les listes, passer calc pour faire l'intersection des domaines?
     pub fn validité(&self) -> VDomaine {
         match self {
-            DonneeCalc::Simple(meta_donnee_calc, donnee) => donnee.validité(),
-            DonneeCalc::Liste(meta_donnee_calc, items) => VDomaine::Univers,
-            DonneeCalc::Texte(meta_donnee_calc, _) => VDomaine::Univers,
-            DonneeCalc::Nombre(meta_donnee_calc, _) => VDomaine::Univers,
-            DonneeCalc::Vide(meta_donnee_calc) => VDomaine::Neant,
+            DonneeCalc::Simple(_meta_donnee_calc, donnee) => donnee.validité(),
+            DonneeCalc::Liste(_meta_donnee_calc, _items) => VDomaine::Univers,
+            DonneeCalc::Texte(_meta_donnee_calc, _) => VDomaine::Univers,
+            DonneeCalc::Nombre(_meta_donnee_calc, _) => VDomaine::Univers,
+            DonneeCalc::Vide(_meta_donnee_calc) => VDomaine::Neant,
         }
     }
     

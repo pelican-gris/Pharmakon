@@ -1,8 +1,8 @@
-use std::{collections::{BTreeMap, BTreeSet, HashSet}, ops::Index};
+use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::{calculateur::domaine_validite::VDomaine, corpus::donnee::{GenerateurTypeDonnee, TypeDonnee, ddonnee::DDonnee, dnombre::DNombre, unite::{PossedeUnite, Unite}}, outils::listefloat::{EnsembleOrdonneeFloat, ListeOrdonneeFloat}};
+use crate::{calculateur::domaine_validite::VDomaine, corpus::donnee::{GenerateurTypeDonnee, TypeDonnee, ddonnee::DDonnee, dnombre::DNombre, unite::{PossedeUnite, Unite}}, outils::listefloat::EnsembleOrdonneeFloat};
 
 pub trait PossedeMaillage {
     fn maillage(&self) -> Option<Maillage>;
@@ -114,7 +114,7 @@ impl ArbreValeur {
             m2.retirer(0);
 
             let mut rv = Vec::new();
-            for i in 0..*sub {
+            for _i in 0..*sub {
                 rv.push(Self::generer_depuis_structure(m2.clone()));
             }
 
@@ -308,13 +308,13 @@ impl PossedeUnite for DProba {
         &self.unite
     }
 
-    fn changer_unite(&mut self, u:Unite, biblio_u:&super::unite::BibliothequeUnite) {
+    fn changer_unite(&mut self, u:Unite, _biblio_u:&super::unite::BibliothequeUnite) {
         self.unite = Some(u)
     }
 }
 
 impl DDonnee for DProba {
-    fn synthese(&self, bibliotheque:&super::unite::BibliothequeUnite, date_actuelle: super::ddate::DDate) -> String {
+    fn synthese(&self, bibliotheque:&super::unite::BibliothequeUnite, _date_actuelle: super::ddate::DDate) -> String {
         let mut r = String::new();
         if let Some(v) = &self.valeurs
         && let Some(moy) = v.moyenne() {
@@ -327,7 +327,7 @@ impl DDonnee for DProba {
         r
     }
     
-    fn convertir_type(&self, td: super::TypeDonnee, bibliotheque:&super::unite::BibliothequeUnite, date_actuelle:super::ddate::DDate) -> Option<super::Donnee> {
+    fn convertir_type(&self, td: super::TypeDonnee, bibliotheque:&super::unite::BibliothequeUnite, _date_actuelle:super::ddate::DDate) -> Option<super::Donnee> {
         
         if let Some(u) = &self.unite
         && let Some(valeurs) = &self.valeurs
@@ -348,13 +348,13 @@ impl DDonnee for DProba {
         if self.valide() {VDomaine::Univers} else {VDomaine::Neant}
     }
     
-    fn affiner(&mut self, autre:&super::Donnee, biblio_u:&super::unite::BibliothequeUnite) {
+    fn affiner(&mut self, _autre:&super::Donnee, _biblio_u:&super::unite::BibliothequeUnite) {
         
     }
     
-    fn add(&self, autre:&super::Donnee, biblio_u:&super::unite::BibliothequeUnite, domaine:&VDomaine) -> Option<super::Donnee> {
+    fn add(&self, autre:&super::Donnee, _biblio_u:&super::unite::BibliothequeUnite, _domaine:&VDomaine) -> Option<super::Donnee> {
         match autre {
-            super::Donnee::Nombre(dnombre) => {
+            super::Donnee::Nombre(_dnombre) => {
                 todo!();
                 let mut r = self.clone();
 
@@ -366,7 +366,7 @@ impl DDonnee for DProba {
                 }
                 Some(super::Donnee::Probabilité(r))
             },
-            super::Donnee::Probabilité(dproba) => {
+            super::Donnee::Probabilité(_dproba) => {
                 todo!();
                 None
             },
@@ -374,11 +374,11 @@ impl DDonnee for DProba {
         }
     }
     
-    fn sub(&self, autre:&super::Donnee, biblio_u:&super::unite::BibliothequeUnite, domaine:&VDomaine) -> Option<super::Donnee> {
+    fn sub(&self, _autre:&super::Donnee, _biblio_u:&super::unite::BibliothequeUnite, _domaine:&VDomaine) -> Option<super::Donnee> {
         None
     }
     
-    fn oppose(&self, biblio_u:&super::unite::BibliothequeUnite) -> Option<super::Donnee> {
+    fn oppose(&self, _biblio_u:&super::unite::BibliothequeUnite) -> Option<super::Donnee> {
         None
     }
 }
