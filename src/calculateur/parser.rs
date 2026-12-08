@@ -69,9 +69,7 @@ pub fn parser(corpus:&mut Corpus) -> Calculateur {
     && let Some(f_ts) = corpus.date_fin.en_nombre(){
         let vd = VDomaine::Temporel(d_ts, f_ts);
         if let Some(pas) = corpus.pas() {
-            calculateur.decrire();
             calculateur.calculer(&corpus.bibliotheque_unite, &vd, pas);
-            calculateur.decrire();
         }
     }
 
