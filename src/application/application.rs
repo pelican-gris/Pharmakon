@@ -5,7 +5,6 @@ use crate::message::message::*;
 
 use super::supervisor::*;
 
-
 use iced::keyboard::Event::KeyReleased;
 use iced::{
     Event,
@@ -16,8 +15,6 @@ use iced::{
 use iced::{Task, Color};
 
 pub struct Application {
-    //selection:Vec<usize>,
-    //corpus:Corpus,
     supervisor:Supervisor,
 }
 

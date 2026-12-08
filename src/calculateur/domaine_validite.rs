@@ -1,10 +1,3 @@
-
-
-
-/*pub trait PossedeValidite {
-    fn validité(&self) -> VDomaine;
-}*/
-
 // un domaine de validite
 // TODO : introduire les demi-univers
 #[derive(Clone, Eq, PartialEq, Debug)]
@@ -102,14 +95,6 @@ impl VDomaine {
         }
     }
     
-    /*pub(crate) fn creer(debut_timestamp: i64, fin_timestamp: i64) -> Self {
-        Self::Temporel(debut_timestamp, fin_timestamp)
-    }*/
-    
-    /*pub(crate) fn neant() -> VDomaine {
-        Self::Neant
-    }*/
-    
     pub(crate) fn defini(&self) -> bool {
         match self {
             VDomaine::Temporel(_, _) => true,
@@ -166,48 +151,3 @@ impl VDomaine {
         }
     }
 }
-
-/* 
-#[derive(Clone)]
-pub struct PerimetreValidité {
-    // timestamp-timestamp
-    validite_temporelle:VDomaine,
-}
-
-impl PerimetreValidité {
-    pub fn creer() -> Self {
-        Self { validite_temporelle:VDomaine::Neant }
-    }
-
-    pub fn valide_sur(&self, domaine:&VDomaine) -> bool {
-        vt.contient(domaine)
-    }
-    
-    // renvoie la part de domaine qui est valide
-    pub(crate) fn taux_sur(&self, domaine: &VDomaine) -> f32 {
-        vt.taux_intersection(domaine)
-    }
-
-    pub fn contient_strictement(&self, pv: &PerimetreValidité) -> bool {
-        vd_s.contient_strictement(vd_pv)
-    }
-    
-    pub(crate) fn defini(&self) -> bool {
-        match &self.validite_temporelle {
-            Some(_) => true,
-            None => false,
-        }
-    }
-    
-    pub(crate) fn intersection(&self, validité: &PerimetreValidité) -> PerimetreValidité {
-        match &self.validite_temporelle {
-            Some(vd_s) => {
-                match &pv.validite_temporelle {
-                    Some(vd_pv) => PerimetreValidité { validite_temporelle: vd_s.intersection(vd_pv),
-                    None => PerimetreValidité::creer(),
-                }
-            },
-            None => PerimetreValidité::creer(),
-        }
-    }
-}*/

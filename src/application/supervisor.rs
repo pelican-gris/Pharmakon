@@ -8,7 +8,6 @@ use crate::calculateur::calculateur::Calculateur;
 use crate::calculateur::parser;
 use crate::corpus::corpus::Corpus;
 use crate::corpus::donnee::TypeDonnee;
-use crate::corpus::entite::Entite;
 use crate::import::io::{self, Sauvegarde};
 use crate::interface::vue_globale::*;
 use crate::message::message::*;

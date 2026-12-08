@@ -14,10 +14,8 @@ pub fn essayer_resoudre_multiplication(calc: &mut Calculateur, args: &Vec<usize>
                 let d_validite: VDomaine = d_a.validité().intersection(&d_b.validité());
 
                 if let Some(DonneeCalc::Simple(md_r_mut,Donnee::Nombre(d_r_mut))) = calc.acceder_mut(res[0]) {
-                    //md_r_mut.validité = d_validite;
                     d_r_mut.affiner(r, biblio_u);
                     println!("mult ! {:?}", &d_r_mut.valeur());
-                    //println!("autre calcul : {}",v_a * v_b);
                 }
             }
         }

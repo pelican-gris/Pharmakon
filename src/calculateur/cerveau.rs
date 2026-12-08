@@ -10,7 +10,6 @@ impl Calculateur {
     pub fn niveau_resolution_domaine(&self, domaine:&VDomaine) -> f32 {
         let mut r = 0.0;
         for (_, d) in self.donnees_calc() {
-            //if d.metadonnees().validité.valide_sur(domaine) {r+=1;}
             r+= d.validité().taux_intersection(domaine);
             r+= if d.validité().defini() {1.0} else {0.0};
         }
@@ -21,7 +20,6 @@ impl Calculateur {
     pub fn niveau_resolution_unite(&self, domaine:&VDomaine) -> f32 {
         let mut r = 0.0;
         for (_, d) in self.donnees_calc() {
-            //if d.metadonnees().validité.valide_sur(domaine) {r+=1;}
             r+= if !d.unite().is_none() {1.0} else {0.0};
         }
 
@@ -31,12 +29,6 @@ impl Calculateur {
     pub fn decrire(&self) {
         for (id, d) in self.donnees_calc() {
             println!("#{} valide sur {:?}", id , d.validité());
-            /*if *id == 29 {
-                println!("{:?}", d);
-            }*/
-            /*//if d.metadonnees().validité.valide_sur(domaine) {r+=1;}
-            r+= d.metadonnees().validité.taux_intersection(domaine);
-            r+= if d.metadonnees().validité.defini() {1.0} else {0.0};*/
         }
     }
 
@@ -66,7 +58,6 @@ impl Calculateur {
     pub fn calculer_unite(&mut self, biblio_u:&BibliothequeUnite, domaine:&VDomaine, pas:i64) {
         println!("debut du calcul des unités");
         let mut score = self.niveau_resolution_domaine(domaine);
-        let mut iter_c = 0;
 
         loop {
             self.controle();
@@ -77,11 +68,8 @@ impl Calculateur {
 
             let score_t = self.niveau_resolution_unite(domaine);
 
-            //println!("score : {}", score_t);
             if score == score_t {break;}
 
-            //if iter_c > 10 {break;}
-            
             score = score_t;
         }
         println!("fin du calcul des unités");
@@ -101,10 +89,7 @@ impl Calculateur {
 
             let score_t = self.niveau_resolution_domaine(domaine);
 
-            //println!("score : {}", score_t);
             if score == score_t {break;}
-
-            //if iter_c > 10 {break;}
             
             score = score_t;
         }

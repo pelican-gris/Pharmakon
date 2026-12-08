@@ -1,9 +1,5 @@
-use crate::calculateur::domaine_validite::VDomaine;
-use crate::calculateur::donnee_calc::DonneeCalc;
 use crate::corpus::donnee::unite::BibliothequeUnite;
-use crate::corpus::donnee::Donnee;
 use crate::calculateur::calculateur::Calculateur;
-
 
 pub fn essayer_egaliser_unite_tous_egaux(calc: &mut Calculateur, args: &Vec<usize>, res: &Vec<usize>, biblio_u:&BibliothequeUnite) {
     let mut o_u = None;

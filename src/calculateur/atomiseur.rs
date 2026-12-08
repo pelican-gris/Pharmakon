@@ -17,8 +17,6 @@ pub enum Atome {
     // 2 - referencement (normalement à la fin pas de texte)
     Reference(Reference),
     Liste(Vec<Atome>),
-    /*Nombre(f32),
-    Texte(String),*/
 }
 impl Atome {
     pub fn texte(&self) -> String{
@@ -117,13 +115,6 @@ pub fn preparer_sous_structure(formule:&String, bibliotheque : &BibliothequeCalc
     if texte_temp.len() > 0 {
         r.push(Atome::TexteBrut(texte_temp));texte_temp=String::new();
     }
-    /*for c in formule.chars() {
-        if bibliotheque.est_signe(c) {
-            if texte_temp.len() > 0 {
-                r.push(Atome::EnTraitement(texte_temp))
-            }
-        }
-    }*/
 
     Ok(r)
 }

@@ -135,18 +135,11 @@ impl DonneeCalc {
 
 #[derive(Debug)]
 pub struct MetaDonneeCalc {
-    //pub validité:VDomaine,
     pub id:usize,
 }
 
 impl MetaDonneeCalc {
-    pub fn creer(/*validité:VDomaine,*/id:usize) -> Self {
-        Self{/*validité,*/ id}
-
-        
+    pub fn creer(id:usize) -> Self {
+        Self{id}
     }
-    
-    /*pub(crate) fn defini(&self) -> bool {
-        self.validité.defini()
-    }*/
 }
