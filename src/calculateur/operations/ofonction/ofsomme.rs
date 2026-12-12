@@ -28,11 +28,11 @@ pub fn essayer_resoudre_somme(calc: &mut Calculateur, args: &Vec<usize>, res: &V
                     d_validite = VDomaine::Neant;
                 }
             }
-            println!("0");
+
             if d_validite.contient_strictement(&d_r.validité()) {
-                println!("A");
+
                 if let Some(DonneeCalc::Simple(_, dn)) = calc.acceder(ids[0]) {
-                    println!("B");
+
                     let mut d_r = dn.clone();
                     let mut succes = true;
                     for i in 1..ids.len() {
@@ -47,9 +47,7 @@ pub fn essayer_resoudre_somme(calc: &mut Calculateur, args: &Vec<usize>, res: &V
                     }
 
                     if succes {
-                        println!("C");
                         if let Some(DonneeCalc::Simple(_,d_r_mut)) = calc.acceder_mut(res[0]) {
-                            println!("D");
                             //md_r_mut.validité = d_validite;
                             d_r_mut.affiner(&d_r, biblio_u);
                         }

@@ -101,7 +101,6 @@ impl BibliothequeUnite {
         // on rajoute un dernier caractere pour eviter d'avoir a gerer une fin de boucle
         for c in (texte.clone()+"*").chars() {
             if ['/','*'].contains(&c) {
-                //println!("{} {}", texte_unite_elementaire, texte_exposant);
                 if texte_unite_elementaire.len() > 0 {
                     if let Some(ue) = self.unite_elementaire_depuis_texte(&texte_unite_elementaire) {
                         // on enleve les parentheses au besoin

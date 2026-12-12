@@ -120,7 +120,6 @@ impl DDonnee for DNombre {
                     if let Some(cb) = autre.convertir(u_s, biblio_u) {
                         if let Some(va) = self.valeur
                         && let Some(vb) = cb.valeur {
-                            println!("{} + {} = {}",va,vb,va+vb);
                             r.changer_valeur(va+vb);
                         }
                         else {

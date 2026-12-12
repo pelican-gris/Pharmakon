@@ -104,28 +104,9 @@ impl<'a> canvas::Program<Message> for GrapheProgramme<'a> {
                      && let Some(btm) = self.manager.corpus.relations_entre_entites().attribut(*id_a, *id_b)
                      && let Some(e) = btm.get(id_e)
                      && let Some(ce_ref) = e.acceder_attribut(LAttributSelection::ParID(*id_attr)){
-                        //println!("success !!");
                         ceo = Some(ce_ref);
                      }
 
-                    /*if let Identifiant::EntiteDeLien(id_a, id_b, id_e) = id_parent.as_ref() {
-                        println!("A");
-                    }
-                    if let Identifiant::EntiteDeLien(id_a, id_b, id_e) = id_parent.as_ref()
-                    && let Some(btm) = self.manager.corpus.relations_entre_entites().attribut(*id_a, *id_b){
-                        println!("B");
-                    }
-                    if let Identifiant::EntiteDeLien(id_a, id_b, id_e) = id_parent.as_ref()
-                    && let Some(btm) = self.manager.corpus.relations_entre_entites().attribut(*id_a, *id_b)
-                    && let Some(e) = btm.get(id_e) {
-                        println!("C {} {} {}", id_a, id_b, id_e);
-                    }
-                    if let Identifiant::EntiteDeLien(id_a, id_b, id_e) = id_parent.as_ref()
-                    && let Some(btm) = self.manager.corpus.relations_entre_entites().attribut(*id_a, *id_b)
-                    && let Some(e) = btm.get(id_e)
-                    && let Some(ce_ref) = e.acceder_attribut(LAttributSelection::ParID(*id_a)){
-                        println!("D");
-                    }*/
 
                     if let Some(ce) = ceo{
                         let couleur = canvas::Stroke{
@@ -154,19 +135,12 @@ impl<'a> canvas::Program<Message> for GrapheProgramme<'a> {
                                     if dcourbe_l.enregistrement().len() == 0 
                                     && let Some (ref_cal) = ce.ref_calc() {
                                         if let Some(DonneeCalc::Simple(_, Donnee::Courbe(dc))) = self.manager.calc.acceder(ref_cal) {
-                                            //println!("proxy : {} #{}", dc.enregistrement().len(), ref_cal);
                                             dcourbe = dc.clone();
                                         }
                                     }
                                     let mut o_precedent: Option<&PointCourbe> = None;
                                     for (_, point_courbe) in dcourbe.enregistrement() {
-                                        //println!("{} - {}", point_courbe.texte_date(), point_courbe.valeur);
                                         if let Some(precedent) = o_precedent {
-                                            /*let x1 = bounds.width * (precedent.timestamp - t_debut) as f32 / (t_fin - t_debut) as f32;
-                                            let y1 = bounds.height/2.0 - etat.zoom() * precedent.valeur - etat.scroll_vert;
-
-                                            let x2 = bounds.width * (point_courbe.timestamp - t_debut) as f32 / (t_fin - t_debut) as f32;
-                                            let y2 = bounds.height/2.0 - etat.zoom() * point_courbe.valeur - etat.scroll_vert;*/
 
                                             match precedent.interpolation {
                                                 crate::corpus::donnee::dcourbe::Interpolation::Constant => {

@@ -338,17 +338,11 @@ impl DCourbe {
                     pc.pente = pa*pb;
                     r.enregistrement.insert(ts, pc);
                 }
-                else{
-                    //println!("pas ok");
-                }
+
 
             }
         }
         return Some(r);
-        /*}
-        else {
-            DCourbe::creer()
-        }*/
     }
     
 
@@ -407,14 +401,6 @@ impl DCourbe {
         if let Some(u_s) = &self.unite {
             let (u_precalc,facteur) = u_s.multiplier(&bibliotheque.creer_unite_seconde(), bibliotheque);
             
-            //println!("F1 : {}", facteur);
-            /*if let Some(fac_2) = bibliotheque.essayer_convertir(1.0,&u_precalc , unite) {
-                facteur *= fac_2;
-            }
-            else{
-                println!("On ne devrait pas avoir des unités non compatibles");
-            }*/
-            //println!("F2 : {}", facteur);
             // TODO tout privé !
             r.unite = Some(u_precalc);
             r.texte_unite = bibliotheque.unite_en_texte(u_s);
