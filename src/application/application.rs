@@ -5,6 +5,7 @@ use crate::message::message::*;
 
 use super::supervisor::*;
 
+use iced::advanced::widget::Operation;
 use iced::keyboard::Event::KeyReleased;
 use iced::{
     Event,
@@ -52,7 +53,11 @@ impl Application {
             (
                 Event::Keyboard(KeyPressed {key,..}),
                 Status::Ignored,
-            ) => Some(Message::ClavierMessage(ClavierMessage::Presse(key))),
+            ) => {
+
+                
+                Some(Message::ClavierMessage(ClavierMessage::Presse(key)))
+            },
             (
                 Event::Keyboard(KeyReleased {key,..}),
                 Status::Ignored,

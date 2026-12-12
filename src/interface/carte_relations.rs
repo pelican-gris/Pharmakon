@@ -1,5 +1,6 @@
 mod carte_relations_extension;
 
+use iced::advanced::widget::Operation;
 use iced::widget::combo_box::State;
 use iced::{Length, mouse, widget};
 use iced::widget::canvas;
@@ -164,9 +165,9 @@ impl<'a> canvas::Program<Message> for CarteRelationProgramme<'a> {
                                         return Some(widget::Action::publish(Message::CorpusMessage(CorpusMessage::CreerLienEntreBriquesSelectionnees)));
                                     }
                                 },
-                                Key::Named(Named::Delete) => {
+                                /*Key::Named(Named::Delete) => {
                                     return Some(widget::Action::publish(Message::CorpusMessage(CorpusMessage::SupprimerSelection)));
-                                },
+                                },*/
                                 _ => {}
                             };
                         }

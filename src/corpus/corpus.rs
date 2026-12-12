@@ -259,11 +259,11 @@ impl Corpus {
             Identifiant::Lien(id_a, id_b) => {
                 self.relations_entre_entites.supprimer_connexion(id_a, id_b);
             },
-            Identifiant::Modele(_id) => todo!(),
-            Identifiant::Carte(_id) => todo!(),
-            Identifiant::NA => todo!(),
-            Identifiant::Attribut(_identifiant, _) => todo!(),
-            Identifiant::EntiteDeLien(_, _, _) => todo!(),
+            Identifiant::Modele(_id) => {/*TODO!*/},
+            Identifiant::Carte(_id) => {/*TODO!*/},
+            Identifiant::NA => {/*TODO!*/},
+            Identifiant::Attribut(_identifiant, _) => {/*TODO!*/},
+            Identifiant::EntiteDeLien(_, _, _) => {/*TODO!*/},
         }
     }
 

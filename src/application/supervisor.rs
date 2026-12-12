@@ -3,6 +3,7 @@ pub mod metadonnees;
 
 use etat_clavier::*;
 
+use iced::advanced::widget::Operation;
 use metadonnees::MetaDonnees;
 use crate::calculateur::calculateur::Calculateur;
 use crate::calculateur::parser;
@@ -84,7 +85,7 @@ impl Supervisor {
             },
             UIMessage::FocusChamp(_s) => {
                 //return focus(s);
-                println!("FocusChamp outdated");
+                println!("FocusChamp ne devrait plus être utilisé");
             },
             UIMessage::FocusSuivant => {
                 return iced::widget::operation::focus_next();
