@@ -251,51 +251,6 @@ impl Modele {
         self.couleur.b
     }
 
-    /*pub fn champ_principal(&self, e:&Entite) -> String {
-        let mut texte_principal = "".to_string();
-
-        if let Some(champ_principal) = &self.champ_principal {
-            //texte_principal = e.acceder_attribut_texte_ou(e.id_attribut(champ_principal),"".to_string());
-            texte_principal = e.acceder_attribut(LAttributSelection::ParClef(champ_principal.clone())).unwrap_or(&ChampEntite::creer(0, String::new())).valeur().texte();
-            if texte_principal.len() > 50 {
-                texte_principal = texte_principal[..47].to_string()+&"...";
-            }
-        }
-
-        texte_principal
-    }*/
-
-    /*pub fn champ_secondaire(&self, e:&Entite) -> String {
-        let mut texte_secondaire = "".to_string();
-
-        if let Some(champ_secondaire) = &self.champ_secondaire {
-            //texte_secondaire = e.acceder_attribut_texte_ou(e.id_attribut(champ_secondaire),"".to_string());
-            texte_secondaire = e.acceder_attribut(LAttributSelection::ParClef(champ_secondaire.clone())).unwrap_or(&ChampEntite::creer(0, String::new())).valeur().texte();
-
-            if texte_secondaire.len() > 50 {
-                texte_secondaire = texte_secondaire[..47].to_string()+&"...";
-            }
-        }
-
-        texte_secondaire
-    }*/
-
-
-
-    /*pub fn en_texte(&self, e:&Entite) -> String {
-        let cp = self.champ_principal(e);
-        let cs = self.champ_secondaire(e);
-
-        let mut r = cp.clone();
-
-        if cp.len() > 0 && cs.len()>0 {
-            r+=" ";
-        }
-
-        r+= &cs;
-        r
-    }*/
-
     pub fn couleur(&self) -> Color {
         self.couleur
     }

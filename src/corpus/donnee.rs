@@ -156,43 +156,10 @@ impl Donnee {
         }
     }
 
-    /*fn gest_validité(&self) -> Option<&dyn PossedeValidite> {
-        match self {
-            Donnee::Texte(s) => None,
-            Donnee::Nombre(x) => Some(x),
-            //Donnee::Vide => String::new(),
-            Donnee::Date(s) => None,
-            //Donnee::Image(s) => Box::new(s),
-            Donnee::Courbe(c) => Some(c),
-            Donnee::Probabilité(p) => Some(p),
-        }
-    }*/
 
     pub fn synthese(&self, bibliotheque:&BibliothequeUnite, date_actuelle:DDate) -> String {
         self.contenu().synthese(bibliotheque, date_actuelle)
-        /*match self {
-            Donnee::Texte(s) => s.texte().clone(),
-            Donnee::Nombre(x) => x.texte(bibliotheque).clone(),
-            Donnee::Vide => String::new(),
-            Donnee::Date(s) => s.texte().clone(),
-            Donnee::Image(s) => s.to_string(),
-            Donnee::Courbe(c) => c.texte(bibliotheque,date_actuelle),
-            Donnee::Probabilité(p) => p.texte(bibliotheque,date_actuelle),
-        }*/
     }
-
-    /*pub fn changer_texte(&mut self, nouveau_texte:&String, bibliotheque:&BibliothequeUnite) {
-        //self.contenu().changer_texte(nouveau_texte)
-        match self {
-            Donnee::Texte(s) => s.changer_texte(nouveau_texte),
-            Donnee::Nombre(x) => {x.changer_texte_valeur(nouveau_texte, bibliotheque);},
-            Donnee::Vide => {},
-            Donnee::Date(s) => s.changer_texte(nouveau_texte),
-            Donnee::Image(_s) => {},
-            //Donnee::Formule(f) => f.changer_formule(nouveau_texte),
-            Donnee::Courbe(_dcourbe) => {},
-        }
-    }*/
 
     pub fn type_donnee(&self) -> TypeDonnee {
         match self {
@@ -292,47 +259,14 @@ impl DDonnee for Donnee {
     
     fn synthese(&self, bibliotheque:&BibliothequeUnite, date_actuelle:DDate) -> String {
         self.contenu().synthese(bibliotheque, date_actuelle)
-        /*match self {
-            Donnee::Texte(s) => s.texte().clone(),
-            Donnee::Nombre(x) => x.texte(bibliotheque).clone(),
-            Donnee::Vide => String::new(),
-            Donnee::Date(s) => s.texte().clone(),
-            Donnee::Image(s) => s.to_string(),
-            Donnee::Courbe(c) => c.texte(bibliotheque,date_actuelle),
-            Donnee::Probabilité(p) => p.texte(bibliotheque,date_actuelle),
-        }*/
     }
 
     fn valide(&self) -> bool{
         self.contenu().valide()
-        /*match self {
-            Donnee::Texte(_dtexte) => true,
-            Donnee::Nombre(dnombre) => dnombre.valide(),
-            //Donnee::Vide => true,
-            Donnee::Date(ddate) => ddate.valide(),
-            //Donnee::Image(_) => true,
-            Donnee::Courbe(_dcourbe) => true,
-        }*/
     }
 
     fn validité(&self) -> VDomaine {
         self.contenu().validité()
-        /*match self {
-            Donnee::Texte(_dtexte) => VDomaine::Univers,
-            Donnee::Nombre(dnombre) => if dnombre.valide() {VDomaine::Univers} else {VDomaine::Neant},
-            //Donnee::Vide => VDomaine::Univers,
-            Donnee::Date(ddate) => if ddate.valide() {VDomaine::Univers} else {VDomaine::Neant},
-            //Donnee::Image(_) => VDomaine::Univers,
-            Donnee::Courbe(dc) => {
-                if let Some(debut) = dc.debut() 
-                && let Some(fin) = dc.fin() {
-                    VDomaine::Temporel(debut, fin)
-                }
-                else{
-                    VDomaine::Neant
-                }
-            }
-        }*/
     }
     
     fn affiner(&mut self, autre:&Donnee, biblio_u:&BibliothequeUnite) {
@@ -350,34 +284,5 @@ impl DDonnee for Donnee {
     fn oppose(&self, biblio_u:&BibliothequeUnite) -> Option<Donnee> {
         self.contenu().oppose(biblio_u)
     }
-    /*pub fn date(&self) -> Option<DDate> {
-        match self {
-            Donnee::Texte(s) => Some(DDate{texte:s.clone()}),
-            Donnee::Nombre(x) => None,
-            Donnee::Vide => None,
-            Donnee::Date(s) => Some(s.clone()),
-            Donnee::Image(s) => None,
-            Donnee::Formule(f) => None,
-        }
-    }
-
-    pub fn numerique(&self) -> f32 {
-        match self {
-            Donnee::Texte(s) => {
-                match s.parse::<f32>() {
-                    Ok(v) => v,
-                    Err(_) => 0.0,
-                }
-            },
-            Donnee::Nombre(x) => x.valeur,
-            Donnee::Vide => 0.0,
-            Donnee::Date(d) => match d.en_date() {
-                Some(d) => d.timestamp() as f32,
-                None => 0.0,
-            }
-            Donnee::Image(_) => 0.0,
-            Donnee::Formule(f) => 0.0,
-        }
-    }*/
 }
 

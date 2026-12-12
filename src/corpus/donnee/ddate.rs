@@ -123,7 +123,7 @@ impl DDate {
         DDate{texte:date.format("%d/%m/%y %H:%M:%S").to_string(), timestamp:Some(date.timestamp())}
     }
     pub fn demain() -> Self {
-        let date = Local::now().add(TimeDelta::days(1));;
+        let date = Local::now().add(TimeDelta::days(1));
         DDate{texte:date.format("%d/%m/%y %H:%M:%S").to_string(), timestamp:Some(date.timestamp())}
     }
 

@@ -117,26 +117,11 @@ impl ChampEntite {
         self.ref_calc = Some(id_ref);
     }
 
-    /*pub fn visible(&self) -> bool {
-        self.visible
-    }
-    pub fn favori(&self) -> bool {
-        self.favori
-    }*/
     pub fn valeur(&self) -> &Donnee {
         &self.valeur
     }
     
     pub(crate) fn editable(&self) -> bool {
-        /*match &self.valeur {
-            Donnee::Texte(_) => true,
-            Donnee::Nombre(_) => false,
-            //Donnee::Vide => false,
-            Donnee::Date(_) => true,
-            //Donnee::Image(_) => false,
-            Donnee::Courbe(_) => false,
-            Donnee::Probabilité(_) => false,
-        }*/
         self.valeur.gest_editable().is_some()
     }
     
@@ -187,7 +172,4 @@ impl ChampEntite {
             _ => self.valeur.synthese(bibliotheque_unite, date_actuelle)
         }
     }
-    /*pub fn source(&self) -> &String {
-        &self.source
-    }*/
 }

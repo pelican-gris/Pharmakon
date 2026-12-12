@@ -7,14 +7,6 @@ pub struct DTexte {
     texte : String,
 }
 impl DTexte {
-    /*pub(crate) fn texte(&self) -> &String {
-        &self.texte
-    }
-    
-    pub(crate) fn changer_texte(&mut self, nouveau_texte: &String) {
-        self.texte = nouveau_texte.clone();
-    }*/
-    
     pub(crate) fn depuis_texte(texte: String) -> Self {
         Self{texte}
     }
