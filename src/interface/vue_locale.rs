@@ -30,7 +30,7 @@ impl VueType {
     }
 
     pub fn tous() -> Vec<VueType> {
-        vec![VueType::CarteRelation, VueType::DetailElement, VueType::Outliner, VueType::Chrono, VueType::Grapheur, VueType::Proba]
+        vec![VueType::CarteRelation, VueType::DetailElement, VueType::Outliner, VueType::Chrono, VueType::Grapheur/*, VueType::Proba*/]
     }
 }
 

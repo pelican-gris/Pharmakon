@@ -46,9 +46,9 @@ pub fn types_donnees(compte_maillage:usize) -> Vec<TypeDonnee> {
         TypeDonnee::Texte, 
         TypeDonnee::Nombre, 
         TypeDonnee::Date, 
-        TypeDonnee:: Courbe, 
+        TypeDonnee:: Courbe/*, 
         TypeDonnee::Probabilité(GenerateurTypeDonnee::LoiUniforme(compte_maillage)),
-        TypeDonnee::Probabilité(GenerateurTypeDonnee::SansGenerateur)]
+        TypeDonnee::Probabilité(GenerateurTypeDonnee::SansGenerateur)*/]
 }
 
 impl std::fmt::Display for TypeDonnee {
