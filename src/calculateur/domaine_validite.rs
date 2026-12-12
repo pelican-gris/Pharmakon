@@ -8,7 +8,7 @@ pub enum VDomaine {
 }
 
 impl VDomaine {
-    pub fn contient(&self, autre:&VDomaine) -> bool {
+    /*pub fn contient(&self, autre:&VDomaine) -> bool {
         match self {
             VDomaine::Temporel(debut_s, fin_s) => {
                 match autre {
@@ -27,7 +27,7 @@ impl VDomaine {
             },
             VDomaine::Univers => true,
         }
-    }
+    }*/
 
     pub fn contient_strictement(&self, autre:&VDomaine) -> bool {
         match self {

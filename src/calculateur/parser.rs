@@ -8,7 +8,8 @@ use crate::calculateur::domaine_validite::VDomaine;
 use crate::corpus::{corpus::Corpus, formule::Formule};
 
 // ici on lit un corpus, identifie les formules et renvoie un calculateur
-pub fn parser(corpus:&mut Corpus) -> Calculateur {
+/// generer_calculateur est la fonction d'entrée pour lancer la création d'un Calculateur resolu.
+pub fn generer_calculateur(corpus:&mut Corpus) -> Calculateur {
     let mut calculateur = Calculateur::creer();
 
     println!("parsing ...");

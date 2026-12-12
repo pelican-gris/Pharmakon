@@ -8,20 +8,21 @@ use crate::corpus::modele::Modele;
 use crate::corpus::{corpus::Corpus, registre::Registrable};
 use crate::message::message::LAttributSelection;
 
+/// le Contexte permet de savoir où l'utilisateur veut que l'on se situe lorsqu'il fait appel à un nom de champ dans une fonction. Des operateurs spéciaux (operteurs de référencements) permettent de modifier ce contexte au cours d'une formule.
 #[derive(Clone)]
 pub enum Contexte {
     Entite(usize),
     EntiteLien(usize, usize, usize)
 }
 
-impl Contexte {
+/*impl Contexte {
     pub fn texte(&self) -> String {
         match self {
             Contexte::Entite(id) => id.to_string(),
             Contexte::EntiteLien(id_a, id_b, id_e) => format!("{} - {} - {}", id_a, id_b, id_e),
         }
     }
-}
+}*/
 
 #[derive(Clone)]
 pub struct Reference{

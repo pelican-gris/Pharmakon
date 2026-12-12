@@ -136,7 +136,7 @@ impl Manager {
                 match cm {
                     ClavierMessage::Presse(key) => {
                         match key {
-                            Key::Named(Named::F5) => {self.calc = parser::parser(&mut self.corpus)},
+                            Key::Named(Named::F5) => {self.calc = parser::generer_calculateur(&mut self.corpus)},
                             Key::Named(Named::Control) => {self.etat_clavier.ctrl_presse = true;},
                             Key::Named(Named::Alt) => {self.etat_clavier.alt_presse = true;},
                             Key::Named(Named::Shift) => {self.etat_clavier.shift_presse = true;},

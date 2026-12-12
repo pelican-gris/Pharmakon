@@ -35,6 +35,7 @@ impl VueType {
 }
 
 // ce qui peut etre reellement enregistré comme info
+/// un EVDS encapsule un Etat Durable c'est à dire l'Etat d'un widget qui a voction à être enregistré
 #[derive(Clone, Serialize, Deserialize)]
 pub enum EVDS {
     EtatDurableCarteRelation(EtatDurableCarteRelation),

@@ -60,7 +60,7 @@ impl<A:Nomable> ONomable for Option<A> {
     }
 }
 
-
+/// contient toutes les données renseignées par l'utilisateur. Ne se modifie qu'à travers des messages.
 #[derive(Clone, Serialize, Deserialize)]
 pub struct Corpus {
     modeles:BTreeMap<usize,Modele>,

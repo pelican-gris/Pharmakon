@@ -15,18 +15,19 @@ use iced::{
 };
 use iced::{Task, Color};
 
+/// Les données de l'application, déléguées à un objet supervisor
 pub struct Application {
     supervisor:Supervisor,
 }
 
 impl Application {
     pub fn creer() -> Self{
-        let mut corpus = Corpus::creer();
+        let corpus = Corpus::creer();
 
-        corpus.actualiser(CorpusMessage::ImporterModele(projet::modele_individu()));
+        /*corpus.actualiser(CorpusMessage::ImporterModele(projet::modele_individu()));
         corpus.actualiser(CorpusMessage::ImporterModele(projet::modele_entreprise()));
         corpus.actualiser(CorpusMessage::ImporterModele(projet::modele_lien_proprietaire()));
-        corpus.actualiser(CorpusMessage::ImporterModele(projet::modele_lien_filiale()));
+        corpus.actualiser(CorpusMessage::ImporterModele(projet::modele_lien_filiale()));*/
 
         Application{supervisor:Supervisor::creer(corpus)}
     }

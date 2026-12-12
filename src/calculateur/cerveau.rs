@@ -6,6 +6,7 @@ use super::domaine_validite::*;
 
 use super::calculateur::Calculateur;
 
+/// fonction d'implementation du calculateur
 impl Calculateur {
     pub fn niveau_resolution_domaine(&self, domaine:&VDomaine) -> f32 {
         let mut r = 0.0;
