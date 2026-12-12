@@ -153,7 +153,9 @@ impl Manager {
                                 }
                             },
 
-                            
+                            Key::Named(Named::Delete) => {
+                                return Task::done(Message::CorpusMessage(CorpusMessage::SupprimerSelection));
+                            },
                             _ => {}
                         }
                     },
