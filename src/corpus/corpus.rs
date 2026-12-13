@@ -93,7 +93,7 @@ pub struct Corpus {
 
 impl Corpus {
     pub fn creer() -> Self {
-        let blb = BibliothequeUnite::generer_base();
+        let biblio = BibliothequeUnite::generer_base();
 
         Corpus { 
             selection:Selection::creer(), 
@@ -108,8 +108,8 @@ impl Corpus {
             date_fin:DDate::demain(),
             relation_carte:Relation::creer(),
             relations_entre_entites:Relation::creer(),
-            bibliotheque_unite:blb.clone(),
-            pas_de_temps: DNombre::creer(10.0, blb.creer_unite_seconde(), &blb),
+            bibliotheque_unite:biblio.clone(),
+            pas_de_temps: DNombre::creer(Some(10.0), Some(biblio.creer_unite_seconde()), &biblio),
             compte_maillage:0,
         }
     }

@@ -234,7 +234,7 @@ pub struct UniteElementaire {
 
 
 
-#[derive(Debug, Clone,Serialize, Deserialize)]
+#[derive(Debug, Clone,Serialize, Deserialize, Eq, PartialEq)]
 // enfin les unités qui ont une combinaison d'eunité elementaire
 pub struct Unite {
     // ex [(km_id,1), (h_id,-1)] pour des km/h

@@ -65,6 +65,7 @@ impl DDonnee for DNombre {
             TypeDonnee::Texte => {
                 Some(Donnee::Texte(DTexte::depuis_texte(self.synthese(bibliotheque, date_actuelle))))
             },
+
             TypeDonnee::Nombre => {
                 Some(Donnee::Nombre(self.clone()))
             },
@@ -111,6 +112,7 @@ impl DDonnee for DNombre {
     }
     
     fn add(&self, a:&Donnee, biblio_u:&BibliothequeUnite, domaine:&VDomaine) -> Option<Donnee> {
+        println!("somme");
         match a {
             Donnee::Nombre(autre) => {
                 if let Some(u_s) = &self.unite()
@@ -166,7 +168,6 @@ impl DDonnee for DNombre {
 
 impl DEditable for DNombre {
     fn changer_texte(&mut self, s:&String) {
-        println!("chagnement de texte ! {}",s.clone());
         self.changer_texte_valeur(s);
     }
     
@@ -188,12 +189,22 @@ impl DNombre {
         Self{texte_valeur : String::new(), texte_unite:String::new(), valeur:None, unite:None}
     }
 
-    pub(crate) fn creer(valeur: f32, unite:Unite, bibliotheque:&BibliothequeUnite) -> Self {
-        Self{texte_valeur : Self::texte_val_unite(valeur, unite.clone(), bibliotheque), texte_unite:bibliotheque.unite_en_texte(&unite), valeur:Some(valeur), unite:Some(unite)}
+    pub(crate) fn creer(valeur: Option<f32>, unite:Option<Unite>, bibliotheque:&BibliothequeUnite) -> Self {
+        // ul n'est utilisé que pour générer les chaines de textes, etc...
+        let mut texte_valeur = String::new();
+        let mut texte_unite = String::new();
+
+        if let Some(ur) = unite.clone()
+        && let Some(v) = valeur.clone() {
+            texte_valeur = Self::texte_val_unite(v, ur.clone(), bibliotheque);
+            texte_unite = bibliotheque.unite_en_texte(&ur);
+        }
+        Self{texte_valeur, texte_unite, valeur, unite}
     }
+
     
     pub(crate) fn depuis_texte(s: &String, bibliotheque:&BibliothequeUnite) -> Option<Self> {
-        let mut r = DNombre::creer(0.0, Unite::creer(), bibliotheque);
+        let mut r = DNombre::creer(None, Some(Unite::creer()), bibliotheque);
         let success = r.changer_texte_valeur(s);
 
         match success {
@@ -244,7 +255,7 @@ impl DNombre {
         if let Some(v) = self.valeur
         && let Some(u_s) = &self.unite
         && let Some(nv) = biblio_u.essayer_convertir(v, u_s, u) {
-            return Some(Self::creer(nv, u.clone(), biblio_u))
+            return Some(Self::creer(Some(nv), Some(u.clone()), biblio_u))
         }
         None
     }
@@ -252,9 +263,9 @@ impl DNombre {
     pub(crate) fn inverse(&self, biblio_u:&BibliothequeUnite) -> Self {
         if let Some(u_s) = &self.unite {
             match self.valeur {
-                Some(v) => DNombre::creer(1.0/v, u_s.inverse(), biblio_u),
+                Some(v) => DNombre::creer(Some(1.0/v), Some(u_s.inverse()), biblio_u),
                 None => {
-                    let mut r = DNombre::creer(0.0, u_s.inverse(), biblio_u);
+                    let mut r = DNombre::creer(None, Some(u_s.inverse()), biblio_u);
                     r.valeur = None;
 
                     r
@@ -279,7 +290,7 @@ impl DNombre {
 
 impl DNombre {
     pub fn mul(&self, rhs: &Self, biblio_u:&BibliothequeUnite) -> DNombre {
-        let mut d_r_mut = DNombre::creer(0.0, Unite::creer(), biblio_u);
+        let mut d_r_mut = DNombre::creer(None, Some(Unite::creer()), biblio_u);
 
         if let Some(ua) = self.unite().clone()
         && let Some(ub) = rhs.unite().clone() {

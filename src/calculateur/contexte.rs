@@ -59,7 +59,8 @@ fn reference_entite(e:&mut Entite, m:&Modele, t:String, calculateur:&mut Calcula
             return Some(Reference{id:*id_ref, type_donnee:TypeDonneeCalc::Simple(ce.type_valeur.clone())})
         }
         else {
-            let id_ref = calculateur.ajouter_ref(Donnee::creer(ce.type_valeur.clone(), biblio_u));
+            // comment transite les unités ici ?
+            let id_ref = calculateur.ajouter_ref(Donnee::creer(ce.type_valeur.clone(), biblio_u, None));
             e.pont_champ_modele_calculateur.push((ce.id, id_ref));
             return Some(Reference{id:id_ref, type_donnee:TypeDonneeCalc::Simple(ce.type_valeur.clone())})
         }

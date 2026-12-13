@@ -177,8 +177,8 @@ impl DDonnee for DCourbe {
                 && let Some(u_ar) = &autre_raw.unite
                 && biblio_u.grandeur(u_s) == biblio_u.grandeur(u_ar) {
                     if let Some(autre) = autre_raw.convertir(u_s, biblio_u) {
-                        let mut r = DCourbe::creer();
-                        r.unite = self.unite.clone();
+                        let mut r = DCourbe::creer(self.unite.clone());
+
                         let mut enr_fus:Vec<i64> = self.enregistrement.iter().filter(|(k,_)| domaine.contient_instant(**k)).map(|(k,_)| *k).collect();
                         enr_fus.append(&mut autre.enregistrement.iter().filter(|(k,_)| domaine.contient_instant(**k)).map(|(k,_)| *k).collect());
 
@@ -235,11 +235,11 @@ impl DDonnee for DCourbe {
 }
 
 impl DCourbe {
-    pub fn creer() -> Self {
+    pub fn creer(unite:Option<Unite>) -> Self {
         Self { 
             texte_unite: String::new(), 
             enregistrement: BTreeMap::new(), 
-            unite: None,
+            unite,
             texte_unite_valide:true }
     }
 
@@ -317,7 +317,7 @@ impl DCourbe {
 
     pub fn mul(&self, autre:&DCourbe, biblio_u:&BibliothequeUnite, debut :i64, fin:i64) -> Option<DCourbe> {
         debug_assert!(debut<=fin);
-        let mut r = DCourbe::creer();
+        let mut r = DCourbe::creer(None);
 
         if let Some(u_s) = &self.unite
         && let Some(u_a) = &autre.unite {
@@ -373,7 +373,7 @@ impl DCourbe {
     }
 
     pub fn convertir(&self, u:&Unite, biblio_u:&BibliothequeUnite) -> Option<Self> {
-        let mut r = DCourbe::creer();
+        let mut r = DCourbe::creer(None);
         if let Some(u_s) = &self.unite {
             r.unite = Some(u_s.clone());
         
@@ -401,7 +401,7 @@ impl DCourbe {
     pub fn primitive(&self, val_init:f32,/*  unite:&Unite,*/ debut:i64, fin:i64, pas : i64, bibliotheque:&BibliothequeUnite) -> Self {
         debug_assert!(debut<=fin);
         // on calcule une primitive de la fonction entre debut et fin valant zero au depart
-        let mut r = DCourbe::creer();
+        let mut r = DCourbe::creer(None);
         if let Some(u_s) = &self.unite {
             let (u_precalc,facteur) = u_s.multiplier(&bibliotheque.creer_unite_seconde(), bibliotheque);
             
@@ -499,7 +499,7 @@ impl DCourbe {
     pub(crate) fn avance(&self, debut: i64, fin: i64, pas: i64, bibliotheque: &BibliothequeUnite) -> DCourbe {
         debug_assert!(debut<=fin);
         // on calcule une primitive de la fonction entre debut et fin valant zero au depart
-        let mut r = DCourbe::creer();
+        let mut r = DCourbe::creer(None);
         r.unite = self.unite.clone();
         if let Some(ru) = &r.unite{
             r.texte_unite = bibliotheque.unite_en_texte(ru);

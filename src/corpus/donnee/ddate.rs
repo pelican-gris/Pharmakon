@@ -44,7 +44,7 @@ impl DDonnee for DDate {
             },
             TypeDonnee::Nombre => {
                 match self.en_date() {
-                    Some(d) => Some(Donnee::Nombre(DNombre::creer(d.timestamp() as f32, bibliotheque.creer_unite_seconde(), bibliotheque))),
+                    Some(d) => Some(Donnee::Nombre(DNombre::creer(Some(d.timestamp() as f32), Some(bibliotheque.creer_unite_seconde()), bibliotheque))),
                     None => None,
                 }
             },
@@ -95,7 +95,7 @@ impl DDonnee for DDate {
             Donnee::Date(rhs) => {
                 if let Some(ts_a) = self.en_nombre()
                 && let Some(ts_b) = rhs.en_nombre() {
-                    Some(Donnee::Nombre(DNombre::creer((ts_a - ts_b) as f32, biblio_u.creer_unite_seconde(), biblio_u)))
+                    Some(Donnee::Nombre(DNombre::creer(Some((ts_a - ts_b) as f32), Some(biblio_u.creer_unite_seconde()), biblio_u)))
                 }
                 else {
                     None

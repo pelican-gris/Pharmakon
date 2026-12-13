@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use super::donnee::Donnee;
 
-use crate::{calculateur::{calculateur::Calculateur, domaine_validite::VDomaine, donnee_calc::DonneeCalc}, corpus::{donnee::{ddate::DDate, ddonnee::DDonnee, dtexte::DTexte, unite::{BibliothequeUnite, PossedeUnite}}, registre::Registrable}, message::message::AttributMessage};
+use crate::{calculateur::{calculateur::Calculateur, domaine_validite::VDomaine, donnee_calc::DonneeCalc}, corpus::{donnee::{ddate::DDate, ddonnee::DDonnee, dtexte::DTexte, unite::{BibliothequeUnite, PossedeUnite, Unite}}, registre::Registrable}, message::message::AttributMessage};
 
 #[derive(Clone, Serialize, Deserialize)]
 pub struct ChampEntite {
@@ -63,7 +63,7 @@ impl Registrable for ChampEntite {
             AttributMessage::ChangerType(type_donnee) =>{
                 match self.valeur.convertir_type(type_donnee.clone(), bibliotheque, date_actuelle) {
                     Some(v) => self.valeur = v,
-                    None => self.valeur = Donnee::creer(type_donnee, bibliotheque),
+                    None => self.valeur = Donnee::creer(type_donnee, bibliotheque, Some(Unite::creer())),
                 }
             },
             AttributMessage::ChangerUnite(texte) => {

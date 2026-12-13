@@ -12,7 +12,6 @@ pub fn essayer_resoudre_addition(calc: &mut Calculateur, args: &Vec<usize>, res:
             if d_a.validité().intersection(&d_b.validité()).contient_strictement(&d_r.validité()) {
                 let domaine = d_a.validité().intersection(&d_b.validité()).droite(&d_r.validité());
                 let od_r = d_a.add(d_b, biblio_u, &domaine);
-
                 if let Some(d_r) = od_r
                 && let Some(DonneeCalc::Simple(_,d_r_mut)) = calc.acceder_mut(res[0]) {
                     //md_r_mut.validité = d_validite;

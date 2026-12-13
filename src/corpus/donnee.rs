@@ -164,7 +164,7 @@ impl Donnee {
     pub fn type_donnee(&self) -> TypeDonnee {
         match self {
             Donnee::Texte(_) => TypeDonnee::Texte,
-            Donnee::Nombre(_dnombre) => TypeDonnee::Nombre,
+            Donnee::Nombre(dnombre) => TypeDonnee::Nombre,
             //Donnee::Vide => TypeDonnee::Vide,
             Donnee::Date(_ddate) => TypeDonnee::Date,
             //Donnee::Image(_) => TypeDonnee::Image,
@@ -175,15 +175,15 @@ impl Donnee {
     }
 
     // o_id sert à donner un id à la dimension de fond de la probabilité generée
-    pub(crate) fn creer(type_donnee: TypeDonnee,  bibliotheque:&BibliothequeUnite) -> Donnee {
+    pub(crate) fn creer(type_donnee: TypeDonnee,  bibliotheque:&BibliothequeUnite, unite:Option<Unite>) -> Donnee {
         match type_donnee {
             TypeDonnee::Texte => Donnee::Texte(DTexte::depuis_texte(String::new())),
-            TypeDonnee::Nombre => Donnee::Nombre(DNombre::creer(0.0, Unite::creer(), bibliotheque)),
+            TypeDonnee::Nombre => Donnee::Nombre(DNombre::creer(None, unite, bibliotheque)),
             //TypeDonnee::Vide => Donnee::Vide,
             TypeDonnee::Date => Donnee::Date(DDate::aujourdhui()),
             //TypeDonnee::Image => Donnee::Image(String::new()),
             //TypeDonnee::NA => Donnee::Vide,
-            TypeDonnee::Courbe => Donnee::Courbe(DCourbe::creer()),
+            TypeDonnee::Courbe => Donnee::Courbe(DCourbe::creer(unite)),
             TypeDonnee::Probabilité(generateur_type_donnee) => Donnee::Probabilité(DProba::creer(generateur_type_donnee)),
         }
     }

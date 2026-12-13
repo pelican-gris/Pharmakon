@@ -333,7 +333,7 @@ impl DDonnee for DProba {
         && let Some(valeurs) = &self.valeurs
         && let Some(moy) = valeurs.moyenne() {
             match td {
-                TypeDonnee::Nombre => Some(super::Donnee::Nombre(DNombre::creer(moy, u.clone(), bibliotheque))),
+                TypeDonnee::Nombre => Some(super::Donnee::Nombre(DNombre::creer(Some(moy), Some(u.clone()), bibliotheque))),
                 _ => None
             }
         }

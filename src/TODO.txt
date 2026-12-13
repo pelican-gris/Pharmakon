@@ -1,0 +1,47 @@
+# developpement
+> tout ramener au niveau corpus pour l'interfacage
+> [done] selection multiple 
+> [done] gerer les liens
+> [done] gerer la sauvegarde / ouverture de fichier
+> gerer l'historique
+> gerer les champs derivées (**) = formule
+> [done] gerer tab (?) => via touche entrée
+> [done] gerer le deplacement de la cartographie
+> restructurer code (cyclique)
+> [done] avoir une liste de modele plutot qu'enregistrer chaque modele dans l'entite
+> afficher liste de liens dans la vue détaillée
+> [done] selection lien
+> [done] suppression entite/lien
+> ajouter la source / fiabilité de la donnée pour les champs
+> créer des champs partagés (les champs dérivées partages la formule si modele ?)
+> ajouter les "vecteurs" (antécédent de champs derivées)
+> [done] ajouter une vue "outliner"
+> [done] ajouter un bon manager de fenetre
+> ajouter le lien vers des DB externes ? (***)
+> [done] zoom/dezoom
+> ajout d'un champ commentaire
+> ajouter une vue "modele" à la vue detaillée
+> ajouter une vue chronologie
+> ajouter une vue "donnée" (vecteurs, images, etc...)
+> ajouter filtre de liens
+> ramener shift etc. au global pour selection multiple dans outliner, ctrl-S etc..
+> sauvegarder la configuration de l'ecran
+
+# amelioration bonus
+> dans carto : un unique champ bouton pour la souris pour eviter de possibles comportements louches
+> [done :: miracle ?] repasser le ctrl-S / ctrt-O au niveau global si possible ?
+
+# bug
+> outliner
+    - [done] pas de gras sur modele
+    - [done] pas de liens
+> vue detaillée
+    - vue modele incomplete
+
+
+Feuille de route
+>>> finaliser la gestion des modeles
+>>> ajouter la chronologie
+>>> revoir la structure du code
+>>> integrer l'intégration de bases de données
+>>> integrer les outils de cartographies

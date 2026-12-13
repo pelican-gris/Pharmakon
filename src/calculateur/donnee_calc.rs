@@ -60,7 +60,7 @@ impl DonneeCalc {
     pub(crate) fn depuis_type(type_dc: TypeDonneeCalc, id: usize, corpus:&Corpus, liste_ids:Option<Vec<usize>>) -> Result<DonneeCalc, String> {
         match type_dc {
             TypeDonneeCalc::Simple(type_donnee) =>{
-                Ok(DonneeCalc::Simple(MetaDonneeCalc::creer(/*VDomaine::Neant,*/ id), Donnee::creer(type_donnee, &corpus.bibliotheque_unite)))
+                Ok(DonneeCalc::Simple(MetaDonneeCalc::creer(/*VDomaine::Neant,*/ id), Donnee::creer(type_donnee, &corpus.bibliotheque_unite, None)))
             } 
             TypeDonneeCalc::Liste(_type_donnee_calc) => {
                 if let Some(lids) = liste_ids {
