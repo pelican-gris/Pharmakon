@@ -1,23 +1,23 @@
 # Pharmakon
 **Pharmakon** est un logiciel *open-source* permettant de croiser des données de différentes fiabilités et d'en tirer un ensemble de conclusions.
 
-Sa version initiale doit être considérée comme un simple démonstrateur. Ni son code, ni sa logique intrinsèque n'a necessairement vocation à perdurer. Cependant, son orientation et ses principaux mécanismes serviront de base pour la suite du projet.
+Sa version initiale doit être considérée comme un simple démonstrateur.
 
 ## Objectifs du logiciel
 
-### une forte modularité, adaptée à differents usages
+### Une forte modularité, adaptée à differents usages
 
 Ce projet s'est créé pour répondre au besoin d'avoir un outil très facile d'usage, permettant de visualiser facilement des relations entres acteurs et d'en extraire les informations essentiels.
 
 Il doit autant pouvoir servir à la constitution de petits modèles simples (économiques, physiques) qu'à un recoupement rapide d'information vérifiable (liens entres acteurs, etc...).
 
-### limiter les saisies multiples pour se concentrer sur l'essentiel
+### Limiter les saisies multiples pour se concentrer sur l'essentiel
 
-L'objectif est de minimiser les saisies inutiles. Par exemple, si pour un projet, l'objectif est de connaitre la richesse d'une entreprise en fonction de son patrimoine, la formule permettant ce calcule mérite d'être uniquement renseignée au niveau du modèle.
+L'objectif est de minimiser les saisies inutiles. Par exemple, si l'objectif est de connaitre la richesse d'une entreprise en fonction de son patrimoine, la formule permettant ce calcule mérite d'être uniquement renseignée au niveau du modèle.
 
 ## Fonctionalités intégrées
 
-### création de briques, liens et cartes relationnelles
+### Création de briques, liens et cartes relationnelles
 
 Les briques représentent les objets élémentaires renseignés par l'utilisateur et peuvent contenir différents champs. Ils peuvent être ratachés à un modèle pour en hériter certaines propriétés.
 
@@ -27,7 +27,7 @@ Les briques peuvent être affichées dans différentes cartes.
 
 Une brique peut être créée par Ctrl+click gauche dans la vue "carte relationnelle" et un lien peut être créé en selectionnant deux briques puis en cliquant sur 'l' (L).
 
-### modularité de l'interface
+### Modularité de l'interface
 
 Les différentes vues disponibles sont :
 - la liste des objets regroupant l'ensemble des briques, liens, cartes et modèles créés
@@ -47,7 +47,7 @@ Les différents types de données actuellement pris en charge sont :
 - les dates
 - le texte libre
 
-### intégration des formules
+### Intégration des formules
 
 Les différentes briques peuvent avoir des formules reliant les champs les uns aux autres. Les opérateurs actuellement pris en charge sont '+', '-', '*', '/' et '='. Les différentes fonctions prises en comptes sont "somme(<liste>)", "int(courbe)" (calcul de l'intégrale, en commençant à l'origine des temps) et "retard(courbe)" (décale d'un pas de temps la courbe).
 
@@ -78,11 +78,11 @@ Pistes envisagées :
 
 La logique est de pouvoir traiter la donnée en intégrant la fiabilité de la source, de la donnée et du traitement.
 
-### Intégration de la "localisation" d'évènements, de lieux
+### Intégration de la localisation d'évènements et de lieux
 
-A plusieurs reprise, j'ai rencontré le besoin de cartographier des événements dans le temps et l'espace. L'idée est d'ajouter un nouveau type de donnée "localisation" pour les identifier.
+A plusieurs reprises, j'ai rencontré le besoin de cartographier des événements dans le temps et l'espace. L'idée est d'ajouter un nouveau type de donnée "localisation" pour les identifier.
 
-## pistes d'évolutions possibles
+## Pistes d'évolutions possibles
 
 ### Intégration d'une bibliographie
 
@@ -90,6 +90,4 @@ Les sources pourraient être traitées selon une logique de "bibliographie" lors
 ## Contributions
 
 Ce logiciel est avant-tout un projet personnel ; cependant toute contribution sous quelque forme qu'elle prenne est la bienvenue.
-
-_Pelican gris_
 
