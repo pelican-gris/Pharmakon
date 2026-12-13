@@ -2,6 +2,7 @@ use crate::{calculateur::domaine_validite::VDomaine, corpus::donnee::{Donnee, Ty
 
 pub trait DDonnee {
     fn synthese(&self, bibliotheque:&BibliothequeUnite, date_actuelle: DDate) -> String;
+    fn synthese_editable(&self) -> bool;
     fn convertir_type(&self, td: TypeDonnee, bibliotheque:&BibliothequeUnite, date_actuelle:DDate) -> Option<Donnee>;
     fn valide(&self) -> bool;
     fn validité(&self) -> VDomaine;

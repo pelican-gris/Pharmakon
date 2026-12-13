@@ -1,7 +1,7 @@
 use crate::corpus::{donnee::{TypeDonnee, ddate::DDate, unite::BibliothequeUnite}, registre::Registrable};
 use serde::{Deserialize, Serialize};
 
-#[derive(Clone,Deserialize, Serialize)]
+#[derive(Clone,Deserialize, Serialize, Debug)]
 pub struct ChampModele {
     pub id:usize,
     pub clef:String,

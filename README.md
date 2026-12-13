@@ -51,6 +51,11 @@ Les différents types de données actuellement pris en charge sont :
 
 Les différentes briques peuvent avoir des formules reliant les champs les uns aux autres. Les opérateurs actuellement pris en charge sont '+', '-', '*', '/' et '='. Les différentes fonctions prises en comptes sont "somme(<liste>)", "int(courbe)" (calcul de l'intégrale, en commençant à l'origine des temps) et "retard(courbe)" (décale d'un pas de temps la courbe).
 
+Au sein d'une formule, il peut être fait appel aux éléments "enfants" et "parent" avec ':' et '!'.
+
+Par exemple, sur un lien ':prix' est relié au champ 'prix' de l'element enfant.
+De même, sur une brique 'somme(:type_lien(prix))' renvoie la somme de tous les champs 'prix' des liens dont la brique est parent et de type 'type_lien'.
+
 Pour lancer un calcul, appuyer sur F5.
 
 ## Suite du développement anticipé

@@ -6,6 +6,7 @@ use crate::calculateur::contexte::Contexte;
 use crate::corpus::champ_entite::ChampEntite;
 use crate::corpus::donnee::ddate::DDate;
 use crate::corpus::donnee::ddonnee::DDonnee;
+use crate::corpus::donnee::ddonnee::DEditable;
 use crate::corpus::donnee::dnombre::DNombre;
 use crate::corpus::donnee::unite::BibliothequeUnite;
 use crate::corpus::formule::Formule;
@@ -30,7 +31,7 @@ pub enum Identifiant {
 }
 
 // utile pour les combos box & co : forme legere des infos minimales
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct IdNom {
     pub id:usize,
     pub nom:String,
@@ -206,7 +207,7 @@ impl Corpus {
                 }
             },
             CorpusMessage::ChangerValeurPas(s) => {
-                self.pas_de_temps.changer_texte_valeur(&s, &self.bibliotheque_unite);
+                self.pas_de_temps.changer_texte_valeur(&s);
             },
             CorpusMessage::ChangerUnitePas(s) => {
                 self.pas_de_temps.changer_texte_unite(&s, &self.bibliotheque_unite);

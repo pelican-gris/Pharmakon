@@ -1,5 +1,5 @@
 
-use crate::{calculateur::domaine_validite::*, corpus::donnee::{Donnee, TypeDonnee, ddate::DDate, ddonnee::DDonnee, dtexte::DTexte, unite::{BibliothequeUnite, PossedeUnite}}};
+use crate::{calculateur::domaine_validite::*, corpus::donnee::{Donnee, TypeDonnee, ddate::DDate, ddonnee::{DDonnee, DEditable}, dtexte::DTexte, unite::{BibliothequeUnite, PossedeUnite}}};
 
 use super::unite::Unite;
 use serde::{Deserialize, Serialize};
@@ -123,7 +123,7 @@ impl DDonnee for DNombre {
                             r.changer_valeur(va+vb);
                         }
                         else {
-                            r.changer_texte_valeur(&String::new(), biblio_u);
+                            r.changer_texte_valeur(&String::new());
                         }
                         Some(Donnee::Nombre(r))
 
@@ -158,8 +158,23 @@ impl DDonnee for DNombre {
         }
         Some(Donnee::Nombre(r))
     }
+    
+    fn synthese_editable(&self) -> bool {
+        false
+    }
 }
 
+impl DEditable for DNombre {
+    fn changer_texte(&mut self, s:&String) {
+        println!("chagnement de texte ! {}",s.clone());
+        self.changer_texte_valeur(s);
+    }
+    
+    fn texte(&self) -> &String {
+        &self.texte_valeur
+    }
+
+}
 impl DNombre {
     /*pub fn texte(&self, _bibliotheque:&BibliothequeUnite) -> String {
         self.texte_valeur.clone() +" "+ &self.texte_unite
@@ -179,7 +194,7 @@ impl DNombre {
     
     pub(crate) fn depuis_texte(s: &String, bibliotheque:&BibliothequeUnite) -> Option<Self> {
         let mut r = DNombre::creer(0.0, Unite::creer(), bibliotheque);
-        let success = r.changer_texte_valeur(s, bibliotheque);
+        let success = r.changer_texte_valeur(s);
 
         match success {
             true => Some(r),
@@ -187,7 +202,7 @@ impl DNombre {
         }
     }
     
-    pub(crate) fn changer_texte_valeur(&mut self, nouveau_texte: &String, _bibliotheque:&BibliothequeUnite) -> bool {
+    pub(crate) fn changer_texte_valeur(&mut self, nouveau_texte: &String) -> bool {
         self.texte_valeur = nouveau_texte.clone();
         match nouveau_texte.parse::<f32>() {
             Ok(v) => {
@@ -277,7 +292,7 @@ impl DNombre {
 
             }
             else {
-                d_r_mut.changer_texte_valeur(&String::new(), biblio_u);
+                d_r_mut.changer_texte_valeur(&String::new());
             }
         }
         

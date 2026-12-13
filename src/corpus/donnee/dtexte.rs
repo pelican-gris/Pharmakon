@@ -58,6 +58,10 @@ impl DDonnee for DTexte {
     fn oppose(&self, _biblio_u:&super::unite::BibliothequeUnite) -> Option<super::Donnee> {
         None
     }
+    
+    fn synthese_editable(&self) -> bool {
+        true
+    }
 }
 
 impl DEditable for DTexte {

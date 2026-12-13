@@ -14,7 +14,7 @@ use crate::message::message::*;
 
 // voir si on peut pas mieux refactorer à coup de box and co.
 // identifiant des vues
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize, Debug)]
 pub enum VueType {
     CarteRelation,
     DetailElement,

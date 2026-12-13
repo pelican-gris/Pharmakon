@@ -72,6 +72,12 @@ pub fn generer_calculateur(corpus:&mut Corpus) -> Calculateur {
         if let Some(pas) = corpus.pas() {
             calculateur.calculer(&corpus.bibliotheque_unite, &vd, pas);
         }
+        else {
+            calculateur.calculer(&corpus.bibliotheque_unite, &vd, 10000);
+        }
+    }
+    else {
+        calculateur.calculer(&corpus.bibliotheque_unite, &VDomaine::Univers, 10000);
     }
 
     calculateur

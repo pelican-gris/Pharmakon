@@ -120,7 +120,10 @@ impl BibliothequeUnite {
                         texte_unite_elementaire = String::new();
                         positif = true;
                     }
-                    else {erreur = true; println!("erreur en parsant {}", texte_unite_elementaire); break;}
+                    else {
+                        //erreur = true; println!("erreur en parsant {}", texte_unite_elementaire); 
+                        break;
+                    }
                 }
                 else {erreur = true; break;}
                 if c=='/' {positif=false} else {positif=true}
@@ -147,14 +150,14 @@ impl BibliothequeUnite {
     }
     
     fn unite_elementaire_depuis_texte(&self, texte_unite_elementaire: &String) -> Option<&UniteElementaire> {
-        println!("parsing unite : {}", texte_unite_elementaire);
+        //println!("parsing unite : {}", texte_unite_elementaire);
         for (_id, ue) in &self.unites_elementaires {
-            println!("'{}' vs '{}'", ue.forme_reduite, texte_unite_elementaire);
+            //println!("'{}' vs '{}'", ue.forme_reduite, texte_unite_elementaire);
             if &ue.forme_reduite == texte_unite_elementaire || &ue.nom == texte_unite_elementaire {
                 return Some(ue);
             }
         }
-        println!("echec !");
+        //println!("echec !");
         None
     }
 

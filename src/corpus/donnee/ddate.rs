@@ -5,6 +5,7 @@ use std::ops::{Add, Sub};
 use crate::corpus::donnee::TypeDonnee;
 use crate::corpus::donnee::Donnee;
 use crate::corpus::donnee::ddonnee::DDonnee;
+use crate::corpus::donnee::ddonnee::DEditable;
 use crate::corpus::donnee::dtexte::DTexte;
 use crate::corpus::donnee::unite::BibliothequeUnite;
 use crate::corpus::donnee::dnombre::DNombre;
@@ -107,6 +108,40 @@ impl DDonnee for DDate {
     fn oppose(&self, _biblio_u:&BibliothequeUnite) -> Option<Donnee> {
         None
     }
+    
+    fn synthese_editable(&self) -> bool {
+        true
+    }
+}
+
+impl DEditable for DDate {
+    fn changer_texte(&mut self, nouveau_texte:&String) {
+        self.texte = nouveau_texte.clone();
+        let t1 = NaiveDateTime::parse_from_str(&self.texte,"%d/%m/%y %H:%M:%S");
+        if let Ok(tr1) = t1 {
+            self.timestamp = Some(tr1.and_utc().timestamp());
+        }
+        else{
+            let t2 = NaiveDateTime::parse_from_str(&self.texte,"%d/%m/%y %H:%M");
+            if let Ok(tr2) = t2 {
+                self.timestamp = Some(tr2.and_utc().timestamp());
+            }
+            else {
+                let t3 = NaiveDateTime::parse_from_str(&(self.texte.clone()+" 12:00"),"%d/%m/%y %H:%M");
+                if let Ok(tr3) = t3 {
+                    self.timestamp = Some(tr3.and_utc().timestamp());
+                }
+                else {
+                    self.timestamp = None;
+                }
+            }
+        }
+    }
+    
+    fn texte(&self) -> &String {
+        &self.texte
+    }
+
 }
 
 impl DDate {
@@ -187,33 +222,14 @@ impl DDate {
         else {false}
     }
     
-    pub(crate) fn changer_texte(&mut self, nouveau_texte: &String) {
-        self.texte = nouveau_texte.clone();
-        let t1 = NaiveDateTime::parse_from_str(&self.texte,"%d/%m/%y %H:%M:%S");
-        if let Ok(tr1) = t1 {
-            self.timestamp = Some(tr1.and_utc().timestamp());
-        }
-        else{
-            let t2 = NaiveDateTime::parse_from_str(&self.texte,"%d/%m/%y %H:%M");
-            if let Ok(tr2) = t2 {
-                self.timestamp = Some(tr2.and_utc().timestamp());
-            }
-            else {
-                let t3 = NaiveDateTime::parse_from_str(&(self.texte.clone()+" 12:00"),"%d/%m/%y %H:%M");
-                if let Ok(tr3) = t3 {
-                    self.timestamp = Some(tr3.and_utc().timestamp());
-                }
-                else {
-                    self.timestamp = None;
-                }
-            }
-        }
+    /*pub(crate) fn changer_texte(&mut self, nouveau_texte: &String) {
+        
         
 
         
     }
     
-    /*pub(crate) fn texte(&self) -> &String {
+    pub(crate) fn texte(&self) -> &String {
         &self.texte
     }*/
     

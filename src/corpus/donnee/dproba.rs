@@ -381,6 +381,10 @@ impl DDonnee for DProba {
     fn oppose(&self, _biblio_u:&super::unite::BibliothequeUnite) -> Option<super::Donnee> {
         None
     }
+    
+    fn synthese_editable(&self) -> bool {
+        false
+    }
 }
 
 pub struct CumulProba {

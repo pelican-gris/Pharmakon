@@ -54,7 +54,7 @@ pub struct ModeleGenerateur{
     compte_id:usize,*/
 }
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub struct Modele{
     id:usize,
     couleur:Color,

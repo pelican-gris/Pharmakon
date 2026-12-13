@@ -17,7 +17,7 @@ pub trait Registrable {
     fn initialiser_reference_calculateur(&mut self);
 }
 
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize, Debug)]
 pub struct Registre<A:Registrable> {
     attributs:HashMap<usize, A>,
     // passer d'un String à une liste d'id
@@ -38,8 +38,6 @@ impl<A:Registrable> Registre<A> {
     }
 
     pub fn actualiser(&mut self, message:RegistreMessage, bibliotheque:&BibliothequeUnite, date_actuelle:DDate) {
-        
-
         match message {
             RegistreMessage::AttributMessage(id, message) => {
                 match message.clone() {

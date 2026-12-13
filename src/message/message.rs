@@ -59,7 +59,7 @@ pub fn mess_cera(id_entite:usize,id_attribut:usize, m:AttributMessage) -> Messag
 
 
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub enum Message {
     SansAction,
     MessagesMultiples(Vec<Message>),
@@ -71,7 +71,7 @@ pub enum Message {
     ClavierMessage(ClavierMessage),
 }
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub enum ClavierMessage {
     Presse(Key),
     Relache(Key),
@@ -83,7 +83,7 @@ impl ClavierMessage {
     }
 }
 // on modifie la selection
-/*#[derive(Clone)]
+/*#[derive(Clone, Debug)]
 pub enum SelectionMessage {
     Selectionner(usize),
     AjouterSelection(usize),
@@ -91,7 +91,7 @@ pub enum SelectionMessage {
 }
 */
 // les messages d'import exporet (ouverture, sauvegarde, etc...)
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub enum IOMessage {
     Enregistrer,
     Ouvrir,
@@ -103,7 +103,7 @@ impl IOMessage {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub enum VLMessage {
     OutlinerMessage(OutlinerMessage),
     VueElementMessage(VueElementMessage),
@@ -116,7 +116,7 @@ impl VLMessage {
     }
 }
 // on modifie la vue outliner
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub enum OutlinerMessage {
     ModifierRecherche(String),
 }
@@ -128,7 +128,7 @@ impl OutlinerMessage {
 }
 
 // on modifie la vue detaillee
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub enum VueElementMessage {
     AfficherSourceAttribut(Identifiant),
 }
@@ -139,7 +139,7 @@ impl VueElementMessage {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub enum CarteRelationMessage {
     ChoisirCarte(IdNom),
     ModeFantome(bool),
@@ -151,7 +151,7 @@ impl CarteRelationMessage {
     }
 }
 // on joue sur l'interface globale
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub enum UIMessage {
     RedimensionnerPanneau(pane_grid::ResizeEvent),
     SeparerPanneauVertical(pane_grid::Pane),
@@ -169,7 +169,7 @@ impl UIMessage {
 }
 
 //on joue sur le corpus
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub enum CorpusMessage {
     ModeleMessage(usize, ModeleMessage),
     EntiteMessage(usize, EntiteMessage),
@@ -206,7 +206,7 @@ impl CorpusMessage {
 }
 
 // on joue sur un modele
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub enum ModeleMessage {
     ChangerNom{nouveau_nom:String},
     ChangerChampPrincipal{nom_clef:String},
@@ -229,7 +229,7 @@ impl ModeleMessage {
 }
 
 // on joue sur une entite
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub enum EntiteMessage {
     ChangerModele{id_modele:usize},
     ChangerCommentaire{texte:String},
@@ -250,7 +250,7 @@ impl EntiteMessage {
 }
 
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub enum CarteMessage {
     Renommer(String),
 }
@@ -262,7 +262,7 @@ impl CarteMessage {
 }
 
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub enum RegistreMessage {
     //AjouterAttributVierge,
     //AjouterAttribut{clef:String, valeur:Donnee,visible:bool},
@@ -289,7 +289,7 @@ impl RegistreMessage {
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub enum AttributMessage {
     ChangerClef(String),
     ChangerTexte(String),
@@ -321,7 +321,7 @@ impl AttributMessage {
 }
 
 // on joue sur un lien
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 /*pub enum LienMessage {
     SousEntiteMessage(EntiteMessage)
 }

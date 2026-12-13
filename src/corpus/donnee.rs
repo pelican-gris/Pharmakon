@@ -23,7 +23,7 @@ use crate::corpus::donnee::unite::PossedeUnite;
 use crate::corpus::donnee::unite::BibliothequeUnite;
 use crate::calculateur::domaine_validite::VDomaine;
 
-#[derive(Clone,Deserialize, Serialize, Eq, PartialEq)]
+#[derive(Clone,Deserialize, Serialize, Eq, PartialEq, Debug)]
 pub enum TypeDonnee {
     Texte,
     Nombre,
@@ -135,9 +135,9 @@ impl Donnee {
     pub fn gest_editable_mut(&mut self) -> Option<&mut dyn DEditable> {
         match self {
             Donnee::Texte(s) => Some(s),
-            Donnee::Nombre(_x) => None,
+            Donnee::Nombre(x) => Some(x),
             //Donnee::Vide => String::new(),
-            Donnee::Date(_s) => None,
+            Donnee::Date(d) => Some(d),
             //Donnee::Image(s) => Box::new(s),
             Donnee::Courbe(_c) => None,
             Donnee::Probabilité(_p) => None,
@@ -283,6 +283,10 @@ impl DDonnee for Donnee {
 
     fn oppose(&self, biblio_u:&BibliothequeUnite) -> Option<Donnee> {
         self.contenu().oppose(biblio_u)
+    }
+    
+    fn synthese_editable(&self) -> bool {
+        self.contenu().synthese_editable()
     }
 }
 

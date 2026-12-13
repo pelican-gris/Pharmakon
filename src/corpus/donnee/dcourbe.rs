@@ -228,6 +228,10 @@ impl DDonnee for DCourbe {
         }
         
     }
+    
+    fn synthese_editable(&self) -> bool {
+        false
+    }
 }
 
 impl DCourbe {

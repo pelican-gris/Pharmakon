@@ -29,6 +29,7 @@ impl Entite {
     }
 
     pub fn actualiser(&mut self, message:EntiteMessage, bibliotheque:&BibliothequeUnite, date_actuelle:DDate) {
+        
         match message {
             EntiteMessage::ChangerModele { id_modele } => self.modele_id = id_modele,
             EntiteMessage::ChangerCommentaire { texte } => self.commentaire = texte,

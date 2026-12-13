@@ -54,6 +54,7 @@ impl Registrable for ChampEntite {
         match message {
             AttributMessage::ChangerClef (nouvelle_clef) => self.clef = nouvelle_clef,
             AttributMessage::ChangerTexte (nouvelle_val) => {
+
                 if let Some(ge) = self.valeur.gest_editable_mut() {
                     ge.changer_texte(&nouvelle_val);
                 }

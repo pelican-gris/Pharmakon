@@ -4,7 +4,7 @@ use iced::widget;
 
 use crate::corpus::corpus::Identifiant;
 use crate::corpus::donnee::dcourbe::Interpolation;
-use crate::corpus::donnee::ddonnee::DDonnee;
+use crate::corpus::donnee::ddonnee::{DDonnee, DEditable};
 use crate::corpus::registre::Registrable;
 use crate::message::message::*;
 use crate::projet::elements_graphiques::*;
@@ -26,6 +26,12 @@ pub fn afficher_champ_entite<'a, F:Fn(EntiteMessage) -> Message + 'static + Copy
                     move |td| f( AttributMessage::ChangerType(td).en_entite_message(id_attr)))
                 ]));
 
+    if let Donnee::Date(n) = ce.valeur() {
+        colonne = colonne.push(ligne_selectionnable(None, iced::widget::row![
+                texte("date", false),
+                champ_libre_droite("date...", n.texte(), Some(move |nouvelle_val| {f(AttributMessage::ChangerTexte(nouvelle_val).en_entite_message(id_attr))}), n.valide())
+                ]));
+    }
     if let Donnee::Nombre(n) = ce.valeur() {
         colonne = colonne.push(ligne_selectionnable(None, iced::widget::row![
                 texte("unite", false),
@@ -33,7 +39,7 @@ pub fn afficher_champ_entite<'a, F:Fn(EntiteMessage) -> Message + 'static + Copy
                 ]));
         colonne = colonne.push(ligne_selectionnable(None, iced::widget::row![
                 texte("valeur", false),
-                champ_libre_droite("valeur...", n.texte_valeur(), Some(move |nouvelle_val| f(AttributMessage::ChangerTexte(nouvelle_val).en_entite_message(id_attr))), n.valide())
+                champ_libre_droite("valeur...", n.texte_valeur(), Some(move |nouvelle_val| {f(AttributMessage::ChangerTexte(nouvelle_val).en_entite_message(id_attr))}), n.valide())
 
                 ]));
     }
