@@ -7,7 +7,13 @@ Sa version initiale doit être considérée comme un simple démonstrateur. Ni s
 
 ### une forte modularité, adaptée à differents usages
 
+Ce projet s'est créé pour répondre au besoin d'avoir un outil très facile d'usage, permettant de visualiser facilement des relations entres acteurs et d'en extraire les informations essentiels.
+
+Il doit autant pouvoir servir à la constitution de petits modèles simples (économiques, physiques) qu'à un recoupement rapide d'information vérifiable (liens entres acteurs, etc...).
+
 ### limiter les saisies multiples pour se concentrer sur l'essentiel
+
+L'objectif est de minimiser les saisies inutiles. Par exemple, si pour un projet, l'objectif est de connaitre la richesse d'une entreprise en fonction de son patrimoine, la formule permettant ce calcule mérite d'être uniquement renseignée au niveau du modèle.
 
 ## Fonctionalités intégrées
 
@@ -19,7 +25,7 @@ Ces briques peuvent être reliées entres elles par des liens.
 
 Les briques peuvent être affichées dans différentes cartes.
 
-Une brique peut être créée par Ctrl+click gauche dans la vue "carte relationnelle" et un lien en selectionnant deux briques et en cliquant sur 'l' (L).
+Une brique peut être créée par Ctrl+click gauche dans la vue "carte relationnelle" et un lien peut être créé en selectionnant deux briques puis en cliquant sur 'l' (L).
 
 ### modularité de l'interface
 
@@ -55,15 +61,28 @@ A date, plusieurs fonctions essentielles sont manquantes (ajout d'une brique à 
 
 ### Intégration d'un historique
 
+Le logiciel ne contient aucun historique (ctrl-Z). Le code étant basé par une modification par message, l'ajout de cette fonction ne devrait cependant pas être trop complexe.
+
 ### Intégration des probabilités
+
+Les probabilités et les courbes de probabilités permettent de gérer des données incertaines. Leurs intégrations sont en cours.
 
 ### Intégration de sources de données extérieures
 
+Pistes envisagées :
+- Pouvoir intégrer l'accès à des API JSON
+- ouvrir des CSV
+- ouvrir des flux RSS
+
 ### Intégration de la fiabilité des sources
+
+La logique est de pouvoir traiter la donnée en intégrant la fiabilité de la source, de la donnée et du traitement.
 
 ## pistes d'évolutions possibles
 
-### 
+### Intégration d'une bibliographie
+
+Les sources pourraient être traitées selon une logique de "bibliographie" lorsque différents éléments proviennent d'un même document/acteur/etc...
 ## Contributions
 
 Ce logiciel est avant-tout un projet personnel ; cependant toute contribution sous quelque forme qu'elle prenne est la bienvenue.
