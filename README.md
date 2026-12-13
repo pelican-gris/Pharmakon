@@ -1,0 +1,72 @@
+# Pharmakon
+**Pharmakon** est un logiciel *open-source* permettant de croiser des données de différentes fiabilités et d'en tirer un ensemble de conclusions.
+
+Sa version initiale doit être considérée comme un simple démonstrateur. Ni son code, ni sa logique intrinsèque n'a necessairement vocation à perdurer. Cependant, son orientation et ses principaux mécanismes serviront de base pour la suite du projet.
+
+## Objectifs du logiciel
+
+### une forte modularité, adaptée à differents usages
+
+### limiter les saisies multiples pour se concentrer sur l'essentiel
+
+## Fonctionalités intégrées
+
+### création de briques, liens et cartes realtionnelles
+
+Les briques représentent les objets élémentaires renseignés par l'utilisateur et peuvent contenir différents champs. Ils peuvent être ratachés à un modèle pour en hériter certaines propriétés.
+
+Ces briques peuvent être reliées entres elles par des liens.
+
+Les briques peuvent être affichées dans différentes cartes.
+
+Une brique peut être créée par Ctrl+click gauche dans la vue "carte relationnelle" et un lien en selectionnant deux briques et en cliquant sur 'l' (L).
+
+### modularité de l'interface
+
+Les différentes vues disponibles sont :
+- la liste des objets regroupant l'ensemble des briques, liens, cartes et modèles créés
+- la vue carte des relations qui permet d'afficher une carte
+- la vue détaillée d'un objet qui permet dans voir les parametres. Par exemple, dans le cas d'une brique, cela permet de lui associer un modèle, des champs et des formules.
+- La vue chronologique qui permet de voir la durée de vie des objets.
+- La vue "courbe" qui permet d'en voir un tracer.
+
+L'ensemble de ces vues ont vocation a fortement évoluées.
+
+L'interface est constitué de blocs pouvant être scindés ou fermés.
+
+### Prise en compte de différents types de données
+Les différents types de données actuellement pris en charge sont :
+- les nombres (avec unités)
+- les courbes (valeurs numériques séquancées dans le temps, avec unités)
+- les dates
+- le texte libre
+
+### intégration des formules
+
+Les différentes briques peuvent avoir des formules reliant les champs les uns aux autres. Les opérateurs actuellement pris en charge sont '+', '-', '*', '/' et '='. Les différentes fonctions prises en comptes sont "somme(<liste>)", "int(courbe)" (calcul de l'intégrale, en commençant à l'origine des temps) et "retard(courbe)" (décale d'un pas de temps la courbe).
+
+Pour lancer un calcul, appuyer sur F5.
+
+## Suite du développement anticipé
+
+### Corrections de nombreux bugs et ajout de fonctions manquantes
+
+A date, plusieurs fonctions essentielles sont manquantes (ajout d'une brique à une carte, manque d'informations dans les vues 'courbes' et 'chronologies') et certaines actions sont à améliorer (non parralélisation des calculs, etc.).
+
+### Intégration d'un historique
+
+### Intégration des probabilités
+
+### Intégration de sources de données extérieures
+
+### Intégration de la fiabilité des sources
+
+## pistes d'évolutions possibles
+
+### 
+## Contributions
+
+Ce logiciel est avant-tout un projet personnel ; cependant toute contribution sous quelque forme qu'elle prenne est la bienvenue.
+
+_Pelican gris_
+
