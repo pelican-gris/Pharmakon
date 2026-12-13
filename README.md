@@ -17,7 +17,7 @@ L'objectif est de minimiser les saisies inutiles. Par exemple, si pour un projet
 
 ## Fonctionalités intégrées
 
-### création de briques, liens et cartes realtionnelles
+### création de briques, liens et cartes relationnelles
 
 Les briques représentent les objets élémentaires renseignés par l'utilisateur et peuvent contenir différents champs. Ils peuvent être ratachés à un modèle pour en hériter certaines propriétés.
 
@@ -34,7 +34,7 @@ Les différentes vues disponibles sont :
 - la vue carte des relations qui permet d'afficher une carte
 - la vue détaillée d'un objet qui permet dans voir les parametres. Par exemple, dans le cas d'une brique, cela permet de lui associer un modèle, des champs et des formules.
 - La vue chronologique qui permet de voir la durée de vie des objets.
-- La vue "courbe" qui permet d'en voir un tracer.
+- La vue "courbe" qui permet de voir un tracer (cliquer sur la flech à gauche d'un champ pour l'ajouter à la vue).
 
 L'ensemble de ces vues ont vocation a fortement évoluées.
 
@@ -77,6 +77,10 @@ Pistes envisagées :
 ### Intégration de la fiabilité des sources
 
 La logique est de pouvoir traiter la donnée en intégrant la fiabilité de la source, de la donnée et du traitement.
+
+### Intégration de la "localisation" d'évènements, de lieux
+
+A plusieurs reprise, j'ai rencontré le besoin de cartographier des événements dans le temps et l'espace. L'idée est d'ajouter un nouveau type de donnée "localisation" pour les identifier.
 
 ## pistes d'évolutions possibles
 
