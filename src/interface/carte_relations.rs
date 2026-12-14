@@ -1,12 +1,11 @@
 mod carte_relations_extension;
 
-use iced::advanced::widget::Operation;
 use iced::widget::combo_box::State;
 use iced::{Length, mouse, widget};
 use iced::widget::canvas;
 use iced::{Color, Rectangle, Renderer, Theme, Point};
 //use iced::border::Radius;
-use iced::keyboard::{Key,key::Named};
+use iced::keyboard::Key;
 use serde::{Deserialize, Serialize};
 
 

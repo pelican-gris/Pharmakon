@@ -41,7 +41,7 @@ pub enum GenerateurTypeDonnee {
     LoiUniforme(usize),
 }
 
-pub fn types_donnees(compte_maillage:usize) -> Vec<TypeDonnee> {
+pub fn types_donnees(_compte_maillage:usize) -> Vec<TypeDonnee> {
     vec![
         TypeDonnee::Texte, 
         TypeDonnee::Nombre, 
@@ -164,7 +164,7 @@ impl Donnee {
     pub fn type_donnee(&self) -> TypeDonnee {
         match self {
             Donnee::Texte(_) => TypeDonnee::Texte,
-            Donnee::Nombre(dnombre) => TypeDonnee::Nombre,
+            Donnee::Nombre(_dnombre) => TypeDonnee::Nombre,
             //Donnee::Vide => TypeDonnee::Vide,
             Donnee::Date(_ddate) => TypeDonnee::Date,
             //Donnee::Image(_) => TypeDonnee::Image,

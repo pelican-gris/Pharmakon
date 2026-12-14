@@ -1,11 +1,9 @@
 use crate::corpus::corpus::*;
-use crate::projet::projet;
 use crate::interface::vue_globale::*;
 use crate::message::message::*;
 
 use super::supervisor::*;
 
-use iced::advanced::widget::Operation;
 use iced::keyboard::Event::KeyReleased;
 use iced::{
     Event,
