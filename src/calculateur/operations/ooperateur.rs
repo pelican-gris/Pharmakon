@@ -12,7 +12,7 @@ use division::*;
 
 use crate::{calculateur::{calculateur::Calculateur, egalite::egalite_unite::essayer_egaliser_unite_tous_egaux}, corpus::donnee::unite::BibliothequeUnite};
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub enum OOperateur {
     Addition,
     Soustraction,

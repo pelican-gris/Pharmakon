@@ -7,7 +7,7 @@ use ofsomme::*;
 use oretard::*;
 use crate::{calculateur::{calculateur::Calculateur, domaine_validite::VDomaine, egalite::egalite_unite::essayer_egaliser_unite_tous_egaux}, corpus::donnee::unite::BibliothequeUnite};
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub enum OFonction{
     Somme,
     Int,

@@ -25,7 +25,7 @@ impl std::fmt::Display for TypeDonneeCalc {
     }
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub enum DonneeCalc {
     Simple(MetaDonneeCalc, Donnee),
     Liste(MetaDonneeCalc, Vec<usize>),
@@ -133,7 +133,7 @@ impl DonneeCalc {
     
 }
 
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct MetaDonneeCalc {
     pub id:usize,
 }

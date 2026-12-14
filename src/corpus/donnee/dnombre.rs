@@ -112,7 +112,6 @@ impl DDonnee for DNombre {
     }
     
     fn add(&self, a:&Donnee, biblio_u:&BibliothequeUnite, domaine:&VDomaine) -> Option<Donnee> {
-        println!("somme");
         match a {
             Donnee::Nombre(autre) => {
                 if let Some(u_s) = &self.unite()

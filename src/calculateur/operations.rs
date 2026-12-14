@@ -9,7 +9,7 @@ use super::calculateur::Calculateur;
 
 
 
-#[derive(Clone)]
+#[derive(Clone, Debug)]
 pub enum Operation {
     Fonction(OFonction),
     Operateur(OOperateur),

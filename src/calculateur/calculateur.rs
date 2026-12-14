@@ -9,6 +9,7 @@ use super::operations::*;
 
 // ici le calculateur tel que retransmis à l'application
 /// un calculateur stock des données sous un format de maniere à ce que l'interface peut aller piocher dedans (pont fait via champentite). Il possede un ensemble de fonctions pour résoudre au mieux les relations entre données.
+#[derive(Clone, Debug)]
 pub struct Calculateur {
     id_maitre:usize,
     donnees_calc:BTreeMap<usize, DonneeCalc>,

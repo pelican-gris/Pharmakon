@@ -5,6 +5,8 @@ use super::atomiseur::*;
 use super::calculateur::*;
 
 use crate::calculateur::domaine_validite::VDomaine;
+use crate::corpus::donnee::ddate::DDate;
+use crate::corpus::donnee::unite::BibliothequeUnite;
 use crate::corpus::{corpus::Corpus, formule::Formule};
 
 // ici on lit un corpus, identifie les formules et renvoie un calculateur
@@ -66,18 +68,22 @@ pub fn generer_calculateur(corpus:&mut Corpus) -> Calculateur {
         }
     }
 
-    if let Some(d_ts) = corpus.date_debut.en_nombre()
-    && let Some(f_ts) = corpus.date_fin.en_nombre(){
+    calculateur
+}
+
+pub async fn calculer_calculateur(mut calculateur:Calculateur,date_debut:DDate, date_fin:DDate,pas:Option<i64>, bibliotheque_unite:BibliothequeUnite) -> Calculateur{
+    if let Some(d_ts) = date_debut.en_nombre()
+    && let Some(f_ts) = date_fin.en_nombre(){
         let vd = VDomaine::Temporel(d_ts, f_ts);
-        if let Some(pas) = corpus.pas() {
-            calculateur.calculer(&corpus.bibliotheque_unite, &vd, pas);
+        if let Some(pas) = pas {
+            calculateur.calculer(&bibliotheque_unite, &vd, pas);
         }
         else {
-            calculateur.calculer(&corpus.bibliotheque_unite, &vd, 10000);
+            calculateur.calculer(&bibliotheque_unite, &vd, 10000);
         }
     }
     else {
-        calculateur.calculer(&corpus.bibliotheque_unite, &VDomaine::Univers, 10000);
+        calculateur.calculer(&bibliotheque_unite, &VDomaine::Univers, 10000);
     }
 
     calculateur

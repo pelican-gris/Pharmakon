@@ -37,7 +37,8 @@ impl Supervisor {
 
     pub fn actualiser(&mut self, message:Message)  -> Task<Message>{
         match message.clone() {
-            Message::SansAction => {panic!("Action non définie.")},
+            Message::SansAction => {},
+            Message::Todo => {panic!("Action non définie.")},
             Message::MessagesMultiples(_) => {panic!("Message mal fléché.")},
             Message::CorpusMessage(corpus_message) => {
                 let r = self.manager.actualiser(message);
@@ -64,6 +65,7 @@ impl Supervisor {
             }
             Message::IOMessage(iom) => {self.actualiser_io(iom)},
             Message::ClavierMessage(_) => {return self.manager.actualiser(message);},
+            Message::ChangerCalc(c) => {self.manager.calc = c},
         }
         Task::none()
     }
@@ -136,7 +138,12 @@ impl Manager {
                 match cm {
                     ClavierMessage::Presse(key) => {
                         match key {
-                            Key::Named(Named::F5) => {self.calc = parser::generer_calculateur(&mut self.corpus)},
+                            Key::Named(Named::F5) => {
+                                let calc = parser::generer_calculateur(&mut self.corpus);
+                                return Task::perform(parser::calculer_calculateur(calc, self.corpus.date_debut.clone(), self.corpus.date_fin.clone(), self.corpus.pas(), self.corpus.bibliotheque_unite.clone()), |c|{
+                                    Message::ChangerCalc(c)
+                                });
+                            },
                             Key::Named(Named::Control) => {self.etat_clavier.ctrl_presse = true;},
                             Key::Named(Named::Alt) => {self.etat_clavier.alt_presse = true;},
                             Key::Named(Named::Shift) => {self.etat_clavier.shift_presse = true;},

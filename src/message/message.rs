@@ -1,4 +1,5 @@
 
+use crate::calculateur::calculateur::Calculateur;
 use crate::corpus::corpus::{Identifiant, IdNom};
 use crate::corpus::donnee::TypeDonnee;
 use crate::corpus::donnee::dcourbe::Interpolation;
@@ -62,6 +63,7 @@ pub fn mess_cera(id_entite:usize,id_attribut:usize, m:AttributMessage) -> Messag
 #[derive(Clone, Debug)]
 pub enum Message {
     SansAction,
+    Todo,
     MessagesMultiples(Vec<Message>),
     CorpusMessage(CorpusMessage),
     //SelectionMessage(SelectionMessage),
@@ -69,6 +71,7 @@ pub enum Message {
     VLMessage(pane_grid::Pane, VLMessage),
     IOMessage(IOMessage),
     ClavierMessage(ClavierMessage),
+    ChangerCalc(Calculateur),
 }
 
 #[derive(Clone, Debug)]
