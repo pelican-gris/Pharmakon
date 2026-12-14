@@ -3,7 +3,6 @@ pub mod metadonnees;
 
 use etat_clavier::*;
 
-use iced::advanced::widget::Operation;
 use metadonnees::MetaDonnees;
 use crate::calculateur::calculateur::Calculateur;
 use crate::calculateur::parser;
