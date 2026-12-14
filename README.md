@@ -62,7 +62,7 @@ Pour lancer un calcul, appuyer sur F5.
 
 ### Corrections de nombreux bugs et ajout de fonctions manquantes
 
-A date, plusieurs fonctions essentielles sont manquantes (ajout d'une brique à une carte, manque d'informations dans les vues 'courbes' et 'chronologies') et certaines actions sont à améliorer (non parralélisation des calculs, etc.).
+A date, plusieurs fonctions essentielles sont manquantes (ajout d'une brique à une carte, manque d'informations dans les vues 'courbes' et 'chronologies') et certaines actions sont à améliorer (non parralélisation des calculs [résolu], etc.).
 
 ### Intégration d'un historique
 
