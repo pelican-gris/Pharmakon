@@ -15,7 +15,6 @@ pub fn essayer_resoudre_multiplication(calc: &mut Calculateur, args: &Vec<usize>
 
                 if let Some(DonneeCalc::Simple(_md_r_mut,Donnee::Nombre(d_r_mut))) = calc.acceder_mut(res[0]) {
                     d_r_mut.affiner(r, biblio_u);
-                    println!("mult ! {:?}", &d_r_mut.valeur());
                 }
             }
         }
