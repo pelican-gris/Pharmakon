@@ -26,11 +26,11 @@ impl<'de> MoteurVL<'de, EtatVide, EtatDurableVide> for MoteurVueGraphe {
             //texte_blanc("date actuelle", false),
             champ_libre_seul("date actuelle", &manager.corpus.date_actuelle.synthese(&manager.corpus.bibliotheque_unite, manager.corpus.date_actuelle.clone()), Some(|s| Message::CorpusMessage(CorpusMessage::ChangerDateActuelle(s))), manager.corpus.date_actuelle.valide()),
             espace(),
-            champ_libre_gauche("début", &manager.corpus.date_debut.synthese(&manager.corpus.bibliotheque_unite, manager.corpus.date_actuelle.clone()), Some(|s| Message::CorpusMessage(CorpusMessage::ChangerDateDebut(s))), manager.corpus.date_debut.valide()),
-            champ_libre_droite("fin", &manager.corpus.date_fin.synthese(&manager.corpus.bibliotheque_unite, manager.corpus.date_actuelle.clone()), Some(|s| Message::CorpusMessage(CorpusMessage::ChangerDateFin(s))), manager.corpus.date_fin.valide()),
+            champ_libre_gauche("début", &manager.corpus.date_debut.synthese(&manager.corpus.bibliotheque_unite, manager.corpus.date_actuelle.clone()), Some(|s| Message::CorpusMessage(CorpusMessage::ChangerDateDebut(s))), manager.corpus.date_debut.valide(), None),
+            champ_libre_droite("fin", &manager.corpus.date_fin.synthese(&manager.corpus.bibliotheque_unite, manager.corpus.date_actuelle.clone()), Some(|s| Message::CorpusMessage(CorpusMessage::ChangerDateFin(s))), manager.corpus.date_fin.valide(), None),
             espace(),
-            champ_libre_gauche("pas", &manager.corpus.pas_de_temps.texte_valeur(), Some(|s| Message::CorpusMessage(CorpusMessage::ChangerValeurPas(s))), manager.corpus.date_actuelle.valide()),
-            champ_libre_droite("unite de pas", &manager.corpus.pas_de_temps.texte_unite(), Some(|s| Message::CorpusMessage(CorpusMessage::ChangerUnitePas(s))), manager.corpus.date_actuelle.valide()),
+            champ_libre_gauche("pas", &manager.corpus.pas_de_temps.texte_valeur(), Some(|s| Message::CorpusMessage(CorpusMessage::ChangerValeurPas(s))), manager.corpus.date_actuelle.valide(), None),
+            champ_libre_droite("unite de pas", &manager.corpus.pas_de_temps.texte_unite(), Some(|s| Message::CorpusMessage(CorpusMessage::ChangerUnitePas(s))), manager.corpus.date_actuelle.valide(), None),
 
         ])
     }

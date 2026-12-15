@@ -185,7 +185,15 @@ impl Corpus {
             CorpusMessage::Selectionner(id) => {self.selection.selectionner(id)},
             CorpusMessage::Deselectionner(id) => {self.selection.deselectionner(id)},
             //CorpusMessage::SelectionnerLien(id_a, id_b) => {self.selection.selectionner_lien(id_a, id_b)},
-            CorpusMessage::AjouterSelection(id) => {self.selection.ajouter_selection(id)},
+            CorpusMessage::AjouterSelectionOuDeselectionner(id) => {
+                if self.selection.contient(&id) {
+                    self.selection.deselectionner(id);
+                }
+                else {
+                    self.selection.ajouter_selection(id);
+                }
+            },
+            CorpusMessage::AjouterSelection(id) => {self.selection.ajouter_selection(id);}
             CorpusMessage::ToutDeselectionner => {self.selection.tout_deselectionner()},
             CorpusMessage::ToutSelectionner => {
                 for (id, _) in &self.briques {

@@ -210,7 +210,7 @@ fn afficher_modele<'a>(_pane:pane_grid::Pane, id_modele:usize,etat_vue_detaillee
 
             if let Some(atr) = o_atr {
                 colonne = colonne.push(ligne_selectionnable(None, iced::widget::row![
-                    champ_libre_gauche("nom", &atr.clef, Some(move |c| AttributMessage::ChangerClef(c).en_message_depuis_modele(idat, id_modele)), true),
+                    champ_libre_gauche("nom", &atr.clef, Some(move |c| AttributMessage::ChangerClef(c).en_message_depuis_modele(idat, id_modele)), true, None),
                     liste_deroulante(eltd, "type", Some(&atr.type_valeur), move |t| AttributMessage::ChangerType(t).en_message_depuis_modele(idat, id_modele)),
                     bouton_icone("data/icones/croix.png",Message::Todo, String::from("Supprimer le champ")),
                 ], false));
@@ -454,19 +454,14 @@ pub fn ajouter_attribut_dans_colonne<'a, F:Fn(EntiteMessage) -> Message + 'stati
                 ligne_idx+=1;
                 let _rgb:f32 = 0.9 + if (ligne_idx%2) == 0 {0.1} else {0.0};
                 let action = {
-                    if manager.corpus.selection.contient(&Identifiant::Attribut(Box::new(identifiant_e.clone()), *id_attribut)) {
-                        Some(Message::CorpusMessage(CorpusMessage::Deselectionner(Identifiant::Attribut(Box::new(identifiant_e.clone()), *id_attribut))))
-                    }
-                    else {
-                        Some(Message::CorpusMessage(CorpusMessage::AjouterSelection(Identifiant::Attribut(Box::new(identifiant_e.clone()), *id_attribut))))
-                    }
+                    Some(Message::CorpusMessage(CorpusMessage::AjouterSelectionOuDeselectionner(Identifiant::Attribut(Box::new(identifiant_e.clone()), *id_attribut))))
                 };
                 
                 colonne = colonne.push(
                     ligne_selectionnable(action,
                         iced::widget::row![
-                            champ_libre_gauche("clef", clef, action_clef, true),
-                            champ_libre_droite("valeur", &val_texte, action_valeur, attribut.valeur().valide()),
+                            champ_libre_gauche("clef", clef, action_clef, true, None),
+                            champ_libre_droite("valeur", &val_texte, action_valeur, attribut.valeur().valide(), None),
                             bouton_icone("data/icones/source.png", Message::VLMessage(pane, VLMessage::VueElementMessage(VueElementMessage::AfficherSourceAttribut(Identifiant::Attribut(Box::new(identifiant_e.clone()), *id_attribut)))), String::from("Afficher/Masquer les parametres du champ")),
                             bouton_icone("data/icones/croix.png", f(EntiteMessage::RegistreMessage(RegistreMessage::SupprimerAttribut{id_attribut:*id_attribut})), String::from("Supprimer le champ")),
 

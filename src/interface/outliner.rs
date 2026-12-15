@@ -65,7 +65,7 @@ impl<'de> MoteurVL<'de, EtatOutliner, EtatDurableVide> for MoteurOutliner {
         for (id_m,m) in manager.corpus.modeles() {
             let nom = m.nom();
             let action = if manager.etat_clavier.shift_presse {
-                        Message::CorpusMessage(CorpusMessage::AjouterSelection(Identifiant::Modele(*id_m)))}
+                        Message::CorpusMessage(CorpusMessage::AjouterSelectionOuDeselectionner(Identifiant::Modele(*id_m)))}
                         else {Message::CorpusMessage(CorpusMessage::Selectionner(Identifiant::Modele(*id_m)))};
             let selectionne = manager.corpus.selection().contient(&Identifiant::Modele(*id_m));
 
@@ -107,7 +107,7 @@ impl<'de> MoteurVL<'de, EtatOutliner, EtatDurableVide> for MoteurOutliner {
                 let nom = manager.corpus.entite_en_texte(e);
                 let selectionne = manager.corpus.selection().contient(&Identifiant::Entite(*id_e));
                 let action = if manager.etat_clavier.shift_presse {
-                                Message::CorpusMessage(CorpusMessage::AjouterSelection(Identifiant::Entite(*id_e)))}
+                                Message::CorpusMessage(CorpusMessage::AjouterSelectionOuDeselectionner(Identifiant::Entite(*id_e)))}
                             else {Message::CorpusMessage(CorpusMessage::Selectionner(Identifiant::Entite(*id_e)))};
                 if nom.to_lowercase().contains(&etat.champ_recherche.to_lowercase()){
                     /*colonne = colonne.push(button(row![
@@ -159,7 +159,7 @@ impl<'de> MoteurVL<'de, EtatOutliner, EtatDurableVide> for MoteurOutliner {
                 let nom = manager.corpus.champ_principal_entite(e_a)+" - "+&manager.corpus.champ_principal_entite(e_b);
                 let selectionne = manager.corpus.selection().contient(&Identifiant::Lien(id_a, id_b));
                 let action = if manager.etat_clavier.shift_presse {
-                                Message::CorpusMessage(CorpusMessage::AjouterSelection(Identifiant::Lien(id_a, id_b)))}
+                                Message::CorpusMessage(CorpusMessage::AjouterSelectionOuDeselectionner(Identifiant::Lien(id_a, id_b)))}
                             else {Message::CorpusMessage(CorpusMessage::Selectionner(Identifiant::Lien(id_a, id_b)))};
                 if nom.to_lowercase().contains(&etat.champ_recherche.to_lowercase()){
                     /*colonne = colonne.push(button(row![
@@ -202,7 +202,7 @@ impl<'de> MoteurVL<'de, EtatOutliner, EtatDurableVide> for MoteurOutliner {
             let nom = c.nom();
             let selectionne = manager.corpus.selection().contient(&Identifiant::Carte(*id_c));
             let action = if manager.etat_clavier.shift_presse {
-                                Message::CorpusMessage(CorpusMessage::AjouterSelection(Identifiant::Carte(*id_c)))}
+                                Message::CorpusMessage(CorpusMessage::AjouterSelectionOuDeselectionner(Identifiant::Carte(*id_c)))}
                             else {Message::CorpusMessage(CorpusMessage::Selectionner(Identifiant::Carte(*id_c)))};
             if nom.to_lowercase().contains(&etat.champ_recherche.to_lowercase()){
                 /*colonne = colonne.push(button(row![

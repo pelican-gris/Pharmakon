@@ -196,7 +196,7 @@ impl<'a> canvas::Program<Message> for CarteRelationProgramme<'a> {
 
                                     if cadre.contains(vers_local(&position,etat,&bounds)) {
                                         if self.manager.etat_clavier.shift_presse {
-                                            return Some(widget::Action::publish(Message::CorpusMessage(CorpusMessage::AjouterSelection(Identifiant::Entite(e.id())))));
+                                            return Some(widget::Action::publish(Message::CorpusMessage(CorpusMessage::AjouterSelectionOuDeselectionner(Identifiant::Entite(e.id())))));
                                         }else{
                                             return Some(widget::Action::publish(Message::CorpusMessage(CorpusMessage::Selectionner(Identifiant::Entite(e.id())))));
                                         }
@@ -237,13 +237,13 @@ impl<'a> canvas::Program<Message> for CarteRelationProgramme<'a> {
                                 if scal >= 0.0 && scal <= 1.0 && taille_residu.sqrt() <= 5.0*taille_tot {
                                     if self.manager.etat_clavier.shift_presse {
                                         return Some(widget::Action::publish(Message::MessagesMultiples(vec![
-                                        Message::CorpusMessage(CorpusMessage::AjouterSelection(Identifiant::Lien(id_a, id_b))),
-                                        Message::CorpusMessage(CorpusMessage::AjouterSelection(Identifiant::Lien(id_b, id_a)))])));
+                                        Message::CorpusMessage(CorpusMessage::AjouterSelectionOuDeselectionner(Identifiant::Lien(id_a, id_b))),
+                                        Message::CorpusMessage(CorpusMessage::AjouterSelectionOuDeselectionner(Identifiant::Lien(id_b, id_a)))])));
                                     }
                                     else {
                                         return Some(widget::Action::publish(Message::MessagesMultiples(vec![
                                         Message::CorpusMessage(CorpusMessage::Selectionner(Identifiant::Lien(id_a, id_b))),
-                                        Message::CorpusMessage(CorpusMessage::AjouterSelection(Identifiant::Lien(id_b, id_a)))])));
+                                        Message::CorpusMessage(CorpusMessage::AjouterSelectionOuDeselectionner(Identifiant::Lien(id_b, id_a)))])));
                                     }
                                 }
                             }

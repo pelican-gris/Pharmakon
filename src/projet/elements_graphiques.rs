@@ -89,34 +89,49 @@ pub fn champ_libre_seul<'a, F:Fn(String) -> Message + 'a>(placeholder:&str, vale
     .width(Length::Fill)
 }
 
-pub fn champ_libre_droite<'a, F:Fn(String) -> Message + 'a>(placeholder:&str, valeur:&String, on_input : Option<F>, valide:bool) -> TextInput<'a, Message>{
-    text_input(placeholder, valeur)
+pub fn champ_libre_droite<'a, F:Fn(String) -> Message + 'a>(placeholder:&str, valeur:&String, on_input : Option<F>, valide:bool, id:Option<String>) -> TextInput<'a, Message>{
+    let mut r = text_input(placeholder, valeur)
     .on_input_maybe(on_input)
     .on_submit(Message::UIMessage(UIMessage::FocusSuivant))
     .size(PETITE_TAILLE_TEXTE)
     .padding([2.0,5.0])
     .style(move |_,_| styles::texte_ok_droite(valide))
-    .width(Length::Fill)
+    .width(Length::Fill);
+
+    if let Some(idr) = id {
+        r = r.id(idr);
+    }
+    r
 }
 
-pub fn champ_libre_centre<'a, F:Fn(String) -> Message + 'a>(placeholder:&str, valeur:&String, on_input : Option<F>, valide:bool) -> TextInput<'a, Message>{
-    text_input(placeholder, valeur)
+pub fn champ_libre_centre<'a, F:Fn(String) -> Message + 'a>(placeholder:&str, valeur:&String, on_input : Option<F>, valide:bool, id:Option<String>) -> TextInput<'a, Message>{
+    let mut r = text_input(placeholder, valeur)
     .on_input_maybe(on_input)
     .on_submit(Message::UIMessage(UIMessage::FocusSuivant))
     .size(PETITE_TAILLE_TEXTE)
     .padding([2.0,5.0])
     .style(move |_,_| styles::texte_ok_centre(valide))
-    .width(Length::Fill)
+    .width(Length::Fill);
+
+    if let Some(idr) = id {
+        r = r.id(idr);
+    }
+    r
 }
 
-pub fn champ_libre_gauche<'a, F:Fn(String) -> Message + 'a>(placeholder:&str, valeur:&String, on_input : Option<F>, valide:bool) -> TextInput<'a, Message>{
-    text_input(placeholder, valeur)
+pub fn champ_libre_gauche<'a, F:Fn(String) -> Message + 'a>(placeholder:&str, valeur:&String, on_input : Option<F>, valide:bool, id:Option<String>) -> TextInput<'a, Message>{
+    let mut r = text_input(placeholder, valeur)
     .on_input_maybe(on_input)
     .on_submit(Message::UIMessage(UIMessage::FocusSuivant))
     .size(PETITE_TAILLE_TEXTE)
     .padding([2.0,5.0])
     .style(move |_,_| styles::texte_ok_gauche(valide))
-    .width(Length::Fill)
+    .width(Length::Fill);
+
+    if let Some(idr) = id {
+        r = r.id(idr);
+    }
+    r
 }
 
 pub fn bouton_icone<'a>(icone:&str, action:Message, indication:String) -> Container<'a,Message> {

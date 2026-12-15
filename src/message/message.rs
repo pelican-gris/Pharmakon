@@ -191,6 +191,7 @@ pub enum CorpusMessage {
     Selectionner(Identifiant),
     Deselectionner(Identifiant),
     //SelectionnerLien(usize, usize),
+    AjouterSelectionOuDeselectionner(Identifiant),
     AjouterSelection(Identifiant),
     ToutDeselectionner,
     ToutSelectionner,
