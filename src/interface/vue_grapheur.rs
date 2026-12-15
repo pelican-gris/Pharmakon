@@ -7,6 +7,7 @@ use crate::corpus::donnee::Donnee;
 use crate::corpus::donnee::dcourbe::PointCourbe;
 use crate::corpus::donnee::ddate::DDate;
 use crate::corpus::donnee::ddonnee::DDonnee;
+use crate::corpus::registre::Registrable;
 use crate::projet::elements_graphiques::*;
 use crate::projet::styles;
 use crate::application::supervisor::Manager;
@@ -36,8 +37,65 @@ impl<'de> MoteurVL<'de, EtatVide, EtatDurableVide> for MoteurVueGraphe {
     }
 
     fn afficher_corps<'a>(&self, _pane:iced::widget::pane_grid::Pane, manager:&'a crate::application::supervisor::Manager, _etat:&'a EtatVide, _etat_durable:&'a EtatDurableVide) -> iced::widget::Container<'a, crate::message::message::Message> {
-                widget::container(widget::canvas(GrapheProgramme {manager}).width(Length::Fill).height(Length::Fill))
+        let mut liste_courbes_textes = Vec::new();
 
+        for i in manager.corpus.selection.selection() {
+            match i {
+                crate::corpus::corpus::Identifiant::Attribut(id_parent, id_attr) => {
+                    let mut nom = Vec::new();
+                     if let Identifiant::Entite(id_e) = id_parent.as_ref() 
+                     && let Some(e) = manager.corpus.entite(*id_e) 
+                     && let Some(ce_ref) = e.acceder_attribut(LAttributSelection::ParID(*id_attr)){
+                        nom.push(manager.corpus.champ_principal_entite(e));
+                        nom.push(ce_ref.clef().clone());
+                        liste_courbes_textes.push(nom);
+                     }
+
+                     else if let Identifiant::EntiteDeLien(id_a, id_b, id_e) = id_parent.as_ref() 
+                     && let Some(btm) = manager.corpus.relations_entre_entites().attribut(*id_a, *id_b)
+                     && let Some(e) = btm.get(id_e)
+                     && let Some(ce_ref) = e.acceder_attribut(LAttributSelection::ParID(*id_attr)){
+                        let oe_a = manager.corpus.entite(*id_a);
+                        let oe_b = manager.corpus.entite(*id_b);
+
+                        if let Some(e_a) = oe_a && let Some(e_b) = oe_b {
+                            nom.push(manager.corpus.champ_principal_entite(e_a)+" - "+&manager.corpus.champ_principal_entite(e_b));
+                        }
+                        nom.push(ce_ref.clef().clone());
+                        liste_courbes_textes.push(nom);
+                     }
+                },
+                _ => {}
+            }
+        }
+
+        let mut liste_courbes = widget::Column::new().spacing(10.0);
+
+        let mut index_couleur = 0;
+        for ct in liste_courbes_textes {
+            let mut ligne = widget::Row::new().width(Length::Shrink);
+            ligne = ligne.push(widget::text("■  ").width(Length::Shrink).color(styles::COULEUR_COURBES[index_couleur%styles::COULEUR_COURBES.len()]));
+            let mut idx = 0;
+            for a in ct {
+                if idx > 0 {
+                    ligne = ligne.push(icone("data/icones/fleche.png").width(Length::Shrink));
+                }
+                ligne = ligne.push(texte(a, false).width(Length::Shrink));
+                idx+=1;
+            }
+            liste_courbes = liste_courbes.push(ligne);
+            index_couleur+=1;
+        }
+        widget::container(
+            widget::row![
+                widget::container(liste_courbes)
+                .width(Length::FillPortion(1))
+                .height(Length::Fill)
+                .padding(5.0)
+                .style(|_theme| iced::widget::container::background(Color::WHITE)),
+                widget::canvas(GrapheProgramme {manager}).width(Length::Fill).height(Length::Fill).width(Length::FillPortion(3))
+            ].spacing(1.0)
+        )
     }
 
     fn creer() -> Self {

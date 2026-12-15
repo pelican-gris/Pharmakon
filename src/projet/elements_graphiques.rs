@@ -154,6 +154,14 @@ pub fn bouton_icone<'a>(icone:&str, action:Message, indication:String) -> Contai
     )
 }
 
+pub fn icone(icone:&str) -> Container<'_,Message> {
+    iced::widget::Container::new(iced::widget::image(icone)
+    .height(HAUTEUR_LIGNE))
+    .width(Length::Fill)
+    .align_x(iced::Alignment::Center)
+    .align_y(iced::Alignment::Center)
+}
+
 pub fn bouton_icone_centré<'a>(icone:&str, action:Message, indication:String) -> Container<'a,Message> {
     iced::widget::Container::new(
         iced::widget::mouse_area(
