@@ -154,7 +154,7 @@ impl Manager {
                             Key::Named(Named::Control) => {self.etat_clavier.ctrl_presse = true;},
                             Key::Named(Named::Alt) => {self.etat_clavier.alt_presse = true;},
                             Key::Named(Named::Shift) => {self.etat_clavier.shift_presse = true;},
-                            Key::Named(Named::Escape) => {return Task::done(Message::CorpusMessage(CorpusMessage::Deselectionner));},
+                            Key::Named(Named::Escape) => {return Task::done(Message::CorpusMessage(CorpusMessage::ToutDeselectionner));},
                             Key::Character(c) => {
                                 let t = c.as_str();
                                 if self.etat_clavier.ctrl_presse {

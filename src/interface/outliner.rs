@@ -84,7 +84,7 @@ impl<'de> MoteurVL<'de, EtatOutliner, EtatDurableVide> for MoteurOutliner {
                 .style(|_,_| bouton_sans_fond()));*/
                 colonne = colonne.push(ligne_selectionnable(Some(action), iced::widget::row![
                     texte(nom.clone(), selectionne)
-                ]));
+                ], manager.corpus.selection.contient(&&Identifiant::Modele(*id_m))));
             }
         }
 
@@ -127,7 +127,7 @@ impl<'de> MoteurVL<'de, EtatOutliner, EtatDurableVide> for MoteurOutliner {
                         .style(|_,_| bouton_sans_fond()));*/
                     colonne = colonne.push(ligne_selectionnable(Some(action), iced::widget::row![
                         texte(nom, selectionne)
-                        ]));
+                        ], manager.corpus.selection.contient(&Identifiant::Entite(*id_e))));
                 }
             //}
         }
@@ -179,7 +179,7 @@ impl<'de> MoteurVL<'de, EtatOutliner, EtatDurableVide> for MoteurOutliner {
                         .style(|_,_| bouton_sans_fond()));*/
                     colonne = colonne.push(ligne_selectionnable(Some(action), iced::widget::row![
                         texte(nom, selectionne)
-                        ]));
+                        ], manager.corpus.selection.contient(&Identifiant::Lien(id_a, id_b))));
                 }
             }
         }
@@ -222,7 +222,7 @@ impl<'de> MoteurVL<'de, EtatOutliner, EtatDurableVide> for MoteurOutliner {
                     .style(|_,_| bouton_sans_fond()));*/
                 colonne = colonne.push(ligne_selectionnable(Some(action), iced::widget::row![
                         texte(nom.clone(), selectionne)
-                        ]));
+                        ], manager.corpus.selection.contient(&Identifiant::Carte(*id_c))));
             }
         }
 

@@ -15,16 +15,18 @@ const PETITE_TAILLE_TEXTE:f32 = 14.0;
 const HAUTEUR_LIGNE:f32 = 20.0;
 const ALINEA:f32 = 3.0;
 
-pub fn ligne_selectionnable<'a>(action:Option<Message>, c:Row<'a, Message>) -> Container<'a, Message> {
+pub fn ligne_selectionnable<'a>(action:Option<Message>, c:Row<'a, Message>, selectionne:bool) -> Container<'a, Message> {
     container(
         button(row![
-        space().width(ALINEA),
-        image("data/icones/fleche.png").height(HAUTEUR_LIGNE),
-        c,
-    ])
-    .on_press_maybe(action)
-    .padding(0.0)
-    .style(|_,_| styles::bouton_sans_fond()))
+            space().width(ALINEA),
+            image(if selectionne {"data/icones/fleche.png"} else {"data/icones/fleche_vide.png"}).height(HAUTEUR_LIGNE),
+            c,
+            ])
+            .on_press_maybe(action)
+            .padding(0.0)
+            .style(|_,_| styles::bouton_sans_fond()
+        )
+    )
 }
 pub fn titre<'a>(o_icone:Option<&str>, txt:&'a str) -> Container<'a, Message>{
     if let Some(icone) = o_icone {

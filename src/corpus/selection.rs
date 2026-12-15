@@ -30,12 +30,16 @@ impl Selection {
         self.selection.get(id)
     }
 
-    pub fn deselectionner(&mut self) {
+    pub fn tout_deselectionner(&mut self) {
         self.selection = Vec::new();
     }
 
     pub fn selectionner(&mut self, id:Identifiant) {
         self.selection = vec![id];
+    }
+
+    pub fn deselectionner(&mut self, id:Identifiant) {
+        self.selection.retain(|k| k != &id);
     }
 
     pub fn ajouter_selection(&mut self, id:Identifiant) {

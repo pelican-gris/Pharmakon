@@ -189,9 +189,10 @@ pub enum CorpusMessage {
     CreerCarte,
 
     Selectionner(Identifiant),
+    Deselectionner(Identifiant),
     //SelectionnerLien(usize, usize),
     AjouterSelection(Identifiant),
-    Deselectionner,
+    ToutDeselectionner,
     ToutSelectionner,
     DeplacerDansCarte{id_entite:usize, id_carte:usize, x:f32, y:f32},
 

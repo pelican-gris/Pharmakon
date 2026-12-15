@@ -24,30 +24,30 @@ pub fn afficher_champ_entite<'a, F:Fn(EntiteMessage) -> Message + 'static + Copy
                 texte("type", false),
                 liste_deroulante(etat_liste_donnees,"type...", Some(&ce.valeur().type_donnee()), 
                     move |td| f( AttributMessage::ChangerType(td).en_entite_message(id_attr)))
-                ]));
+                ], false));
 
     if let Donnee::Date(n) = ce.valeur() {
         colonne = colonne.push(ligne_selectionnable(None, iced::widget::row![
                 texte("date", false),
                 champ_libre_droite("date...", n.texte(), Some(move |nouvelle_val| {f(AttributMessage::ChangerTexte(nouvelle_val).en_entite_message(id_attr))}), n.valide())
-                ]));
+                ], false));
     }
     if let Donnee::Nombre(n) = ce.valeur() {
         colonne = colonne.push(ligne_selectionnable(None, iced::widget::row![
                 texte("unite", false),
                 champ_libre_droite("unite...", n.texte_unite(), Some(move |nouvelle_unite| f(AttributMessage::ChangerUnite(nouvelle_unite).en_entite_message(id_attr))), n.valide())
-                ]));
+                ], false));
         colonne = colonne.push(ligne_selectionnable(None, iced::widget::row![
                 texte("valeur", false),
                 champ_libre_droite("valeur...", n.texte_valeur(), Some(move |nouvelle_val| {f(AttributMessage::ChangerTexte(nouvelle_val).en_entite_message(id_attr))}), n.valide())
 
-                ]));
+                ], false));
     }
     if let Donnee::Courbe(dc) = ce.valeur() {
         colonne = colonne.push(ligne_selectionnable(None, iced::widget::row![
                 texte("unite", false),
                 champ_libre_droite("unite...", dc.texte_unite(), Some(move |nouvelle_unite| f(AttributMessage::ChangerUnite(nouvelle_unite).en_entite_message(id_attr))), dc.texte_unite_valide())
-                ]));
+                ], false));
 
         for (ts,enr) in dc.enregistrement() {
             let timestamp = *ts;
@@ -64,7 +64,7 @@ pub fn afficher_champ_entite<'a, F:Fn(EntiteMessage) -> Message + 'static + Copy
                     enr.texte_valeur_valide()),
                 liste_deroulante(etat_liste_interpolation,"interpolation...", Some(&enr.interpolation), 
                     move |ti| f(AttributMessage::ChangerInterpolationEnregistrement(timestamp, ti).en_entite_message(id_attr))),
-            ]));
+            ], false));
         }
 
         colonne = colonne.push(

@@ -4,7 +4,7 @@ use crate::{interface::vue_pied_de_page::PiedDePage, message::message::*, projet
 use super::vue_locale::*;
 use crate::application::supervisor::Manager;
 
-use iced::widget;
+use iced::{wgpu::naga::MathFunction::Length, widget};
 use iced::widget::pane_grid::Configuration;
 use serde::{Deserialize, Serialize};
 
@@ -137,11 +137,15 @@ pub fn generer_page<'a>(etat:&'a EtatVueGlobale, manager:&'a Manager)  -> iced::
                                 liste_deroulante(&panneau.etat_liste_panneau,"Vue...",Some(&panneau.vue.vue_type()),move |pt| {Message::UIMessage(UIMessage::ChangerVue(pane,pt))})
                                 .width(100.0),
                                 widget::space().width(20.0),
-                                panneau.vue.afficher_tete(pane, manager),
-                                widget::space().width(iced::Length::Fill),
-                                bouton_icone("data/icones/separation_verticale.png", Message::UIMessage(UIMessage::SeparerPanneauVertical(pane)), String::from("Séparer verticalement")),
-                                bouton_icone("data/icones/separation_horizontale.png", Message::UIMessage(UIMessage::SeparerPanneauHorizontal(pane)), String::from("Séparer horizontalement")),
-                                bouton_icone("data/icones/croix_blanche.png", Message::UIMessage(UIMessage::FermerPanneau(pane)), String::from("Fermer le panneau")),
+                                widget::row![
+                                    panneau.vue.afficher_tete(pane, manager),
+                                    widget::space().width(20.0)]
+                                .width(iced::Length::Fill),
+                                widget::row![
+                                    bouton_icone("data/icones/separation_verticale.png", Message::UIMessage(UIMessage::SeparerPanneauVertical(pane)), String::from("Séparer verticalement")),
+                                    bouton_icone("data/icones/separation_horizontale.png", Message::UIMessage(UIMessage::SeparerPanneauHorizontal(pane)), String::from("Séparer horizontalement")),
+                                    bouton_icone("data/icones/croix_blanche.png", Message::UIMessage(UIMessage::FermerPanneau(pane)), String::from("Fermer le panneau")),
+                                ]
                             ].width(iced::Length::Fill)
                         ).height(30.0)
                         .style(move |_theme| iced::widget::container::background(iced::Color::from_rgb(0.2,0.2,0.2)))

@@ -256,7 +256,7 @@ impl<'a> canvas::Program<Message> for CarteRelationProgramme<'a> {
                         }
                         // et sinon on deselectionne tout
                         else{
-                            return Some(widget::Action::publish(Message::CorpusMessage(CorpusMessage::Deselectionner)));
+                            return Some(widget::Action::publish(Message::CorpusMessage(CorpusMessage::ToutDeselectionner)));
                         }
                         
                     }
