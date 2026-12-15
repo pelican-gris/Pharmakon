@@ -11,6 +11,7 @@ use crate::projet::styles;
 
 const TITRE_TAILLE_TEXTE:f32 = 14.0;
 const PETITE_TAILLE_TEXTE:f32 = 14.0;
+const TRES_PETITE_TAILLE_TEXTE:f32 = 12.0;
 
 const HAUTEUR_LIGNE:f32 = 20.0;
 const ALINEA:f32 = 3.0;
@@ -67,6 +68,14 @@ pub fn texte_blanc<'a, S:IntoFragment<'a>>(txt:S, highlight : bool) -> Container
     .font(iced::Font { weight: if highlight {iced::font::Weight::Bold} else {iced::font::Weight::Normal},
          ..Default::default() })
     .size(PETITE_TAILLE_TEXTE)
+    .color(Color::WHITE)).width(Length::Fill).height(Length::Shrink)
+}
+
+pub fn petit_texte_blanc<'a, S:IntoFragment<'a>>(txt:S, highlight : bool) -> Container<'a, Message> {
+    container(text(txt)
+    .font(iced::Font { weight: if highlight {iced::font::Weight::Bold} else {iced::font::Weight::Normal},
+         ..Default::default() })
+    .size(TRES_PETITE_TAILLE_TEXTE)
     .color(Color::WHITE)).width(Length::Fill).height(Length::Shrink)
 }
 
