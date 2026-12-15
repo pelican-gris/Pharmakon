@@ -59,7 +59,7 @@ impl<'de> MoteurVL<'de, EtatOutliner, EtatDurableVide> for MoteurOutliner {
             Some("data/icones/modele.png"), 
             "Modèles",
             "data/icones/plus.png", 
-            Message::CorpusMessage(CorpusMessage::CreerModele)));
+            Message::CorpusMessage(CorpusMessage::CreerModele), String::from("Ajouter un modèle")));
 
 
         for (id_m,m) in manager.corpus.modeles() {
@@ -100,7 +100,7 @@ impl<'de> MoteurVL<'de, EtatOutliner, EtatDurableVide> for MoteurOutliner {
             Some("data/icones/entite.png"), 
             "Entités",
             "data/icones/plus.png", 
-            Message::CorpusMessage(CorpusMessage::CreerBrique)));
+            Message::CorpusMessage(CorpusMessage::CreerBrique), String::from("Ajouter une brique")));
 
         for (id_e,e) in manager.corpus.entites() {
             //if let Some(modele) = manager.corpus.modele(e.modele_id()) {
@@ -146,7 +146,7 @@ impl<'de> MoteurVL<'de, EtatOutliner, EtatDurableVide> for MoteurOutliner {
             Some("data/icones/lien.png"), 
             "Liens",
             "data/icones/plus.png", 
-            Message::CorpusMessage(CorpusMessage::CreerLienEntreBriquesSelectionnees)));
+            Message::CorpusMessage(CorpusMessage::CreerLienEntreBriquesSelectionnees), String::from("Créer un lien entre les briques selectionnnées")));
 
         for (id_a,id_b) in manager.corpus.liens() {
             let oe_a = manager.corpus.entite(id_a);
@@ -196,7 +196,7 @@ impl<'de> MoteurVL<'de, EtatOutliner, EtatDurableVide> for MoteurOutliner {
             Some("data/icones/carte.png"), 
             "Cartes",
             "data/icones/plus.png", 
-            Message::CorpusMessage(CorpusMessage::CreerCarte)));
+            Message::CorpusMessage(CorpusMessage::CreerCarte), String::from("Ajouter une carte relationnelle")));
 
         for (id_c,c) in manager.corpus.cartes() {
             let nom = c.nom();
@@ -238,7 +238,7 @@ impl<'de> MoteurVL<'de, EtatOutliner, EtatDurableVide> for MoteurOutliner {
             .style(|_,_| bouton_sans_fond())
             .on_press(Message::VLMessage(pane, VLMessage::OutlinerMessage( OutlinerMessage::ModifierRecherche(String::new()))))*/
             champ_libre_seul("recherche...", &etat.champ_recherche, Some(move |a| Message::VLMessage(pane, VLMessage::OutlinerMessage(OutlinerMessage::ModifierRecherche(a)))), true),
-            bouton_icone("data/icones/croix.png", Message::VLMessage(pane, VLMessage::OutlinerMessage( OutlinerMessage::ModifierRecherche(String::new())))),
+            bouton_icone("data/icones/croix.png", Message::VLMessage(pane, VLMessage::OutlinerMessage( OutlinerMessage::ModifierRecherche(String::new()))), String::from("Effacer la recherche")),
             space().width(10.0)],
             scrollable(colonne)])
         .width(iced::Length::Fill)

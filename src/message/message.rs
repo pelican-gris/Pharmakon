@@ -72,6 +72,7 @@ pub enum Message {
     IOMessage(IOMessage),
     ClavierMessage(ClavierMessage),
     ChangerCalc(Calculateur),
+    ChangerMessagePiedDePage(Option<String>),
 }
 
 #[derive(Clone, Debug)]

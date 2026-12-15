@@ -18,34 +18,6 @@ use iced::widget::combo_box::State;
 use iced::widget::pane_grid;
 
 
-/*#[derive(Clone)]
-pub struct VueDetaillee {
-    pub etat_vue_detaillee:EtatVueElement,
-}
-
-impl VueDetaillee {
-    pub fn creer(manager: &Manager) -> Self {
-        Self{etat_vue_detaillee:EtatVueElement::creer(manager)}
-    }
-
-    pub fn actualiser(&mut self, message:VueElementMessage) {
-        match message {
-            VueElementMessage::AfficherSourceAttribut { id_entite, id_attribut } => {
-                if self.etat_vue_detaillee.attributs_detailles.contains(&(id_entite, id_attribut)) {
-                    self.etat_vue_detaillee.attributs_detailles.retain(|u| *u!=(id_entite, id_attribut));
-                }
-                else {
-                    self.etat_vue_detaillee.attributs_detailles.push((id_entite, id_attribut));
-                }
-            },
-        }
-    }
-
-    pub fn maj(&mut self, manager:&Manager){
-        self.etat_vue_detaillee = self.etat_vue_detaillee.maj(&manager.corpus);
-    }
-}
-*/
 #[derive(Clone)]
 pub struct EtatVueElement {
     pub etat_liste_modele_entites : State<IdNom>,
@@ -67,7 +39,6 @@ impl EtatVueLocale for EtatVueElement {
             etat_liste_interpolation:State::new(dcourbe::interpolations()),
             attributs_detailles:Vec::new()
         }
-
     }
 
     fn maj(&mut self, manager:&Manager) {
@@ -102,31 +73,6 @@ impl EtatVueLocale for EtatVueElement {
         }
     }
 }
-/*impl EtatVueElement{
-    pub fn creer(manager: &Manager) -> Self{
-        let mut liste_me = manager.corpus.modeles().iter().map(|(_,v)| v.clone()).collect::<Vec<Modele>>();
-        liste_me.retain(|v| v.type_modele() == TypeModele::Entite);
-
-        let mut liste_ml = manager.corpus.modeles().iter().map(|(_,v)| v.clone()).collect::<Vec<Modele>>();
-        liste_ml.retain(|v| v.type_modele() == TypeModele::Lien);
-        
-        let liste_tm = vec![TypeModele::Entite, TypeModele::Lien];
-        
-        EtatVueElement{etat_liste_modele_entites:State::new(liste_me),etat_liste_modele_liens:State::new(liste_ml),etat_liste_type_modele:State::new(liste_tm),attributs_detailles:Vec::new()}
-    }
-
-    pub fn maj(&self, corpus: &Corpus) -> Self {
-        let mut liste_me = corpus.modeles().iter().map(|(_,v)| v.clone()).collect::<Vec<Modele>>();
-        liste_me.retain(|v| v.type_modele() == TypeModele::Entite);
-
-        let mut liste_ml = corpus.modeles().iter().map(|(_,v)| v.clone()).collect::<Vec<Modele>>();
-        liste_ml.retain(|v| v.type_modele() == TypeModele::Lien);
-        
-        let liste_tm = vec![TypeModele::Entite, TypeModele::Lien];
-        
-        EtatVueElement{etat_liste_modele_entites:State::new(liste_me),etat_liste_modele_liens:State::new(liste_ml),etat_liste_type_modele:State::new(liste_tm),attributs_detailles:self.attributs_detailles.clone()}
-    }
-}*/
 
 pub struct MoteurVueElement {}
 
@@ -266,7 +212,7 @@ fn afficher_modele<'a>(_pane:pane_grid::Pane, id_modele:usize,etat_vue_detaillee
                 colonne = colonne.push(ligne_selectionnable(None, iced::widget::row![
                     champ_libre_gauche("nom", &atr.clef, Some(move |c| AttributMessage::ChangerClef(c).en_message_depuis_modele(idat, id_modele)), true),
                     liste_deroulante(eltd, "type", Some(&atr.type_valeur), move |t| AttributMessage::ChangerType(t).en_message_depuis_modele(idat, id_modele)),
-                    bouton_icone("data/icones/croix.png",Message::SansAction),
+                    bouton_icone("data/icones/croix.png",Message::Todo, String::from("Supprimer le champ")),
                 ]));
             }
         }
@@ -283,7 +229,7 @@ fn afficher_modele<'a>(_pane:pane_grid::Pane, id_modele:usize,etat_vue_detaillee
             .style(|_,_| bouton_sans_fond())
             .on_press(f(id_entite,EntiteMessage::RegistreMessage(RegistreMessage::AjouterAttribut(String::new())))).width(Length::Fill)
         )*/
-        colonne = colonne.push(bouton_icone_centré("data/icones/plus.png", RegistreMessage::AjouterAttribut(String::new()).en_message_depuis_modele(id_modele)));
+        colonne = colonne.push(bouton_icone_centré("data/icones/plus.png", RegistreMessage::AjouterAttribut(String::new()).en_message_depuis_modele(id_modele), String::from("Ajouter un champ")));
 
         // les formules
         colonne = colonne.push(titre(Some("data/icones/formule.png"), "Formules"));
@@ -293,13 +239,13 @@ fn afficher_modele<'a>(_pane:pane_grid::Pane, id_modele:usize,etat_vue_detaillee
             let action = Some(move |nouvelle_formule| ModeleMessage::ChangerFormule(id_formule, nouvelle_formule).en_message(id_modele));
             colonne = colonne.push(ligne_selectionnable(None, iced::widget::row![
                 champ_libre_seul("formule", f.formule(), action, true),
-                bouton_icone("data/icones/croix.png",ModeleMessage::SupprimerFormule(id_formule).en_message(id_modele))
+                bouton_icone("data/icones/croix.png",ModeleMessage::SupprimerFormule(id_formule).en_message(id_modele), String::from("Suppriemr la formule"))
             ]));
 
             id_formule+=1;
         }
 
-        colonne = colonne.push(bouton_icone_centré("data/icones/plus.png",ModeleMessage::AjouterFormule.en_message(id_modele)));
+        colonne = colonne.push(bouton_icone_centré("data/icones/plus.png",ModeleMessage::AjouterFormule.en_message(id_modele), String::from("Ajouter une formule")));
 
 
 
@@ -358,25 +304,25 @@ fn afficher_lien<'a>(pane:pane_grid::Pane, id_a:usize, id_b:usize,etat_vue_detai
                 let action = Some(move |nouvelle_formule| EntiteMessage::ChangerFormule(id_formule, nouvelle_formule).en_message_depuis_lien(id_a, id_b, *id_e));
                 colonne = colonne.push(ligne_selectionnable(None, iced::widget::row![
                     champ_libre_seul("formule", f.formule(), action, true),
-                    bouton_icone("data/icones/croix.png",EntiteMessage::SupprimerFormule(id_formule).en_message_depuis_lien(id_a, id_b, *id_e))
+                    bouton_icone("data/icones/croix.png",EntiteMessage::SupprimerFormule(id_formule).en_message_depuis_lien(id_a, id_b, *id_e), String::from("Supprimer la formule"))
                 ]));
 
                 id_formule+=1;
             }
-            colonne = colonne.push(bouton_icone_centré("data/icones/plus.png",EntiteMessage::AjouterFormule.en_message_depuis_lien(id_a, id_b, *id_e)));
+            colonne = colonne.push(bouton_icone_centré("data/icones/plus.png",EntiteMessage::AjouterFormule.en_message_depuis_lien(id_a, id_b, *id_e), String::from("Ajouter une formule")));
 
             colonne = colonne.push(titre(Some("data/icones/formule.png"), "Formules héritées"));
 
         
             if let Some(m) = manager.corpus.modele(e.modele_id()){
-                let mut id_formule = 0;
+                //let mut id_formule = 0;
                 for f in m.formules() {
                     //let action = Some(move |nouvelle_formule| EntiteMessage::ChangerFormule(id_formule, nouvelle_formule).en_message_depuis_brique(id_brique));
                     colonne = colonne.push(ligne_selectionnable(None, iced::widget::row![
                         champ_libre_seul("formule", f.formule(), None as Option<Box<dyn Fn(String) -> Message + 'a>>, true)
                     ]));
 
-                    id_formule+=1;
+                    //id_formule+=1;
                 }
             }
         }
@@ -428,12 +374,12 @@ fn afficher_entite<'a>(pane:pane_grid::Pane, id_brique:usize,etat_vue_detaillee:
             let action = Some(move |nouvelle_formule| EntiteMessage::ChangerFormule(id_formule, nouvelle_formule).en_message_depuis_brique(id_brique));
             colonne = colonne.push(ligne_selectionnable(None, iced::widget::row![
                 champ_libre_seul("formule", f.formule(), action, true),
-                bouton_icone("data/icones/croix.png",EntiteMessage::SupprimerFormule(id_formule).en_message_depuis_brique(id_brique))
+                bouton_icone("data/icones/croix.png",EntiteMessage::SupprimerFormule(id_formule).en_message_depuis_brique(id_brique), String::from("Supprimer la formule"))
             ]));
 
             id_formule+=1;
         }
-        colonne = colonne.push(bouton_icone_centré("data/icones/plus.png",EntiteMessage::AjouterFormule.en_message_depuis_brique(id_brique)));
+        colonne = colonne.push(bouton_icone_centré("data/icones/plus.png",EntiteMessage::AjouterFormule.en_message_depuis_brique(id_brique), String::from("Ajouter une formule")));
 
         colonne = colonne.push(titre(Some("data/icones/formule.png"), "Formules héritées"));
 
@@ -514,8 +460,8 @@ pub fn ajouter_attribut_dans_colonne<'a, F:Fn(EntiteMessage) -> Message + 'stati
                         iced::widget::row![
                             champ_libre_gauche("clef", clef, action_clef, true),
                             champ_libre_droite("valeur", &val_texte, action_valeur, attribut.valeur().valide()),
-                            bouton_icone("data/icones/source.png", Message::VLMessage(pane, VLMessage::VueElementMessage(VueElementMessage::AfficherSourceAttribut(Identifiant::Attribut(Box::new(identifiant_e.clone()), *id_attribut))))),
-                            bouton_icone("data/icones/croix.png", f(EntiteMessage::RegistreMessage(RegistreMessage::SupprimerAttribut{id_attribut:*id_attribut}))),
+                            bouton_icone("data/icones/source.png", Message::VLMessage(pane, VLMessage::VueElementMessage(VueElementMessage::AfficherSourceAttribut(Identifiant::Attribut(Box::new(identifiant_e.clone()), *id_attribut)))), String::from("Afficher/Masquer les parametres du champ")),
+                            bouton_icone("data/icones/croix.png", f(EntiteMessage::RegistreMessage(RegistreMessage::SupprimerAttribut{id_attribut:*id_attribut})), String::from("Supprimer le champ")),
 
                         ].align_y(iced::Alignment::Center)).width(Length::Fill)
                 );
@@ -535,7 +481,7 @@ pub fn ajouter_attribut_dans_colonne<'a, F:Fn(EntiteMessage) -> Message + 'stati
 
     
     colonne = colonne.push(
-        bouton_icone_centré("data/icones/plus.png", f(EntiteMessage::RegistreMessage(RegistreMessage::AjouterAttribut(String::new()))))
+        bouton_icone_centré("data/icones/plus.png", f(EntiteMessage::RegistreMessage(RegistreMessage::AjouterAttribut(String::new()))), String::from("Ajouter un champ"))
     );
 
     /*colonne = colonne.push(iced::widget::text_input("Commentaire", &e.commentaire())

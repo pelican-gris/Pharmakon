@@ -1,6 +1,6 @@
 
 //use crate::interface::vue_detaillee::{VueDetaillee, afficher_vue_detaillee};
-use crate::{message::message::*, projet::elements_graphiques::*};
+use crate::{interface::vue_pied_de_page::PiedDePage, message::message::*, projet::elements_graphiques::*};
 use super::vue_locale::*;
 use crate::application::supervisor::Manager;
 
@@ -126,72 +126,36 @@ impl Panneau {
 
 
 pub fn generer_page<'a>(etat:&'a EtatVueGlobale, manager:&'a Manager)  -> iced::Element<'a, Message>  {
-    widget::pane_grid(&etat.panneaux, |pane, panneau, _is_maximized| {
-        widget::pane_grid::Content::new(
-            widget::container(
-                widget::column![
-                    // la barre du haut
-                    widget::container(
-                        widget::row![
-                            liste_deroulante(&panneau.etat_liste_panneau,"Vue...",Some(&panneau.vue.vue_type()),move |pt| {Message::UIMessage(UIMessage::ChangerVue(pane,pt))})
-                            .width(100.0),
-                            widget::space().width(20.0),
-                            panneau.vue.afficher_tete(pane, manager),
-                            widget::space().width(iced::Length::Fill),
-                            bouton_icone("data/icones/separation_verticale.png", Message::UIMessage(UIMessage::SeparerPanneauVertical(pane))),
-                            bouton_icone("data/icones/separation_horizontale.png", Message::UIMessage(UIMessage::SeparerPanneauHorizontal(pane))),
-                            bouton_icone("data/icones/croix_blanche.png", Message::UIMessage(UIMessage::FermerPanneau(pane))),
-                            /*widget::button(widget::image("data/icones/separation_verticale.png").height(25.0))
-                            .style(|_,_| bouton_sans_fond())
-                            .padding(0.0)
-                            .on_press(Message::UIMessage(UIMessage::SeparerPanneauVertical(pane))),
-                            widget::button(widget::image("data/icones/separation_horizontale.png").height(25.0))
-                            .style(|_,_| bouton_sans_fond())
-                            .padding(0.0)
-                            .on_press(Message::UIMessage(UIMessage::SeparerPanneauHorizontal(pane))),
-                            widget::button(widget::image("data/icones/croix_blanche.png").height(25.0))
-                            .style(|_,_| bouton_sans_fond())
-                            .padding(0.0)
-                            .on_press(Message::UIMessage(UIMessage::FermerPanneau(pane)))*/
-                            
-                        ].width(iced::Length::Fill)
-                    ).height(30.0)
-                    .style(move |_theme| iced::widget::container::background(iced::Color::from_rgb(0.2,0.2,0.2)))
-                    .align_y(iced::Alignment::Center)
-                    .width(iced::Length::Fill)
-                    .padding(5.0),
-                    panneau.vue.afficher_corps(pane, manager)
-                    //afficher_corps(panneau,pane,manager).width(Length::Fill).height(Length::Fill)
-                    //panneau.afficher_corps(pane, manager)
-                    // le corps qui varie d'autant plus
-                    /*match &panneau.panneau_contenu {
-                        PanneauContenu::Cartographie => {
-                            iced::widget::container(iced::widget::canvas(Cartographe {manager})
-                                .width(Length::Fill).height(Length::Fill)
-                            )
-                        },
-                        PanneauContenu::VueDetaillee(vd) => {
-                            iced::widget::container(
-                                afficher_vue_detaillee(pane,&vd.etat_vue_detaillee, manager)
-                                .width(Length::Fill)
-                                .height(Length::Fill)
-                            )
-                        },
-
-                        PanneauContenu::Outliner(eo) => {
-                            iced::widget::container(
-                                eo.afficher_corps(pane, manager)
-                                .width(Length::Fill)
-                                .height(Length::Fill)
-                            )
-                        },
-                    }*/
-                ]
+    widget::column![
+        widget::pane_grid(&etat.panneaux, |pane, panneau, _is_maximized| {
+            widget::pane_grid::Content::new(
+                widget::container(
+                    widget::column![
+                        // la barre du haut
+                        widget::container(
+                            widget::row![
+                                liste_deroulante(&panneau.etat_liste_panneau,"Vue...",Some(&panneau.vue.vue_type()),move |pt| {Message::UIMessage(UIMessage::ChangerVue(pane,pt))})
+                                .width(100.0),
+                                widget::space().width(20.0),
+                                panneau.vue.afficher_tete(pane, manager),
+                                widget::space().width(iced::Length::Fill),
+                                bouton_icone("data/icones/separation_verticale.png", Message::UIMessage(UIMessage::SeparerPanneauVertical(pane)), String::from("Séparer verticalement")),
+                                bouton_icone("data/icones/separation_horizontale.png", Message::UIMessage(UIMessage::SeparerPanneauHorizontal(pane)), String::from("Séparer horizontalement")),
+                                bouton_icone("data/icones/croix_blanche.png", Message::UIMessage(UIMessage::FermerPanneau(pane)), String::from("Fermer le panneau")),
+                            ].width(iced::Length::Fill)
+                        ).height(30.0)
+                        .style(move |_theme| iced::widget::container::background(iced::Color::from_rgb(0.2,0.2,0.2)))
+                        .align_y(iced::Alignment::Center)
+                        .width(iced::Length::Fill)
+                        .padding(5.0),
+                        panneau.vue.afficher_corps(pane, manager)
+                    ]
+                )
             )
-        )
-    })
-    .spacing(2.0)
-    .on_resize(10, |pane_grid| Message::UIMessage(UIMessage::RedimensionnerPanneau(pane_grid)))
-    .into()
+        })
+        .spacing(2.0)
+        .on_resize(10, |pane_grid| Message::UIMessage(UIMessage::RedimensionnerPanneau(pane_grid))),
+        PiedDePage::afficher(manager)]
+        .into()
 }
 

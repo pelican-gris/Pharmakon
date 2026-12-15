@@ -7,3 +7,4 @@ pub mod vue_chrono;
 pub mod widget;
 pub mod vue_grapheur;
 pub mod vue_proba;
+pub mod vue_pied_de_page;

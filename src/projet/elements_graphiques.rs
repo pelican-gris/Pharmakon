@@ -41,11 +41,11 @@ pub fn titre<'a>(o_icone:Option<&str>, txt:&'a str) -> Container<'a, Message>{
     }
 }
 
-pub fn titre_avec_bouton_icone<'a>(o_icone:Option<&str>, txt:&'a str, icone_bouton:&str, action:Message) -> Container<'a, Message>{
+pub fn titre_avec_bouton_icone<'a>(o_icone:Option<&str>, txt:&'a str, icone_bouton:&str, action:Message, indication:String) -> Container<'a, Message>{
         container(row![
             titre(o_icone, txt),
             space().width(Length::Fill),
-            bouton_icone(icone_bouton, action),
+            bouton_icone(icone_bouton, action, indication),
             space().width(10)]
             .align_y(iced::Alignment::Center))
 }
@@ -65,7 +65,7 @@ pub fn texte_blanc<'a, S:IntoFragment<'a>>(txt:S, highlight : bool) -> Container
     .font(iced::Font { weight: if highlight {iced::font::Weight::Bold} else {iced::font::Weight::Normal},
          ..Default::default() })
     .size(PETITE_TAILLE_TEXTE)
-    .color(Color::WHITE)).width(Length::Fill)
+    .color(Color::WHITE)).width(Length::Fill).height(Length::Shrink)
 }
 
 pub fn champ_libre_seul<'a, F:Fn(String) -> Message + 'a>(placeholder:&str, valeur:&String, on_input : Option<F>, valide:bool) -> TextInput<'a, Message>{
@@ -108,34 +108,44 @@ pub fn champ_libre_gauche<'a, F:Fn(String) -> Message + 'a>(placeholder:&str, va
     .width(Length::Fill)
 }
 
-pub fn bouton_icone<'a>(icone:&str, action:Message) -> Container<'a,Message> {
-    iced::widget::Container::new(iced::widget::button(
-        iced::widget::Container::new(iced::widget::image(icone)
-        .height(HAUTEUR_LIGNE))
-        .width(Length::Fill)
-        .align_x(iced::Alignment::Center)
-        .align_y(iced::Alignment::Center)
+pub fn bouton_icone<'a>(icone:&str, action:Message, indication:String) -> Container<'a,Message> {
+    iced::widget::Container::new(
+        iced::widget::mouse_area(
+                iced::widget::button(
+                iced::widget::Container::new(iced::widget::image(icone)
+                .height(HAUTEUR_LIGNE))
+                .width(Length::Fill)
+                .align_x(iced::Alignment::Center)
+                .align_y(iced::Alignment::Center)
+            )
+            .padding(0.0)
+            .style(|_,_| styles::bouton_sans_fond())
+            .on_press(action)
+            .width(Length::Shrink)
+            .height(HAUTEUR_LIGNE)
+        ).on_enter(Message::ChangerMessagePiedDePage(Some(indication)))
+        .on_exit(Message::ChangerMessagePiedDePage(None))
     )
-    .padding(0.0)
-    .style(|_,_| styles::bouton_sans_fond())
-    .on_press(action)
-    .width(Length::Shrink)
-    .height(HAUTEUR_LIGNE))
 }
 
-pub fn bouton_icone_centré<'a>(icone:&str, action:Message) -> Container<'a,Message> {
-    iced::widget::Container::new(iced::widget::button(
-        iced::widget::Container::new(iced::widget::image(icone)
-        .height(HAUTEUR_LIGNE))
-        .width(Length::Fill)
-        .align_x(iced::Alignment::Center)
-        .align_y(iced::Alignment::Center)
+pub fn bouton_icone_centré<'a>(icone:&str, action:Message, indication:String) -> Container<'a,Message> {
+    iced::widget::Container::new(
+        iced::widget::mouse_area(
+            iced::widget::button(
+                iced::widget::Container::new(iced::widget::image(icone)
+                .height(HAUTEUR_LIGNE))
+                .width(Length::Fill)
+                .align_x(iced::Alignment::Center)
+                .align_y(iced::Alignment::Center)
+            )
+            .padding(0.0)
+            .style(|_,_| styles::bouton_sans_fond())
+            .on_press(action)
+            .width(Length::Fill)
+            .height(HAUTEUR_LIGNE)
+        ).on_enter(Message::ChangerMessagePiedDePage(Some(indication)))
+        .on_exit(Message::ChangerMessagePiedDePage(None))
     )
-    .padding(0.0)
-    .style(|_,_| styles::bouton_sans_fond())
-    .on_press(action)
-    .width(Length::Fill)
-    .height(HAUTEUR_LIGNE))
 }
 
 pub fn liste_deroulante<'a, T:Display+Clone+'static, F:Fn(T) -> Message + 'static>(state:&'a combo_box::State<T>, placeholder:&str, selection:Option<&T>, f:F)  -> Container<'a,Message> {

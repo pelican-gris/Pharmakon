@@ -1,9 +1,11 @@
 mod etat_clavier;
 pub mod metadonnees;
+pub mod infos_pied_de_page;
 
 use etat_clavier::*;
 
 use metadonnees::MetaDonnees;
+use crate::application::supervisor::infos_pied_de_page::InfosPiedDePage;
 use crate::calculateur::calculateur::Calculateur;
 use crate::calculateur::parser;
 use crate::corpus::corpus::Corpus;
@@ -64,7 +66,11 @@ impl Supervisor {
             }
             Message::IOMessage(iom) => {self.actualiser_io(iom)},
             Message::ClavierMessage(_) => {return self.manager.actualiser(message);},
-            Message::ChangerCalc(c) => {self.manager.calc = c},
+            Message::ChangerCalc(c) => {
+                self.manager.infos_pied_de_page.calcul_en_cours = false;
+                self.manager.calc = c;
+            },
+            Message::ChangerMessagePiedDePage(ms) => {self.manager.infos_pied_de_page.texte = ms},
         }
         Task::none()
     }
@@ -121,11 +127,12 @@ pub struct Manager {
     pub etat_clavier:EtatClavier,
     pub corpus:Corpus,
     pub calc:Calculateur,
+    pub infos_pied_de_page:InfosPiedDePage,
 }
 
 impl Manager {
     pub fn creer(corpus:Corpus) -> Self {
-        Self{corpus, etat_clavier:EtatClavier::creer(), calc:Calculateur::creer()}
+        Self{corpus, etat_clavier:EtatClavier::creer(), calc:Calculateur::creer(), infos_pied_de_page:InfosPiedDePage::creer()}
     }
 
     pub fn actualiser(&mut self, message:Message)  -> Task<Message>{
@@ -138,6 +145,7 @@ impl Manager {
                     ClavierMessage::Presse(key) => {
                         match key {
                             Key::Named(Named::F5) => {
+                                self.infos_pied_de_page.calcul_en_cours = true;
                                 let calc = parser::generer_calculateur(&mut self.corpus);
                                 return Task::perform(parser::calculer_calculateur(calc, self.corpus.date_debut.clone(), self.corpus.date_fin.clone(), self.corpus.pas(), self.corpus.bibliotheque_unite.clone()), |c|{
                                     Message::ChangerCalc(c)

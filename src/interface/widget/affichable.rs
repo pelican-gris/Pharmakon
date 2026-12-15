@@ -68,7 +68,7 @@ pub fn afficher_champ_entite<'a, F:Fn(EntiteMessage) -> Message + 'static + Copy
         }
 
         colonne = colonne.push(
-        bouton_icone_centré("data/icones/plus.png", f(AttributMessage::AjouterEnregistrement.en_entite_message(id_attr)))
+        bouton_icone_centré("data/icones/plus.png", f(AttributMessage::AjouterEnregistrement.en_entite_message(id_attr)), String::from("Ajouter un nouveau point de controle"))
     );
     }
     widget::container(colonne)

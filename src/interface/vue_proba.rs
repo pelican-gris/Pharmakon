@@ -21,7 +21,7 @@ impl<'de> MoteurVL<'de, EtatVide, EtatDurableVide> for MoteurVueProba {
     }
 
     fn afficher_corps<'a>(&self, _pane:iced::widget::pane_grid::Pane, manager:&'a crate::application::supervisor::Manager, _etat:&'a EtatVide, _etat_durable:&'a EtatDurableVide) -> iced::widget::Container<'a, crate::message::message::Message> {
-                widget::container(widget::canvas(GrapheProgramme {manager}).width(Length::Fill).height(Length::Fill))
+        widget::container(widget::canvas(GrapheProgramme {manager}).width(Length::Fill).height(Length::Fill))
 
     }
 
