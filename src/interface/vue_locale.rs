@@ -9,7 +9,7 @@ use crate::interface::outliner::*;
 use crate::interface::vue_element::*;
 use crate::interface::vue_chrono::*;
 use crate::interface::vue_grapheur::MoteurVueGraphe;
-use crate::interface::vue_proba::MoteurVueProba;
+//use crate::interface::vue_proba::MoteurVueProba;
 use crate::message::message::*;
 
 // voir si on peut pas mieux refactorer à coup de box and co.
@@ -21,7 +21,7 @@ pub enum VueType {
     Outliner,
     Chrono,
     Grapheur,
-    Proba,
+    //Proba,
 }
 
 impl VueType {
@@ -51,7 +51,7 @@ impl std::fmt::Display for VueType {
             VueType::Outliner => f.write_str("Objets"),
             VueType::Chrono => f.write_str("Chrono"),
             VueType::Grapheur => f.write_str("Grapheur"),
-            VueType::Proba => f.write_str("Probabilité"),
+            //VueType::Proba => f.write_str("Probabilité"),
         }
     }
 }
@@ -63,7 +63,7 @@ pub enum Vue {
     DetailElement(VueLocale<MoteurVueElement, EtatVueElement, EtatDurableVide>),
     Chrono(VueLocale<MoteurVueChrono, EtatVide, EtatDurableVide>),
     Graphe(VueLocale<MoteurVueGraphe, EtatVide, EtatDurableVide>),
-    Proba(VueLocale<MoteurVueProba, EtatVide, EtatDurableVide>),
+    //Proba(VueLocale<MoteurVueProba, EtatVide, EtatDurableVide>),
 }
 
 // Vue renvoie tout vers le tres discret VueLocaleTrait
@@ -75,7 +75,7 @@ impl Vue {
             Vue::DetailElement(vue_locale) => {Box::new(vue_locale)},
             Vue::Chrono(vue_locale) => {Box::new(vue_locale)},
             Vue::Graphe(vue_locale) => {Box::new(vue_locale)},
-            Vue::Proba(vue_locale) => {Box::new(vue_locale)},
+            //Vue::Proba(vue_locale) => {Box::new(vue_locale)},
         }
     }
     fn vue_locale<'de>(&self) -> Box<&dyn VueLocaleTrait> {
@@ -85,7 +85,7 @@ impl Vue {
             Vue::DetailElement(vue_locale) => {Box::new(vue_locale)},
             Vue::Chrono(vue_locale) => {Box::new(vue_locale)},
             Vue::Graphe(vue_locale) => {Box::new(vue_locale)},
-            Vue::Proba(vue_locale) => {Box::new(vue_locale)},
+            //Vue::Proba(vue_locale) => {Box::new(vue_locale)},
         }
     }
     pub fn maj(&mut self, manager:&Manager) {
@@ -111,7 +111,7 @@ impl Vue {
             VueType::DetailElement => Vue::DetailElement(VueLocale::creer()),
             VueType::Chrono => Vue::Chrono(VueLocale::creer()),
             VueType::Grapheur => Vue::Graphe(VueLocale::creer()),
-            VueType::Proba => Vue::Proba(VueLocale::creer()),
+            //VueType::Proba => Vue::Proba(VueLocale::creer()),
         }
     }
 
@@ -122,7 +122,7 @@ impl Vue {
             VueType::DetailElement => Vue::DetailElement(VueLocale::creer_avec_etat_durable(evds)),
             VueType::Chrono => Vue::Chrono(VueLocale::creer_avec_etat_durable(evds)),
             VueType::Grapheur => Vue::Graphe(VueLocale::creer_avec_etat_durable(evds)),
-            VueType::Proba => Vue::Proba(VueLocale::creer_avec_etat_durable(evds)),
+            //VueType::Proba => Vue::Proba(VueLocale::creer_avec_etat_durable(evds)),
         }
     }
     

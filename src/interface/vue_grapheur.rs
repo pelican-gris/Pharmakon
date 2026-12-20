@@ -3,10 +3,10 @@ use iced::{Color, Length, Point, Rectangle, Renderer, Theme, mouse, widget};
 
 use crate::calculateur::donnee_calc::DonneeCalc;
 use crate::corpus::corpus::Identifiant;
-use crate::corpus::donnee::Donnee;
-use crate::corpus::donnee::dcourbe::PointCourbe;
+use crate::corpus::donnee::dcourbe::pointcourbe::PointCourbe;
 use crate::corpus::donnee::ddate::DDate;
-use crate::corpus::donnee::ddonnee::DDonnee;
+use crate::corpus::donnee::ddonnee::DDonneeBrut;
+use crate::corpus::donnee::donneebrut::DonneeBrut;
 use crate::corpus::registre::Registrable;
 use crate::projet::elements_graphiques::*;
 use crate::projet::styles;
@@ -25,13 +25,13 @@ impl<'de> MoteurVL<'de, EtatVide, EtatDurableVide> for MoteurVueGraphe {
     fn afficher_tete<'a>(&self, _pane:iced::widget::pane_grid::Pane, manager:&'a crate::application::supervisor::Manager, _etat:&'a EtatVide, _etat_durable:&'a EtatDurableVide) -> iced::widget::Container<'a, crate::message::message::Message> {
         widget::container(widget::row![
             //texte_blanc("date actuelle", false),
-            champ_libre_seul("date actuelle", &manager.corpus.date_actuelle.synthese(&manager.corpus.bibliotheque_unite, manager.corpus.date_actuelle.clone()), Some(|s| Message::CorpusMessage(CorpusMessage::ChangerDateActuelle(s))), manager.corpus.date_actuelle.valide()),
+            champ_libre_seul("date actuelle", &manager.corpus.date_actuelle.texte(), Some(|s| Message::CorpusMessage(CorpusMessage::ChangerDateActuelle(s))), manager.corpus.date_actuelle.defini()),
             espace(),
-            champ_libre_gauche("début", &manager.corpus.date_debut.synthese(&manager.corpus.bibliotheque_unite, manager.corpus.date_actuelle.clone()), Some(|s| Message::CorpusMessage(CorpusMessage::ChangerDateDebut(s))), manager.corpus.date_debut.valide(), None),
-            champ_libre_droite("fin", &manager.corpus.date_fin.synthese(&manager.corpus.bibliotheque_unite, manager.corpus.date_actuelle.clone()), Some(|s| Message::CorpusMessage(CorpusMessage::ChangerDateFin(s))), manager.corpus.date_fin.valide(), None),
+            champ_libre_gauche("début", &manager.corpus.date_debut.texte(), Some(|s| Message::CorpusMessage(CorpusMessage::ChangerDateDebut(s))), manager.corpus.date_debut.defini(), None),
+            champ_libre_droite("fin", &manager.corpus.date_fin.texte(), Some(|s| Message::CorpusMessage(CorpusMessage::ChangerDateFin(s))), manager.corpus.date_fin.defini(), None),
             espace(),
-            champ_libre_gauche("pas", &manager.corpus.pas_de_temps.texte_valeur(), Some(|s| Message::CorpusMessage(CorpusMessage::ChangerValeurPas(s))), manager.corpus.date_actuelle.valide(), None),
-            champ_libre_droite("unite de pas", &manager.corpus.pas_de_temps.texte_unite(), Some(|s| Message::CorpusMessage(CorpusMessage::ChangerUnitePas(s))), manager.corpus.date_actuelle.valide(), None),
+            champ_libre_gauche("pas", &manager.corpus.pas_de_temps.texte(), Some(|s| Message::CorpusMessage(CorpusMessage::ChangerValeurPas(s))), manager.corpus.date_actuelle.defini(), None),
+            //champ_libre_droite("unite de pas", &manager.corpus.pas_de_temps.texte_unite(), Some(|s| Message::CorpusMessage(CorpusMessage::ChangerUnitePas(s))), manager.corpus.date_actuelle.valide(), None),
 
         ])
     }
@@ -172,63 +172,72 @@ impl<'a> canvas::Program<Message> for GrapheProgramme<'a> {
                             style: canvas::Style::Solid(styles::COULEUR_COURBES[index_couleur%styles::COULEUR_COURBES.len()]),
                             ..canvas::Stroke::default()};
                         
-                        if let Some(t_debut) = self.manager.corpus.date_debut.en_nombre()
-                        && let Some(t_fin) = self.manager.corpus.date_fin.en_nombre() {
-
+                        if let Some(t_debut_d) = self.manager.corpus.date_debut.contenu()
+                        && let Some(t_fin_d) = self.manager.corpus.date_fin.contenu() {
+                            let t_debut = t_debut_d.en_nombre();
+                            let t_fin = t_fin_d.en_nombre();
                             let mut chemin = Vec::new();
 
-                            match ce.valeur() {
-                                Donnee::Nombre(dnombre) => {
-                                    if let Some(v) = dnombre.valeur() {
+                            match ce.valeur().contenu() {
+                                Some(DonneeBrut::Nombre(dnombre)) => {
+                                    let v = dnombre.valeur();
                                         /*let chemin =  canvas::Path::line(
                                             Point{x:0.0, y:bounds.height/2.0 - etat.zoom() * v - etat.scroll_vert},
                                             Point{x:bounds.width, y:bounds.height/2.0 - etat.zoom() * v - etat.scroll_vert});
                                         frame.stroke(&chemin, couleur);*/
-                                        chemin.push((t_debut, *v));
-                                        chemin.push((t_fin, *v));
-                                    }
+                                    chemin.push((t_debut_d.clone(), v));
+                                    chemin.push((t_fin_d.clone(), v));
+                                    
                                 },
-                                Donnee::Courbe(dcourbe_l) => {
+                                Some(DonneeBrut::Courbe(dcourbe_l)) => {
                                     let mut dcourbe = dcourbe_l.clone();
                                     if dcourbe_l.enregistrement().len() == 0 
                                     && let Some (ref_cal) = ce.ref_calc() {
-                                        if let Some(DonneeCalc::Simple(_, Donnee::Courbe(dc))) = self.manager.calc.acceder(ref_cal) {
+                                        if let Some(DonneeCalc::Simple(_, db)) = self.manager.calc.acceder(ref_cal) 
+                                        && let Some(DonneeBrut::Courbe(dc)) = db.contenu(){
                                             dcourbe = dc.clone();
                                         }
                                     }
                                     let mut o_precedent: Option<&PointCourbe> = None;
                                     for (_, point_courbe) in dcourbe.enregistrement() {
                                         if let Some(precedent) = o_precedent {
+                                            if let Some(pcd) = point_courbe.date.contenu().clone()
+                                            && let Some(prd) = precedent.date.contenu().clone()
+                                            && let Some(prv) = precedent.valeur.contenu().clone()
+                                            && let Some(pcv) = point_courbe.valeur.contenu().clone() {
+                                                match precedent.interpolation {
+                                                
+                                                    crate::corpus::donnee::dcourbe::Interpolation::Constant => {
+                                                        
+                                                            chemin.push((pcd.clone(), prv.valeur()));
+                                                            chemin.push((pcd.clone(), pcv.valeur()));
+                                                        
+                                                        
+                                                        //let chemin =  canvas::Path::line(Point{x:x1, y:y1}, Point{x:x1, y:y2});
+                                                        //frame.stroke(&chemin, couleur);
+                                                        //frame.fill_rectangle(Point{x:x1-2.0,y:y1-2.0}, Size { width: 4.0, height: 4.0 }, styles::BLEU_ROI);
+                                                    },
+                                                    crate::corpus::donnee::dcourbe::Interpolation::Lineaire => {
+                                                        chemin.push((pcd.clone(), pcv.valeur()));
+                                                    },
+                                                    crate::corpus::donnee::dcourbe::Interpolation::Pente => {
+                                                        chemin.push((pcd.clone(), prv.valeur() + precedent.pente * (pcd.clone().en_nombre() - prd.en_nombre()) as f32));
+                                                        chemin.push((pcd.clone(), pcv.valeur()));
 
-                                            match precedent.interpolation {
-                                                crate::corpus::donnee::dcourbe::Interpolation::Constant => {
-                                                    chemin.push((point_courbe.timestamp, precedent.valeur));
-                                                    chemin.push((point_courbe.timestamp, point_courbe.valeur));
-                                                    //let chemin =  canvas::Path::line(Point{x:x1, y:y1}, Point{x:x1, y:y2});
-                                                    //frame.stroke(&chemin, couleur);
-                                                    //frame.fill_rectangle(Point{x:x1-2.0,y:y1-2.0}, Size { width: 4.0, height: 4.0 }, styles::BLEU_ROI);
-                                                },
-                                                crate::corpus::donnee::dcourbe::Interpolation::Lineaire => {
-                                                    chemin.push((point_courbe.timestamp, point_courbe.valeur));
-                                                    //let chemin =  canvas::Path::line(Point{x:x1, y:y1}, Point{x:x2, y:y2});
-                                                    //frame.stroke(&chemin, couleur);
-                                                    //frame.fill_rectangle(Point{x:x1-2.0,y:y1-2.0}, Size { width: 4.0, height: 4.0 }, styles::BLEU_ROI);
-
-                                                },
-                                                crate::corpus::donnee::dcourbe::Interpolation::Pente => {
-                                                    chemin.push((point_courbe.timestamp, precedent.valeur + precedent.pente * (point_courbe.timestamp - precedent.timestamp) as f32));
-                                                    chemin.push((point_courbe.timestamp, point_courbe.valeur));
-
-                                                    //let x3 = x1 + pente * (point_courbe.timestamp - precedent.timestamp) as f32;
-                                                    //let chemin =  canvas::Path::line(Point{x:x1, y:y1}, Point{x:x3, y:y2});
-                                                    //frame.stroke(&chemin, couleur);
-                                                    //frame.fill_rectangle(Point{x:x1-2.0,y:y1-2.0}, Size { width: 4.0, height: 4.0 }, styles::BLEU_ROI);
-                                                },
+                                                        //let x3 = x1 + pente * (point_courbe.timestamp - precedent.timestamp) as f32;
+                                                        //let chemin =  canvas::Path::line(Point{x:x1, y:y1}, Point{x:x3, y:y2});
+                                                        //frame.stroke(&chemin, couleur);
+                                                        //frame.fill_rectangle(Point{x:x1-2.0,y:y1-2.0}, Size { width: 4.0, height: 4.0 }, styles::BLEU_ROI);
+                                                    },
+                                                }
                                             }
                                             
                                         }
                                         else{
-                                            chemin.push((point_courbe.timestamp, point_courbe.valeur));
+                                            if let Some(pcd) = point_courbe.date.contenu()
+                                            && let Some(pcv) = point_courbe.valeur.contenu() {
+                                                chemin.push((pcd.clone(), pcv.valeur()));
+                                            }
                                         }
                                         o_precedent = Some(point_courbe);
                                     }
@@ -236,7 +245,7 @@ impl<'a> canvas::Program<Message> for GrapheProgramme<'a> {
                                 _ => {},
                             }
 
-                            let mut old_p = None;
+                            let mut old_p: Option<(DDate, f32)> = None;
 
                             let v_max = chemin.iter().map(|(_,v)| *v).fold(f32::MIN, |a,b| a.max(b));
                             let v_min = chemin.iter().map(|(_,v)| *v).fold(f32::MAX, |a,b| a.min(b));
@@ -250,8 +259,11 @@ impl<'a> canvas::Program<Message> for GrapheProgramme<'a> {
                             let mediane: f32 = (v_min + v_max)/2.0;
                             
                             for p in chemin {
-                                if let Some((ante_x, ante_y)) = old_p {
-                                    let (px,py) = p;
+                                if let Some((ante_x_d, ante_y)) = old_p {
+                                    let ante_x = ante_x_d.en_nombre();
+
+                                    let (px_d,py) = p.clone();
+                                    let px = px_d.en_nombre();
 
                                     let x1 = bounds.width * (ante_x - t_debut) as f32 / (t_fin - t_debut) as f32;
                                     let y1:f32 = bounds.height/2.0 - (ante_y - mediane) *echelle;
@@ -268,7 +280,7 @@ impl<'a> canvas::Program<Message> for GrapheProgramme<'a> {
                                     //frame.fill_rectangle(Point{x:x1-2.0,y:y1-2.0}, Size { width: 4.0, height: 4.0 }, styles::BLEU_ROI);
                                     //frame.fill_rectangle(Point{x:x2-2.0,y:y2-2.0}, Size { width: 4.0, height: 4.0 }, styles::BLEU_ROI);
                                 }
-                                old_p = Some(p);
+                                old_p = Some(p.clone());
                             }
                         }
                     }
@@ -282,9 +294,13 @@ impl<'a> canvas::Program<Message> for GrapheProgramme<'a> {
             
         }
 
-         if let Some(t_debut) = self.manager.corpus.date_debut.en_nombre()
-        && let Some(t_fin) = self.manager.corpus.date_fin.en_nombre()
-        && let Some(d) = self.manager.corpus.date_actuelle.en_nombre(){
+        if let Some(t_debut_d) = self.manager.corpus.date_debut.contenu()
+        && let Some(t_fin_d) = self.manager.corpus.date_fin.contenu()
+        && let Some(d_d) = self.manager.corpus.date_actuelle.contenu(){
+            let t_debut = t_debut_d.en_nombre();
+            let t_fin = t_fin_d.en_nombre();
+            let d = d_d.en_nombre();
+
             let p  = (d-t_debut) as f32/(t_fin -t_debut) as f32 ;
 
             if p >= 0.0 && p <1.0 {
@@ -315,11 +331,14 @@ impl<'a> canvas::Program<Message> for GrapheProgramme<'a> {
                     etat.bouton_gauche_presse = true;
                     let proportion = (position.x - MARGE_GAUCHE)/(bounds.width - MARGE_GAUCHE);
                     if proportion >= 0.0 && proportion <= 1.0 {
-                        if let Some(t_0) = self.manager.corpus.date_debut.en_nombre()
-                        && let Some(t_f) = self.manager.corpus.date_fin.en_nombre()
-                        && t_0 < t_f {
-                            if let Some(ddate) = DDate::depuis_nombre(t_0+((t_f-t_0) as f32*proportion) as i64){
-                                return Some(widget::Action::publish(Message::CorpusMessage(CorpusMessage::ChangerDateActuelle(ddate.synthese(&self.manager.corpus.bibliotheque_unite, self.manager.corpus.date_actuelle.clone()).clone()))));
+                        if let Some(t_0_d) = self.manager.corpus.date_debut.contenu()
+                        && let Some(t_f_d) = self.manager.corpus.date_fin.contenu() {
+                            let t_0 = t_0_d.en_nombre();
+                            let t_f = t_f_d.en_nombre();
+
+                            if t_0 < t_f {
+                                let ddate = DDate::depuis_nombre(t_0+((t_f-t_0) as f32*proportion) as i64);
+                                return Some(widget::Action::publish(Message::CorpusMessage(CorpusMessage::ChangerDateActuelle(ddate.synthese(None).clone()))));
                             }
                         }
                     }
@@ -331,11 +350,13 @@ impl<'a> canvas::Program<Message> for GrapheProgramme<'a> {
                 && etat.bouton_gauche_presse {
                     let proportion = (position.x - MARGE_GAUCHE)/(bounds.width - MARGE_GAUCHE);
                     if proportion >= 0.0 && proportion <= 1.0 {
-                        if let Some(t_0) = self.manager.corpus.date_debut.en_nombre()
-                        && let Some(t_f) = self.manager.corpus.date_fin.en_nombre()
-                        && t_0 < t_f {
-                            if let Some(ddate) = DDate::depuis_nombre(t_0+((t_f-t_0) as f32*proportion) as i64){
-                                return Some(widget::Action::publish(Message::CorpusMessage(CorpusMessage::ChangerDateActuelle(ddate.synthese(&self.manager.corpus.bibliotheque_unite, self.manager.corpus.date_actuelle.clone()).clone()))));
+                        if let Some(t_0_d) = self.manager.corpus.date_debut.contenu()
+                        && let Some(t_f_d) = self.manager.corpus.date_fin.contenu() {
+                            let t_0 = t_0_d.en_nombre();
+                            let t_f = t_f_d.en_nombre();
+                            if t_0 < t_f {
+                                let ddate = DDate::depuis_nombre(t_0+((t_f-t_0) as f32*proportion) as i64);
+                                return Some(widget::Action::publish(Message::CorpusMessage(CorpusMessage::ChangerDateActuelle(ddate.synthese(None).clone()))));
                             }
                         }
                     }

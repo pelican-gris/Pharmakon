@@ -1,4 +1,4 @@
-use crate::corpus::donnee::ddonnee::DDonnee;
+use crate::corpus::donnee::ddonnee::DDonneeBrut;
 use crate::corpus::donnee::unite::BibliothequeUnite;
 use crate::calculateur::donnee_calc::DonneeCalc;
 use crate::calculateur::domaine_validite::*;

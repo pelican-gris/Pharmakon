@@ -12,55 +12,69 @@ impl DTexte {
     }
 }
 
-impl DDonnee for DTexte {
-    fn synthese(&self, _bibliotheque:&super::unite::BibliothequeUnite, _date_actuelle: super::ddate::DDate) -> String {
+impl DDonneeBrut for DTexte {
+    fn synthese(&self, _date_actuelle: Option<DDate>) -> String {
         self.texte.clone()
     }
     
-    fn convertir_type(&self, td: super::TypeDonnee, bibliotheque:&super::unite::BibliothequeUnite, date_actuelle:super::ddate::DDate) -> Option<super::Donnee> {
+    fn convertir_type(&self, td: super::TypeDonnee, date_actuelle:Option<DDate>) -> Option<super::DonneeBrut> {
         match td {
             TypeDonnee::Texte => {
-                Some(Donnee::Texte(self.clone()))
+                Some(DonneeBrut::Texte(self.clone()))
             },
             TypeDonnee::Nombre => {
-                match DNombre::depuis_texte(&self.synthese(bibliotheque, date_actuelle), bibliotheque) {
-                    Some(dn) => Some(Donnee::Nombre(dn)),
+                match DNombre::depuis_texte(&self.synthese(date_actuelle)) {
+                    Some(dn) => Some(DonneeBrut::Nombre(dn)),
                     None => None,
                 }
             },
             TypeDonnee::Date => {
-                Some(Donnee::Date(DDate::depuis_texte(&self.synthese(bibliotheque, date_actuelle))))
+                Some(DonneeBrut::Date(DDate::depuis_texte(&self.synthese(date_actuelle))?))
             },
             _ => None
         }
-    }
-    
-    fn valide(&self) -> bool {
-        true
     }
     
     fn validité(&self) -> VDomaine {
         VDomaine::Univers
     }
     
-    fn affiner(&mut self, _autre:&super::Donnee, _biblio_u:&super::unite::BibliothequeUnite) {
-        todo!()
-    }
+    fn affiner(&mut self, _:&super::DonneeBrut) {}
     
-    fn add(&self, _autre:&super::Donnee, _biblio_u:&super::unite::BibliothequeUnite, _domaine:&VDomaine) -> Option<super::Donnee> {
+    fn add(&self, _autre:&super::DonneeBrut, _domaine:&VDomaine) -> Option<super::DonneeBrut> {
         None
     }
     
-    fn sub(&self, _autre:&super::Donnee, _biblio_u:&super::unite::BibliothequeUnite, _domaine:&VDomaine) -> Option<super::Donnee> {
+    fn sub(&self, _autre:&super::DonneeBrut, _domaine:&VDomaine) -> Option<super::DonneeBrut> {
         None
     }
     
-    fn oppose(&self, _biblio_u:&super::unite::BibliothequeUnite) -> Option<super::Donnee> {
+    fn oppose(&self) -> Option<super::DonneeBrut> {
         None
     }
     
     fn synthese_editable(&self) -> bool {
         true
+    }
+    
+    fn convertir(&self, facteur:f32) -> Option<DonneeBrut> {
+        Some(DonneeBrut::Texte(self.clone()))
+    }
+    
+    fn mul(&self, autre:&DonneeBrut, domaine:&VDomaine) -> Option<DonneeBrut> {
+        None
+    }
+    
+    fn div(&self, autre:&DonneeBrut, domaine:&VDomaine) -> Option<DonneeBrut> {
+        None
+    }
+    
+    fn inverse(&self) -> Option<DonneeBrut> {
+        None
+    }
+    
+    fn scale(&self, facteur : f32) -> Option<DonneeBrut> {
+        None
     }
 }
 

@@ -1,7 +1,9 @@
 use std::collections::BTreeMap;
 
 use crate::corpus::corpus::Corpus;
-use crate::corpus::donnee::Donnee;
+use crate::corpus::donnee::BlocDonnee;
+use crate::corpus::donnee::donneebrut::DonneeBrut;
+
 
 use super::donnee_calc::TypeDonneeCalc;
 use super::donnee_calc::DonneeCalc;
@@ -21,7 +23,7 @@ impl Calculateur {
     pub fn creer() -> Self {
         Self{id_maitre:0, donnees_calc:BTreeMap::new(), relations:Vec::new()}
     }
-    pub fn ajouter_ref(&mut self, d : Donnee) -> usize {
+    pub fn ajouter_ref(&mut self, d : BlocDonnee) -> usize {
         self.id_maitre+=1;
         self.donnees_calc.insert(self.id_maitre, DonneeCalc::depuis(d, self.id_maitre));
         self.id_maitre

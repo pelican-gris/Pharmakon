@@ -1,17 +1,24 @@
-use crate::{calculateur::domaine_validite::VDomaine, corpus::donnee::{Donnee, TypeDonnee, ddate::DDate, unite::BibliothequeUnite}};
+use crate::{calculateur::domaine_validite::VDomaine, corpus::donnee::{DonneeBrut, TypeDonnee, ddate::DDate, unite::BibliothequeUnite}};
 
-pub trait DDonnee {
-    fn synthese(&self, bibliotheque:&BibliothequeUnite, date_actuelle: DDate) -> String;
+pub trait DDonneeBrut {
+    fn synthese(&self, date_actuelle: Option<DDate>) -> String;
     fn synthese_editable(&self) -> bool;
-    fn convertir_type(&self, td: TypeDonnee, bibliotheque:&BibliothequeUnite, date_actuelle:DDate) -> Option<Donnee>;
-    fn valide(&self) -> bool;
+    fn convertir_type(&self, td: TypeDonnee, date_actuelle: Option<DDate>/*, bibliotheque:&BibliothequeUnite, date_actuelle:DDate*/) -> Option<DonneeBrut>;
+    //fn valide(&self) -> bool;
     fn validité(&self) -> VDomaine;
 
-    fn affiner(&mut self, autre:&Donnee, biblio_u:&BibliothequeUnite);
+    fn affiner(&mut self, autre:&DonneeBrut);
+    fn convertir(&self, facteur:f32) -> Option<DonneeBrut>;
 
-    fn add(&self, autre:&Donnee, biblio_u:&BibliothequeUnite, domaine:&VDomaine) -> Option<Donnee>;
-    fn sub(&self, autre:&Donnee, biblio_u:&BibliothequeUnite, domaine:&VDomaine) -> Option<Donnee>;
-    fn oppose(&self, biblio_u:&BibliothequeUnite) -> Option<Donnee>;
+    fn add(&self, autre:&DonneeBrut, domaine:&VDomaine) -> Option<DonneeBrut>;
+    fn sub(&self, autre:&DonneeBrut, domaine:&VDomaine) -> Option<DonneeBrut>;
+    fn oppose(&self) -> Option<DonneeBrut>;
+
+    fn mul(&self, autre:&DonneeBrut, domaine:&VDomaine) -> Option<DonneeBrut>;
+    fn div(&self, autre:&DonneeBrut, domaine:&VDomaine) -> Option<DonneeBrut>;
+    fn inverse(&self) -> Option<DonneeBrut>;
+
+    fn scale(&self, facteur : f32) -> Option<DonneeBrut>;
 }
 
 pub trait DEditable {

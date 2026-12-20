@@ -2,7 +2,7 @@ use iced::widget::canvas::{self, Path};
 use iced::{Color, Length, Point, Rectangle, Renderer, Theme, mouse, widget};
 
 use crate::corpus::corpus::Identifiant;
-use crate::corpus::donnee::Donnee;
+use crate::corpus::donnee::DonneeBrut;
 use crate::projet::styles;
 use crate::application::supervisor::Manager;
 use crate::interface::vue_locale::{EtatDurableVide, EtatVide, MoteurVL, VueType}; 
@@ -102,7 +102,7 @@ impl<'a> canvas::Program<Message> for GrapheProgramme<'a> {
                         if let Some(_t_debut) = self.manager.corpus.date_debut.en_nombre()
                         && let Some(_t_fin) = self.manager.corpus.date_fin.en_nombre() {
                             match ce.valeur() {
-                                Donnee::Probabilité(dproba) => {
+                                DonneeBrut::Probabilité(dproba) => {
                                     let o_cumul = dproba.cumul_distrib();
 
                                     if let Some(moyenne) = dproba.moyenne()

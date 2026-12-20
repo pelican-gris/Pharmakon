@@ -1,8 +1,11 @@
 use crate::calculateur::domaine_validite::VDomaine;
 use crate::corpus::corpus::Corpus;
-use crate::corpus::donnee::ddonnee::DDonnee;
+use crate::corpus::donnee::BlocDonnee;
+use crate::corpus::donnee::ddonnee::DDonneeBrut;
+use crate::corpus::donnee::donneebrut::DonneeBrut;
+use crate::corpus::donnee::typedonnee::TypeDonnee;
 use crate::corpus::donnee::unite::{BibliothequeUnite, PossedeUnite, Unite};
-use crate::corpus::donnee::{Donnee, TypeDonnee};
+
 
 #[derive(Clone, PartialEq, Eq)]
 pub enum TypeDonneeCalc {
@@ -27,7 +30,7 @@ impl std::fmt::Display for TypeDonneeCalc {
 
 #[derive(Clone, Debug)]
 pub enum DonneeCalc {
-    Simple(MetaDonneeCalc, Donnee),
+    Simple(MetaDonneeCalc, BlocDonnee),
     Liste(MetaDonneeCalc, Vec<usize>),
     Texte(MetaDonneeCalc, String),
     Nombre(MetaDonneeCalc, f32),
@@ -36,7 +39,7 @@ pub enum DonneeCalc {
 }
 
 impl DonneeCalc {
-    pub(crate) fn depuis(d: Donnee, id:usize) -> DonneeCalc {
+    pub(crate) fn depuis(d: BlocDonnee, id:usize) -> DonneeCalc {
         DonneeCalc::Simple(MetaDonneeCalc::creer(/*d.validite(),*/ id), d)
     }
     
@@ -60,7 +63,7 @@ impl DonneeCalc {
     pub(crate) fn depuis_type(type_dc: TypeDonneeCalc, id: usize, corpus:&Corpus, liste_ids:Option<Vec<usize>>) -> Result<DonneeCalc, String> {
         match type_dc {
             TypeDonneeCalc::Simple(type_donnee) =>{
-                Ok(DonneeCalc::Simple(MetaDonneeCalc::creer(/*VDomaine::Neant,*/ id), Donnee::creer(type_donnee, &corpus.bibliotheque_unite, None)))
+                Ok(DonneeCalc::Simple(MetaDonneeCalc::creer(/*VDomaine::Neant,*/ id), BlocDonnee::creer_vide_type(type_donnee)))
             } 
             TypeDonneeCalc::Liste(_type_donnee_calc) => {
                 if let Some(lids) = liste_ids {
@@ -95,11 +98,12 @@ impl DonneeCalc {
     pub(crate) fn changer_unite(&mut self,u:Unite, biblio_u:&BibliothequeUnite) {
         match self {
             DonneeCalc::Simple(_, d) => {
-                match d {
-                    Donnee::Nombre(dnombre) => dnombre.changer_unite(u, biblio_u),
-                    Donnee::Courbe(dcourbe) => dcourbe.changer_unite(u, biblio_u),
+                /*match d {
+                    DonneeBrut::Nombre(dnombre) => dnombre.changer_unite(u, biblio_u),
+                    DonneeBrut::Courbe(dcourbe) => dcourbe.changer_unite(u, biblio_u),
                     _ => {}
-                }
+                }*/
+                d.changer_unite(u, biblio_u);
             },
             _ => {},
         }
@@ -108,11 +112,12 @@ impl DonneeCalc {
     pub(crate) fn unite(&self) -> Option<Unite> {
         match self {
             DonneeCalc::Simple(_, d) => {
-                match d {
-                    Donnee::Nombre(dnombre) => dnombre.unite().clone(),
-                    Donnee::Courbe(dcourbe) => dcourbe.unite().clone(),
+                /*match d {
+                    DonneeBrut::Nombre(dnombre) => dnombre.unite().clone(),
+                    DonneeBrut::Courbe(dcourbe) => dcourbe.unite().clone(),
                     _ => None,
-                }
+                }*/
+                d.unite().contenu().clone()
             },
             DonneeCalc::Nombre(_, _) => Some(Unite::creer()),
             _ => None,

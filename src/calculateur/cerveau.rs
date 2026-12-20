@@ -1,6 +1,6 @@
 use crate::calculateur::donnee_calc::DonneeCalc;
-use crate::corpus::donnee::Donnee;
-use crate::corpus::donnee::ddonnee::DDonnee;
+
+use crate::corpus::donnee::ddonnee::DDonneeBrut;
 use crate::corpus::donnee::unite::BibliothequeUnite;
 use super::domaine_validite::*;
 
@@ -34,8 +34,8 @@ impl Calculateur {
     }
 
     pub fn controle(&self) {
-        for (_id, d) in self.donnees_calc() {
-            if let DonneeCalc::Simple(_,Donnee::Courbe(dc)) = d {
+        /*for (_id, d) in self.donnees_calc() {
+            if let DonneeCalc::Simple(_,DonneeBrut::Courbe(dc)) = d {
                 if let Some((pc_deb,_)) = dc.enregistrement().first_key_value()
                 && let Some((pc_fin,_)) = dc.enregistrement().last_key_value() {
                     if let VDomaine::Temporel(debut, fin) = dc.validité() {
@@ -48,7 +48,7 @@ impl Calculateur {
                     }
                 }
             }
-        }
+        }*/
     }
 
     pub fn calculer(&mut self, biblio_u:&BibliothequeUnite, domaine:&VDomaine, pas:i64) {

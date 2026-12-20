@@ -1,8 +1,9 @@
 
 use crate::calculateur::calculateur::Calculateur;
 use crate::corpus::corpus::{Identifiant, IdNom};
-use crate::corpus::donnee::TypeDonnee;
+
 use crate::corpus::donnee::dcourbe::Interpolation;
+use crate::corpus::donnee::typedonnee::TypeDonnee;
 //use crate::donnee::selection::Selection;
 use crate::corpus::modele::{Modele, TypeModele};
 use crate::interface::vue_locale::VueType;
@@ -301,9 +302,9 @@ pub enum AttributMessage {
     ChangerTexte(String),
     ChangerType(TypeDonnee),
     ChangerUnite(String),
-    ChangerDateEnregistrement(i64, String),
-    ChangerValeurEnregistrement(i64, String),
-    ChangerInterpolationEnregistrement(i64, Interpolation),
+    ChangerDateEnregistrement(usize, String),
+    ChangerValeurEnregistrement(usize, String),
+    ChangerInterpolationEnregistrement(usize, Interpolation),
     AjouterEnregistrement,
     //ChangerSource(String),
 }

@@ -1,4 +1,8 @@
-use crate::corpus::{donnee::{TypeDonnee, ddate::DDate, unite::BibliothequeUnite}, registre::Registrable};
+use crate::corpus::{registre::Registrable};
+use crate::corpus::donnee::typedonnee::TypeDonnee;
+use crate::corpus::donnee::unite::BibliothequeUnite;
+use crate::corpus::donnee::ddate::DDate;
+
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone,Deserialize, Serialize, Debug)]
@@ -17,7 +21,7 @@ impl Registrable for ChampModele {
         &self.clef
     }
 
-    fn actualiser(&mut self, message:crate::message::message::AttributMessage, _bibliotheque:&BibliothequeUnite, _date_actuelle:DDate) {
+    fn actualiser(&mut self, message:crate::message::message::AttributMessage, _bibliotheque:&BibliothequeUnite, _:Option<DDate>) {
         match message {
             crate::message::message::AttributMessage::ChangerClef(clef) => self.clef = clef,
             crate::message::message::AttributMessage::ChangerType(td) => self.type_valeur = td,

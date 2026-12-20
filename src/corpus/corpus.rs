@@ -5,9 +5,12 @@ use serde::{Deserialize, Serialize};
 use crate::calculateur::contexte::Contexte;
 use crate::corpus::champ_entite::ChampEntite;
 use crate::corpus::donnee::ddate::DDate;
-use crate::corpus::donnee::ddonnee::DDonnee;
+use crate::corpus::donnee::ddonnee::DDonneeBrut;
 use crate::corpus::donnee::ddonnee::DEditable;
 use crate::corpus::donnee::dnombre::DNombre;
+use crate::corpus::donnee::donneebrut::DonneeBrut;
+use crate::corpus::donnee::parametre::Parametre;
+use crate::corpus::donnee::typedonnee::TypeDonnee;
 use crate::corpus::donnee::unite::BibliothequeUnite;
 use crate::corpus::formule::Formule;
 use crate::corpus::modele::*;
@@ -75,19 +78,20 @@ pub struct Corpus {
     #[serde(default)]
     cartes:BTreeMap<usize, Carte>,
     #[serde(default)]
-    pub date_actuelle:DDate,
+    pub date_actuelle:Parametre<DDate>,
     #[serde(default)]
-    pub date_debut:DDate,
+    pub date_debut:Parametre<DDate>,
     #[serde(default)]
-    pub date_fin:DDate,
+    pub date_fin:Parametre<DDate>,
     relation_carte:Relation<(f32,f32)>,
     relations_entre_entites:Relation<BTreeMap<usize, Entite>>,
     #[serde(default)]
     pub bibliotheque_unite : BibliothequeUnite,
     #[serde(default)]
-    pub pas_de_temps :DNombre,
-    #[serde(default)]
-    pub compte_maillage :usize,
+    // en seconde
+    pub pas_de_temps :Parametre<DNombre>,
+    //#[serde(default)]
+    //pub compte_maillage :usize,
 }
 
 
@@ -103,14 +107,15 @@ impl Corpus {
             modele_base_entite:None, 
             modele_base_lien:None, 
             cartes:BTreeMap::new(),
-            date_actuelle:DDate::aujourdhui(),
-            date_debut:DDate::hier(),
-            date_fin:DDate::demain(),
+            date_actuelle:Parametre::creer(DDate::aujourdhui().en_texte(), DDate::aujourdhui()),
+            date_debut:Parametre::creer(DDate::hier().en_texte(), DDate::hier()),
+            date_fin:Parametre::creer(DDate::demain().en_texte(), DDate::demain()),
             relation_carte:Relation::creer(),
             relations_entre_entites:Relation::creer(),
             bibliotheque_unite:biblio.clone(),
-            pas_de_temps: DNombre::creer(Some(10.0), Some(biblio.creer_unite_seconde()), &biblio),
-            compte_maillage:0,
+            // exprimé en seconde
+            pas_de_temps: Parametre::creer(String::from("10"),DNombre::creer(10.0)),
+            //compte_maillage:0,
         }
     }
 
@@ -118,18 +123,18 @@ impl Corpus {
         match message {
             CorpusMessage::ModeleMessage(id, modele_message) => {
                 if let Some(m) = self.modeles.get_mut(&id) {
-                    m.actualiser(modele_message, &self.bibliotheque_unite, self.date_actuelle.clone());
+                    m.actualiser(modele_message, &self.bibliotheque_unite, self.date_actuelle.contenu().clone());
                 }
             },
             CorpusMessage::EntiteMessage(id, entite_message) => {
                 if let Some(e) = self.briques.get_mut(&id) {
-                    e.actualiser(entite_message.clone(), &self.bibliotheque_unite, self.date_actuelle.clone());
-                    match entite_message {
+                    e.actualiser(entite_message.clone(), &self.bibliotheque_unite, self.date_actuelle.contenu().clone());
+                    /*match entite_message {
                         EntiteMessage::RegistreMessage(RegistreMessage::AttributMessage(_, AttributMessage::ChangerType(TypeDonnee::Probabilité(_)))) => {
                             self.compte_maillage+=1;
                         },
                         _ => {}
-                    }
+                    }*/
                 }
             },
             CorpusMessage::CarteMessage(id, carte_message) => {
@@ -206,20 +211,21 @@ impl Corpus {
             CorpusMessage::DeplacerDansCarte { id_entite,id_carte,  x, y } => {
                 self.relation_carte.modifier_attribut(id_entite, id_carte, (x,y));
             },
-            CorpusMessage::ChangerDateActuelle(s) =>{ self.date_actuelle.changer_texte(&s); },
-            CorpusMessage::ChangerDateDebut(s) =>{ self.date_debut.changer_texte(&s);},
-            CorpusMessage::ChangerDateFin(s) =>{ self.date_fin.changer_texte(&s);},
+            CorpusMessage::ChangerDateActuelle(s) =>{ self.date_actuelle = Parametre::creer_option(s.clone(), DDate::depuis_texte(&s)); },
+            CorpusMessage::ChangerDateDebut(s) =>{ self.date_debut = Parametre::creer_option(s.clone(), DDate::depuis_texte(&s));},
+            CorpusMessage::ChangerDateFin(s) =>{ self.date_fin = Parametre::creer_option(s.clone(), DDate::depuis_texte(&s));},
             CorpusMessage::LienMessage((id_a, id_b), id_e, entite_message) => {
                 if let Some(btm) = self.relations_entre_entites.attribut_mut(id_a, id_b)
                 && let Some(e) = btm.get_mut(&id_e) {
-                    e.actualiser(entite_message, &self.bibliotheque_unite, self.date_actuelle.clone());
+                    e.actualiser(entite_message, &self.bibliotheque_unite, self.date_actuelle.contenu().clone());
                 }
             },
             CorpusMessage::ChangerValeurPas(s) => {
-                self.pas_de_temps.changer_texte_valeur(&s);
+                self.pas_de_temps = Parametre::creer_option(s.clone(), DNombre::depuis_texte(&s));
             },
             CorpusMessage::ChangerUnitePas(s) => {
-                self.pas_de_temps.changer_texte_unite(&s, &self.bibliotheque_unite);
+                todo!()
+                //self.pas_de_temps.changer_texte_unite(&s, &self.bibliotheque_unite);
             },
         }
     }
@@ -352,7 +358,7 @@ impl Corpus {
             if let Some(champ_principal) = &m.nom_champ_principal() {
                 //texte_principal = e.acceder_attribut_texte_ou(e.id_attribut(champ_principal),"".to_string());
                 texte_principal = e.acceder_attribut(LAttributSelection::ParClef(champ_principal.clone()))
-                .unwrap_or(&ChampEntite::creer(0, String::new())).valeur().synthese(&self.bibliotheque_unite, self.date_actuelle.clone());
+                .unwrap_or(&ChampEntite::creer(0, String::new())).valeur().synthese(&self.bibliotheque_unite, self.date_actuelle.contenu().clone());
                 /*if texte_principal.len() > 50 {
                     texte_principal = texte_principal[..47].to_string()+&"...";
                 }*/
@@ -369,7 +375,7 @@ impl Corpus {
             if let Some(champ_secondaire) = &m.nom_champ_secondaire() {
                 //texte_principal = e.acceder_attribut_texte_ou(e.id_attribut(champ_principal),"".to_string());
                 texte_secondaire = e.acceder_attribut(LAttributSelection::ParClef(champ_secondaire.clone()))
-                .unwrap_or(&ChampEntite::creer(0, String::new())).valeur().synthese(&self.bibliotheque_unite, self.date_actuelle.clone());
+                .unwrap_or(&ChampEntite::creer(0, String::new())).valeur().synthese(&self.bibliotheque_unite, self.date_actuelle.contenu().clone());
                 /*if texte_secondaire.len() > 50 {
                     texte_secondaire = texte_secondaire[..47].to_string()+&"...";
                 }*/
@@ -397,10 +403,11 @@ impl Corpus {
         if let Some(m) = self.modele(e.modele_id()) {
 
             if let Some(champ) = &m.nom_debut() {
-                if let Some(d) = e.acceder_attribut(LAttributSelection::ParClef(champ.clone()))
-                && let Some(Donnee::Date(date)) = d.valeur().convertir_type(TypeDonnee::Date, &self.bibliotheque_unite, self.date_actuelle.clone()) {
-                    //println!("champ : {} - valeur : {}", champ.clone(), & date.clone().texte);
-                    return Some(date.clone());
+                if let Some(d) = e.acceder_attribut(LAttributSelection::ParClef(champ.clone())){
+                    match d.valeur().contenu() {
+                        Some(DonneeBrut::Date(date)) => {return Some(date.clone());},
+                        _ => {}
+                    }
                 }
             }
         }
@@ -410,19 +417,21 @@ impl Corpus {
     pub fn fin_entite(&self, e:&Entite) -> Option<DDate> {
         if let Some(m) = self.modele(e.modele_id()) {
             if let Some(champ) = &m.nom_fin() {
-                if let Some(d) = e.acceder_attribut(LAttributSelection::ParClef(champ.clone()))
-                && let Some(Donnee::Date(date)) = d.valeur().convertir_type(TypeDonnee::Date, &self.bibliotheque_unite, self.date_actuelle.clone()) {
-                    //println!("champ : {} - valeur : {}", champ.clone(), & date.clone().texte);
-                    return Some(date.clone());
+                if let Some(d) = e.acceder_attribut(LAttributSelection::ParClef(champ.clone())){
+                    match d.valeur().contenu() {
+                        Some(DonneeBrut::Date(date)) => {return Some(date.clone());},
+                        _ => {}
+                    }
                 }
             }
         }
         None
     }
     
-    pub fn vivant_a_linstant(&self, e: &Entite, date_actuelle: &DDate) -> bool {
+    pub fn vivant_a_linstant(&self, e: &Entite, date_actuelle_o: &Option<DDate>) -> bool {
         if let Some(date_debut) = self.debut_entite(e)
         && let Some(date_fin) = self.fin_entite(e) 
+        && let Some(date_actuelle) = date_actuelle_o
         && (date_debut.est_apres(date_actuelle) || date_fin.est_avant(date_actuelle)) {
             false
         }
@@ -472,12 +481,6 @@ impl Corpus {
     }
     
     pub(crate) fn pas(&self) -> Option<i64> {
-        if let Some(dn) = self.pas_de_temps.convertir(&self.bibliotheque_unite.creer_unite_seconde(), &self.bibliotheque_unite)
-        && let Some(duree) = dn.valeur() {
-            Some(*duree as i64)
-        }
-        else{
-            None
-        }
+        Some(self.pas_de_temps.contenu().clone()?.valeur() as i64)
     }
 }

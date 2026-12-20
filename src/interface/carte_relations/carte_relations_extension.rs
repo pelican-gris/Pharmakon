@@ -23,8 +23,8 @@ pub fn dessiner_lien(id_a:usize, id_b:usize, id_carte:usize, corpus:&Corpus, fra
         if /*let Some(m1) = corpus.modele(e1.modele_id())
         && let Some(m2) = corpus.modele(e2.modele_id())
         && (*/!mode_fantome
-        || (corpus.vivant_a_linstant(e1, &corpus.date_actuelle) 
-        && corpus.vivant_a_linstant(e2, &corpus.date_actuelle))/* )*/ {
+        || (corpus.vivant_a_linstant(e1, &corpus.date_actuelle.contenu()) 
+        && corpus.vivant_a_linstant(e2, &corpus.date_actuelle.contenu()))/* )*/ {
             // pour laisser de la place pour le sens inverse
             let ecart_autre = match corpus.lien(id_b, id_a) {
                 Some(btm) => btm.len() as f32,
@@ -107,7 +107,7 @@ pub fn dessiner_entite(id_e:usize, id_carte:usize, corpus:&Corpus, frame:&mut ca
 
         if let Some(modele) = om {
             if !mode_fantome 
-            || corpus.vivant_a_linstant(e, &corpus.date_actuelle) {
+            || corpus.vivant_a_linstant(e, corpus.date_actuelle.contenu()) {
                 let est_selection = corpus.selection().contient(&Identifiant::Entite(id_e));
 
                 let texte_principal = corpus.champ_principal_entite(e);

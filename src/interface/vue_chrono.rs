@@ -3,7 +3,7 @@ use iced::widget::canvas;
 use iced::{Color, Length, Point, Rectangle, Renderer, Size, Theme, mouse, widget};
 
 use crate::corpus::donnee::ddate::DDate;
-use crate::corpus::donnee::ddonnee::DDonnee;
+use crate::corpus::donnee::ddonnee::DDonneeBrut;
 use crate::projet::elements_graphiques::*;
 use crate::projet::styles;
 use crate::application::supervisor::Manager;
@@ -21,10 +21,10 @@ impl<'de> MoteurVL<'de, EtatVide, EtatDurableVide> for MoteurVueChrono {
     fn afficher_tete<'a>(&self, _pane:iced::widget::pane_grid::Pane, manager:&'a crate::application::supervisor::Manager, _etat:&'a EtatVide, _etat_durable:&'a EtatDurableVide) -> iced::widget::Container<'a, crate::message::message::Message> {
         widget::container(widget::row![
             //texte_blanc("date actuelle", false),
-            champ_libre_seul("date actuelle", &manager.corpus.date_actuelle.synthese(&manager.corpus.bibliotheque_unite, manager.corpus.date_actuelle.clone()), Some(|s| Message::CorpusMessage(CorpusMessage::ChangerDateActuelle(s))), manager.corpus.date_actuelle.valide()),
+            champ_libre_seul("date actuelle", &manager.corpus.date_actuelle.texte(), Some(|s| Message::CorpusMessage(CorpusMessage::ChangerDateActuelle(s))), manager.corpus.date_actuelle.defini()),
             espace(),
-            champ_libre_gauche("début", &manager.corpus.date_debut.synthese(&manager.corpus.bibliotheque_unite, manager.corpus.date_actuelle.clone()), Some(|s| Message::CorpusMessage(CorpusMessage::ChangerDateDebut(s))), manager.corpus.date_debut.valide(), None),
-            champ_libre_droite("fin", &manager.corpus.date_fin.synthese(&manager.corpus.bibliotheque_unite, manager.corpus.date_actuelle.clone()), Some(|s| Message::CorpusMessage(CorpusMessage::ChangerDateFin(s))), manager.corpus.date_fin.valide(), None),
+            champ_libre_gauche("début", &manager.corpus.date_debut.texte(), Some(|s| Message::CorpusMessage(CorpusMessage::ChangerDateDebut(s))), manager.corpus.date_debut.defini(), None),
+            champ_libre_droite("fin", &manager.corpus.date_fin.texte(), Some(|s| Message::CorpusMessage(CorpusMessage::ChangerDateFin(s))), manager.corpus.date_fin.defini(), None),
             ])
     }
 
@@ -107,19 +107,17 @@ impl<'a> canvas::Program<Message> for ChronoProgramme<'a> {
                         }*/
                         
 
-                        if let Some(t_debut) = self.manager.corpus.date_debut.en_nombre()
-                        && let Some(t_fin) = self.manager.corpus.date_fin.en_nombre()
-                        && let Some(d) = self.manager.corpus.debut_entite(e)
-                        && let Some(e_debut) = d.en_nombre() {
-                            debut = ((e_debut-t_debut) as f32/(t_fin -t_debut) as f32).min(1.0).max(0.0);
+                        if let Some(t_debut) = self.manager.corpus.date_debut.contenu()
+                        && let Some(t_fin) = self.manager.corpus.date_fin.contenu()
+                        && let Some(d) = self.manager.corpus.debut_entite(e) {
+                            debut = ((d.en_nombre()-t_debut.en_nombre()) as f32/(t_fin.en_nombre() -t_debut.en_nombre()) as f32).min(1.0).max(0.0);
                             //println!("debut : {}",debut);
                         }
 
-                        if let Some(t_debut) = self.manager.corpus.date_debut.en_nombre()
-                        && let Some(t_fin) = self.manager.corpus.date_fin.en_nombre()
-                        && let Some(d) = self.manager.corpus.fin_entite(e)
-                        && let Some(e_fin) = d.en_nombre() {
-                            fin = ((e_fin-t_debut) as f32/(t_fin -t_debut) as f32).min(1.0).max(debut);
+                        if let Some(t_debut) = self.manager.corpus.date_debut.contenu()
+                        && let Some(t_fin) = self.manager.corpus.date_fin.contenu()
+                        && let Some(d) = self.manager.corpus.fin_entite(e) {
+                            fin = ((d.en_nombre()-t_debut.en_nombre()) as f32/(t_fin.en_nombre() -t_debut.en_nombre()) as f32).min(1.0).max(debut);
                             //println!("fin : {}",fin);
                         }
 
@@ -135,10 +133,10 @@ impl<'a> canvas::Program<Message> for ChronoProgramme<'a> {
             
         }
 
-         if let Some(t_debut) = self.manager.corpus.date_debut.en_nombre()
-        && let Some(t_fin) = self.manager.corpus.date_fin.en_nombre()
-        && let Some(d) = self.manager.corpus.date_actuelle.en_nombre(){
-            let p  = (d-t_debut) as f32/(t_fin -t_debut) as f32 ;
+         if let Some(t_debut) = self.manager.corpus.date_debut.contenu()
+        && let Some(t_fin) = self.manager.corpus.date_fin.contenu()
+        && let Some(d) = self.manager.corpus.date_actuelle.contenu(){
+            let p  = (d.en_nombre()-t_debut.en_nombre()) as f32/(t_fin.en_nombre() -t_debut.en_nombre()) as f32 ;
 
             if p >= 0.0 && p <1.0 {
                 let ligne = canvas::Path::line(Point{x:MARGE_GAUCHE +(bounds.width-MARGE_GAUCHE)*p,y:2.0}, 
@@ -168,12 +166,12 @@ impl<'a> canvas::Program<Message> for ChronoProgramme<'a> {
                     etat.bouton_gauche_presse = true;
                     let proportion = (position.x - MARGE_GAUCHE)/(bounds.width - MARGE_GAUCHE);
                     if proportion >= 0.0 && proportion <= 1.0 {
-                        if let Some(t_0) = self.manager.corpus.date_debut.en_nombre()
-                        && let Some(t_f) = self.manager.corpus.date_fin.en_nombre()
-                        && t_0 < t_f {
-                            if let Some(ddate) = DDate::depuis_nombre(t_0+((t_f-t_0) as f32*proportion) as i64){
-                                return Some(widget::Action::publish(Message::CorpusMessage(CorpusMessage::ChangerDateActuelle(ddate.synthese(&self.manager.corpus.bibliotheque_unite, self.manager.corpus.date_actuelle.clone()).clone()))));
-                            }
+                        if let Some(t_0) = self.manager.corpus.date_debut.contenu()
+                        && let Some(t_f) = self.manager.corpus.date_fin.contenu()
+                        && t_0.est_avant(t_f) {
+                            let ddate = DDate::depuis_nombre(t_0.en_nombre()+((t_f.en_nombre()-t_0.en_nombre()) as f32*proportion) as i64);
+                            return Some(widget::Action::publish(Message::CorpusMessage(CorpusMessage::ChangerDateActuelle(ddate.synthese(None).clone()))));
+                            
                         }
                     }
                 }
@@ -184,12 +182,12 @@ impl<'a> canvas::Program<Message> for ChronoProgramme<'a> {
                 && etat.bouton_gauche_presse {
                     let proportion = (position.x - MARGE_GAUCHE)/(bounds.width - MARGE_GAUCHE);
                     if proportion >= 0.0 && proportion <= 1.0 {
-                        if let Some(t_0) = self.manager.corpus.date_debut.en_nombre()
-                        && let Some(t_f) = self.manager.corpus.date_fin.en_nombre()
-                        && t_0 < t_f {
-                            if let Some(ddate) = DDate::depuis_nombre(t_0+((t_f-t_0) as f32*proportion) as i64){
-                                return Some(widget::Action::publish(Message::CorpusMessage(CorpusMessage::ChangerDateActuelle(ddate.synthese(&self.manager.corpus.bibliotheque_unite, self.manager.corpus.date_actuelle.clone()).clone()))));
-                            }
+                        if let Some(t_0) = self.manager.corpus.date_debut.contenu()
+                        && let Some(t_f) = self.manager.corpus.date_fin.contenu()
+                        && t_0.est_avant(t_f) {
+                            let ddate = DDate::depuis_nombre(t_0.en_nombre()+((t_f.en_nombre()-t_0.en_nombre()) as f32*proportion) as i64);
+                            return Some(widget::Action::publish(Message::CorpusMessage(CorpusMessage::ChangerDateActuelle(ddate.synthese(None).clone()))));
+                            
                         }
                     }
                 }

@@ -1,7 +1,9 @@
 use super::operateur_referencement::ActionReferencement;
 use crate::calculateur::calculateur::Calculateur; 
 use crate::calculateur::donnee_calc::TypeDonneeCalc;
-use crate::corpus::donnee::Donnee;
+
+use crate::corpus::donnee::BlocDonnee;
+use crate::corpus::donnee::donneebrut::DonneeBrut;
 use crate::corpus::donnee::unite::BibliothequeUnite;
 use crate::corpus::entite::Entite;
 use crate::corpus::modele::Modele;
@@ -15,14 +17,6 @@ pub enum Contexte {
     EntiteLien(usize, usize, usize)
 }
 
-/*impl Contexte {
-    pub fn texte(&self) -> String {
-        match self {
-            Contexte::Entite(id) => id.to_string(),
-            Contexte::EntiteLien(id_a, id_b, id_e) => format!("{} - {} - {}", id_a, id_b, id_e),
-        }
-    }
-}*/
 
 #[derive(Clone)]
 pub struct Reference{
@@ -60,7 +54,7 @@ fn reference_entite(e:&mut Entite, m:&Modele, t:String, calculateur:&mut Calcula
         }
         else {
             // comment transite les unités ici ?
-            let id_ref = calculateur.ajouter_ref(Donnee::creer(ce.type_valeur.clone(), biblio_u, None));
+            let id_ref = calculateur.ajouter_ref(BlocDonnee::creer_vide_type(ce.type_valeur.clone()));
             e.pont_champ_modele_calculateur.push((ce.id, id_ref));
             return Some(Reference{id:id_ref, type_donnee:TypeDonneeCalc::Simple(ce.type_valeur.clone())})
         }

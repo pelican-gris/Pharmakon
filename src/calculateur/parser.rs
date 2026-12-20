@@ -71,10 +71,10 @@ pub fn generer_calculateur(corpus:&mut Corpus) -> Calculateur {
     calculateur
 }
 
-pub async fn calculer_calculateur(mut calculateur:Calculateur,date_debut:DDate, date_fin:DDate,pas:Option<i64>, bibliotheque_unite:BibliothequeUnite) -> Calculateur{
-    if let Some(d_ts) = date_debut.en_nombre()
-    && let Some(f_ts) = date_fin.en_nombre(){
-        let vd = VDomaine::Temporel(d_ts, f_ts);
+pub async fn calculer_calculateur(mut calculateur:Calculateur,date_debut:Option<DDate>, date_fin:Option<DDate>,pas:Option<i64>, bibliotheque_unite:BibliothequeUnite) -> Calculateur{
+    if let Some(d_ts) = date_debut
+    && let Some(f_ts) = date_fin{
+        let vd = VDomaine::Temporel(d_ts.en_nombre(), f_ts.en_nombre());
         if let Some(pas) = pas {
             calculateur.calculer(&bibliotheque_unite, &vd, pas);
         }

@@ -1,7 +1,8 @@
+use crate::corpus::donnee::typedonnee::TypeDonnee;
+
 use super::donnee_calc::TypeDonneeCalc;
 use super::operations::*;
 use super::operations::ooperateur::*;
-use crate::corpus::donnee::{GenerateurTypeDonnee, TypeDonnee};
 
 use super::signe::*;
 
@@ -71,13 +72,13 @@ impl Operateur {
             droite:vec![TypeDonneeCalc::Simple(TypeDonnee::Courbe)],
             resultats:vec![],
             operation:Operation::Operateur(OOperateur::Egalite)},
-            Operateur{
+            /*Operateur{
             priorite:2, 
             signe:Signe::creer('='), 
             gauche:vec![TypeDonneeCalc::Simple(TypeDonnee::Probabilité(GenerateurTypeDonnee::SansGenerateur))], 
             droite:vec![TypeDonneeCalc::Simple(TypeDonnee::Probabilité(GenerateurTypeDonnee::SansGenerateur))],
             resultats:vec![],
-            operation:Operation::Operateur(OOperateur::Egalite)},
+            operation:Operation::Operateur(OOperateur::Egalite)},*/
             Operateur{
             priorite:1, 
             signe:Signe::creer('-'), 

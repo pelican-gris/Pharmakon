@@ -1,8 +1,18 @@
 use serde::{Deserialize, Serialize};
 
-use super::donnee::Donnee;
 
-use crate::{calculateur::{calculateur::Calculateur, domaine_validite::VDomaine, donnee_calc::DonneeCalc}, corpus::{donnee::{ddate::DDate, ddonnee::DDonnee, dtexte::DTexte, unite::{BibliothequeUnite, PossedeUnite, Unite}}, registre::Registrable}, message::message::AttributMessage};
+
+use crate::corpus::donnee::parametre::Parametre;
+use crate::message::message::AttributMessage;
+use crate::corpus::registre::Registrable;
+use crate::corpus::donnee::unite::BibliothequeUnite;
+use crate::corpus::donnee::donneebrut::DonneeBrut;
+use crate::corpus::donnee::ddonnee::DDonneeBrut;
+use crate::corpus::donnee::ddate::DDate;
+use crate::corpus::donnee::BlocDonnee;
+use crate::calculateur::donnee_calc::DonneeCalc;
+use crate::calculateur::domaine_validite::VDomaine;
+use crate::calculateur::calculateur::Calculateur;
 
 #[derive(Clone, Serialize, Deserialize)]
 pub struct ChampEntite {
@@ -10,7 +20,7 @@ pub struct ChampEntite {
     //favori:bool,
     //visible:bool,
     clef:String,
-    valeur:Donnee,
+    valeur:BlocDonnee,
     /*#[serde(default)]
     source:String,
     #[serde(default)]
@@ -35,7 +45,7 @@ impl Registrable for ChampEntite {
             clef,
             /*favori:false,
             visible:true,*/
-            valeur:Donnee::Texte(DTexte::depuis_texte(String::new())),
+            valeur:BlocDonnee::creer_texte_vide(),
             ref_calc:None,
             /*source:String::new(),
             date_consultation:String::new(),*/
@@ -50,56 +60,10 @@ impl Registrable for ChampEntite {
         &self.clef
     }
 
-    fn actualiser(&mut self, message:AttributMessage, bibliotheque:&BibliothequeUnite, date_actuelle:DDate) {
+    fn actualiser(&mut self, message:AttributMessage, bibliotheque:&BibliothequeUnite, date_actuelle:Option<DDate>) {
         match message {
             AttributMessage::ChangerClef (nouvelle_clef) => self.clef = nouvelle_clef,
-            AttributMessage::ChangerTexte (nouvelle_val) => {
-
-                if let Some(ge) = self.valeur.gest_editable_mut() {
-                    ge.changer_texte(&nouvelle_val);
-                }
-            },
-            //AttributMessage::ChangerSource (nouvelle_source) => self.source = nouvelle_source,
-            AttributMessage::ChangerType(type_donnee) =>{
-                match self.valeur.convertir_type(type_donnee.clone(), bibliotheque, date_actuelle) {
-                    Some(v) => self.valeur = v,
-                    None => self.valeur = Donnee::creer(type_donnee, bibliotheque, Some(Unite::creer())),
-                }
-            },
-            AttributMessage::ChangerUnite(texte) => {
-                if let Donnee::Nombre(mut n) = self.valeur.clone() {
-                    n.changer_texte_unite(&texte, bibliotheque);
-                    self.valeur = Donnee::Nombre(n);
-                }
-                if let Donnee::Courbe(mut dc) = self.valeur.clone() {
-                    dc.changer_texte_unite(&texte, bibliotheque);
-                    self.valeur = Donnee::Courbe(dc);
-                }
-            },
-            AttributMessage::ChangerDateEnregistrement(ts, sd) => {
-                if let Donnee::Courbe(mut dc) = self.valeur.clone() {
-                    dc.changer_date_enregistrement(ts, sd);
-                    self.valeur = Donnee::Courbe(dc);
-                }
-            },
-            AttributMessage::ChangerValeurEnregistrement(ts, sv) => {
-                if let Donnee::Courbe(mut dc) = self.valeur.clone() {
-                    dc.changer_valeur_enregistrement(ts, sv);
-                    self.valeur = Donnee::Courbe(dc);
-                }
-            },
-            AttributMessage::AjouterEnregistrement => {
-                if let Donnee::Courbe(mut dc) = self.valeur.clone() {
-                    dc.ajouter_enregistrement_vierge();
-                    self.valeur = Donnee::Courbe(dc);
-                }
-            },
-            AttributMessage::ChangerInterpolationEnregistrement(ts, interpolation) => {
-                if let Donnee::Courbe(mut dc) = self.valeur.clone() {
-                    dc.changer_interpolation(ts, interpolation);
-                    self.valeur = Donnee::Courbe(dc);
-                }
-            },
+            _ => self.valeur.actualiser(message, bibliotheque, date_actuelle)
         }
     }
     
@@ -118,59 +82,25 @@ impl ChampEntite {
         self.ref_calc = Some(id_ref);
     }
 
-    pub fn valeur(&self) -> &Donnee {
+    pub fn valeur(&self) -> &BlocDonnee {
         &self.valeur
     }
     
-    pub(crate) fn editable(&self) -> bool {
+    /*pub(crate) fn editable(&self) -> bool {
         self.valeur.gest_editable().is_some()
-    }
+    }*/
     
-    pub(crate) fn texte(&self, bibliotheque_unite: &BibliothequeUnite, calc:&Calculateur, date_actuelle:DDate) -> String {
-        match &self.valeur {
-            Donnee::Nombre(dnombre) => {
-                if dnombre.valide() {
-                    dnombre.synthese(bibliotheque_unite, date_actuelle)
-                }
-                else {
-                    if let Some(rc) = self.ref_calc 
-                    && let Some(DonneeCalc::Simple(_md,Donnee::Nombre(dn) )) = calc.acceder(rc) 
-                    && dn.validité() != VDomaine::Neant {
-                        if let Some(unite) = dnombre.unite() 
-                        && let Some(conversion) = dn.convertir(unite, bibliotheque_unite) {
-                            conversion.synthese(bibliotheque_unite, date_actuelle)
-                        }
-                        else{
-                            dn.synthese(bibliotheque_unite, date_actuelle)
-                        }
-                    }
-                    else {
-                        dnombre.synthese(bibliotheque_unite, date_actuelle)
-                    }
-                }
-            },
-            Donnee::Courbe(dcourbe) => {
-                if dcourbe.enregistrement().len() > 0 {
-                    dcourbe.synthese(bibliotheque_unite, date_actuelle)
-                }
-                else {
-                    if let Some(rc) = self.ref_calc 
-                    && let Some(DonneeCalc::Simple(_md,Donnee::Courbe(dc) )) = calc.acceder(rc) 
-                    && dc.validité() != VDomaine::Neant {
-                        if let Some(unite) = dcourbe.unite() 
-                        && let Some(conversion) = dc.convertir(unite, bibliotheque_unite) {
-                            conversion.synthese(bibliotheque_unite, date_actuelle)
-                        }
-                        else{
-                            dc.synthese(bibliotheque_unite, date_actuelle)
-                        }
-                    }
-                    else {
-                        dcourbe.synthese(bibliotheque_unite, date_actuelle)
-                    }
-                }
-            },
-            _ => self.valeur.synthese(bibliotheque_unite, date_actuelle)
+    pub(crate) fn texte(&self, bibliotheque_unite: &BibliothequeUnite, calc:&Calculateur, date_actuelle:Option<DDate>) -> String {
+        if self.valeur.defini() {
+            self.valeur.synthese(bibliotheque_unite, date_actuelle)
+        }
+        else if let Some(rc) = self.ref_calc 
+        && let Some(DonneeCalc::Simple(_,db)) = calc.acceder(rc) 
+        && db.validité() != VDomaine::Neant {
+            db.synthese(bibliotheque_unite, date_actuelle)
+        }
+        else {
+            String::new()
         }
     }
 }

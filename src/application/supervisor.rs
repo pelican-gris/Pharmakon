@@ -9,7 +9,8 @@ use crate::application::supervisor::infos_pied_de_page::InfosPiedDePage;
 use crate::calculateur::calculateur::Calculateur;
 use crate::calculateur::parser;
 use crate::corpus::corpus::Corpus;
-use crate::corpus::donnee::TypeDonnee;
+
+use crate::corpus::donnee::typedonnee::TypeDonnee;
 use crate::import::io::{self, Sauvegarde};
 use crate::interface::vue_globale::*;
 use crate::message::message::*;
@@ -49,9 +50,9 @@ impl Supervisor {
                     CorpusMessage::CreerModele => {self.maj();},
                     CorpusMessage::CreerCarte => {self.maj();},
                     CorpusMessage::CarteMessage(_, CarteMessage::Renommer(_)) => {self.maj();},
-                    CorpusMessage::EntiteMessage(_, EntiteMessage::RegistreMessage(RegistreMessage::AttributMessage(_, AttributMessage::ChangerType(TypeDonnee::Probabilité(_))))) => {
+                    /*CorpusMessage::EntiteMessage(_, EntiteMessage::RegistreMessage(RegistreMessage::AttributMessage(_, AttributMessage::ChangerType(TypeDonnee::Probabilité(_))))) => {
                         self.maj();
-                    },
+                    },*/
                     _ => {}
                 }
                 return r;
@@ -147,7 +148,7 @@ impl Manager {
                             Key::Named(Named::F5) => {
                                 self.infos_pied_de_page.calcul_en_cours = true;
                                 let calc = parser::generer_calculateur(&mut self.corpus);
-                                return Task::perform(parser::calculer_calculateur(calc, self.corpus.date_debut.clone(), self.corpus.date_fin.clone(), self.corpus.pas(), self.corpus.bibliotheque_unite.clone()), |c|{
+                                return Task::perform(parser::calculer_calculateur(calc, self.corpus.date_debut.contenu().clone(), self.corpus.date_fin.contenu().clone(), self.corpus.pas(), self.corpus.bibliotheque_unite.clone()), |c|{
                                     Message::ChangerCalc(c)
                                 });
                             },

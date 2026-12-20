@@ -1,10 +1,11 @@
 use crate::application::supervisor::Manager;
 use crate::corpus::corpus::{IdNom, Identifiant, Nomable, ONomable};
 use crate::corpus::donnee::dcourbe::Interpolation;
-use crate::corpus::donnee::ddonnee::DDonnee;
+use crate::corpus::donnee::ddonnee::DDonneeBrut;
+use crate::corpus::donnee::typedonnee::{self, TypeDonnee};
 use crate::corpus::entite::Entite;
 use crate::corpus::registre::Registrable;
-use crate::corpus::donnee::{self, TypeDonnee, dcourbe};
+use crate::corpus::donnee::{self, dcourbe};
 use crate::interface::vue_locale::*;
 use crate::interface::widget::affichable;
 //use crate::message::message::CorpusMessage::EntiteMessage;
@@ -49,7 +50,7 @@ impl EtatVueLocale for EtatVueElement {
         liste_ml.retain(|v| v.type_modele() == TypeModele::Lien);*/
         
         let liste_tm = vec![TypeModele::Entite, TypeModele::Lien];
-        self.etat_liste_type_donnee = State::new(donnee::types_donnees(manager.corpus.compte_maillage));
+        self.etat_liste_type_donnee = State::new(typedonnee::types_donnees(/*manager.corpus.compte_maillage*/));
         self.etat_liste_modele_entites = State::new(liste_me);
         self.etat_liste_modele_liens = State::new(liste_ml);
         self.etat_liste_type_modele = State::new(liste_tm);
@@ -439,9 +440,10 @@ pub fn ajouter_attribut_dans_colonne<'a, F:Fn(EntiteMessage) -> Message + 'stati
                 id_prochain = Some(e.ordre_attributs()[i+1]);
             }*/
 
-            let editable = attribut.editable();
+            //let editable = attribut.synthese_editable();
+            let editable = false;
             let clef = attribut.clef();
-            let val_texte = attribut.texte(&manager.corpus.bibliotheque_unite, &manager.calc, manager.corpus.date_actuelle.clone());
+            let val_texte = attribut.texte(&manager.corpus.bibliotheque_unite, &manager.calc, manager.corpus.date_actuelle.contenu().clone());
 
             let action_clef = Some(move |nouvelle_clef| f(AttributMessage::ChangerClef(nouvelle_clef).en_entite_message( *id_attribut)));
             let action_valeur = if editable {
@@ -461,7 +463,7 @@ pub fn ajouter_attribut_dans_colonne<'a, F:Fn(EntiteMessage) -> Message + 'stati
                     ligne_selectionnable(action,
                         iced::widget::row![
                             champ_libre_gauche("clef", clef, action_clef, true, None),
-                            champ_libre_droite("valeur", &val_texte, action_valeur, attribut.valeur().valide(), None),
+                            champ_libre_droite("valeur", &val_texte, action_valeur, attribut.valeur().valeur().defini(), None),
                             bouton_icone("data/icones/source.png", Message::VLMessage(pane, VLMessage::VueElementMessage(VueElementMessage::AfficherSourceAttribut(Identifiant::Attribut(Box::new(identifiant_e.clone()), *id_attribut)))), String::from("Afficher/Masquer les parametres du champ")),
                             bouton_icone("data/icones/croix.png", f(EntiteMessage::RegistreMessage(RegistreMessage::SupprimerAttribut{id_attribut:*id_attribut})), String::from("Supprimer le champ")),
 

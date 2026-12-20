@@ -1,15 +1,19 @@
-use std::collections::BTreeMap;
+pub mod pointcourbe;
+
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 
 use serde::{Deserialize, Serialize};
 
 use crate::calculateur::domaine_validite::{ VDomaine};
 use crate::corpus::donnee::dtexte::DTexte;
-use crate::corpus::donnee::{Donnee, TypeDonnee};
-use crate::corpus::donnee::ddonnee::DDonnee;
+use crate::corpus::donnee::fiabilite::NiveauFiabilite::D;
+use crate::corpus::donnee::{DonneeBrut, Parametre, TypeDonnee};
+use crate::corpus::donnee::ddonnee::DDonneeBrut;
 use crate::corpus::donnee::unite::{BibliothequeUnite, PossedeUnite, Unite};
 
 use super::ddate::DDate;
 use super::dnombre::DNombre;
+use pointcourbe::*;
 
 #[derive(Debug, Clone,Serialize, Deserialize, Eq, PartialEq)]
 pub enum Interpolation {
@@ -35,67 +39,46 @@ impl std::fmt::Display for Interpolation {
 
 #[derive(Debug, Clone,Serialize, Deserialize)]
 pub struct DCourbe {
-    texte_unite : String,
-    texte_unite_valide:bool,
-    enregistrement:BTreeMap<i64, PointCourbe>,
-    unite:Option<Unite>,
+    enregistrement:HashMap<usize, PointCourbe>,
+    ordre:BTreeMap<i64, Vec<usize>>,
+    id_maitre:usize,
 }
 
-/*impl PossedeValidite for DCourbe {
-    fn validité(&self) -> VDomaine {
-        if let Some((deb,_)) = self.enregistrement.first_key_value()
-        && let Some((fin,_)) = self.enregistrement.last_key_value() {
-            VDomaine::Temporel(*deb, *fin)
-        }
-        else{
-            VDomaine::Neant
-        }
-    }
-}*/
-
-impl PossedeUnite for DCourbe {
-    fn changer_unite(&mut self, unite:Unite, bibliotheque:&BibliothequeUnite) {
-        self.unite = Some(unite.clone());
-        self.texte_unite = bibliotheque.unite_en_texte(&unite);
-    }
-
-    fn unite(&self) -> &Option<Unite> {
-        &self.unite
-    }
-}
-
-impl DDonnee for DCourbe {
-    fn synthese(&self, bibliotheque:&BibliothequeUnite, date_actuelle: DDate) -> String {
-        if let Some(ts) = date_actuelle.en_nombre()
-        && let Some(v) = self.valeur(ts) {
-            if let Some(u) = &self.unite {
-                v.to_string()+" "+&bibliotheque.unite_en_texte(u)
+impl DDonneeBrut for DCourbe {
+    fn synthese(&self, date_actuelle: Option<DDate>) -> String {
+        if let Some(da) = date_actuelle.clone() {
+            match self.valeur(da.en_nombre(), false) {
+                Some(v) => v.synthese(date_actuelle),
+                None => String::new(),
             }
-            else {
-                v.to_string()
-            }
-            
         }
-        else{
-            String::new()
-        }
+        else {String::from("-")}
     }
     
-    fn convertir_type(&self, td: super::TypeDonnee, bibliotheque:&BibliothequeUnite, date_actuelle:DDate) -> Option<super::Donnee> {
+    fn convertir_type(&self, td: super::TypeDonnee/*, bibliotheque:&BibliothequeUnite*/, date_actuelle:Option<DDate>) -> Option<super::DonneeBrut> {
         match td {
             TypeDonnee::Texte => {
-                Some(Donnee::Texte(DTexte::depuis_texte(self.synthese(bibliotheque, date_actuelle))))
+                Some(DonneeBrut::Texte(DTexte::depuis_texte(self.synthese(date_actuelle))))
             },
             TypeDonnee::Courbe => {
-                Some(Donnee::Courbe(self.clone()))
+                Some(DonneeBrut::Courbe(self.clone()))
             },
             _ => None,
         }
     }
     
-    fn valide(&self) -> bool {
-        true
+    fn convertir(&self, facteur:f32) -> Option<DonneeBrut> {
+        let mut r = DCourbe::creer();
+
+        for (_,e) in &self.enregistrement {
+            if let Some(v) = e.valeur.contenu() 
+            && let Some(d) = e.date.contenu() {
+                r.ajouter_enregistrement(d.clone(), v.scale_dn(facteur), e.interpolation.clone());
+            }
+        }
+        Some(DonneeBrut::Courbe(r))
     }
+
     
     fn validité(&self) -> VDomaine {
         if let Some(debut) = self.debut() 
@@ -107,207 +90,246 @@ impl DDonnee for DCourbe {
         }
     }
     
-    fn affiner(&mut self, a:&Donnee, biblio_u:&BibliothequeUnite) {
+    fn affiner(&mut self, a:&DonneeBrut) {
         match a {
-            Donnee::Courbe(autre) => {
-                if let Some(u_s) = &self.unite
-                && let Some(aoc) = autre.convertir(u_s, biblio_u) {
-                    let mut autre_enr = aoc.enregistrement.clone();
-                    let mut fin_self = None;
-                    if let Some((ts,_)) = self.enregistrement.last_key_value(){
-                        fin_self = Some(*ts);
-                        autre_enr.retain(|k,_v| k>ts);
+            DonneeBrut::Courbe(aoc) => {
+                let mut autre_enr = aoc.enregistrement.clone();
 
-                    }
+                let validite = self.validité();
 
-                    /*if let Some(fs) = fin_self 
-                    && let Some(e) = self.enregistrement.get_mut(&fs) {
-                        e.changer_interpolation(Interpolation::Lineaire);
-                    }*/
-                    
-                    /*else{
-                        self.unite = autre.unite;
-                    } */       
-                    self.enregistrement.append(&mut autre_enr);
+                if let Some((fin,_)) = self.ordre.last_key_value(){
+                    autre_enr.retain(|_,v| {if let Some(d) = v.date.contenu() {validite.contient_instant(d.en_nombre())} else {false}});
                 }
-                else {
-                    println!("l'affinage n'est pas du 36 mois {:?} {:?}", self.unite, autre.unite);
+  
+                for (_,e) in autre_enr {
+                    if let Some(dc) = e.date.contenu()
+                    && let Some(dv) = e.valeur.contenu() {
+                        self.ajouter_enregistrement(dc.clone(), dv.clone(), e.interpolation);
+                    }
                 }
             },
             _ => {}
         }
     }
     
-    fn oppose(&self,_:&BibliothequeUnite) -> Option<Donnee> {
-        let mut r = self.clone();
-
-        for ts in r.enregistrement.clone().keys() {
-            if let Some(enr) = r.enregistrement.get_mut(ts) {
-                enr.valeur *= -1.0;
-            }
-        }
-
-        Some(Donnee::Courbe(r))
+    fn oppose(&self) -> Option<DonneeBrut> {
+        self.convertir(-1.0)
     }
 
-    fn sub(&self, autre_raw:&Donnee, biblio_u:&BibliothequeUnite, domaine:&VDomaine) -> Option<Donnee> {
-        match autre_raw.oppose(biblio_u) {
-            Some(a) => self.add(&a, biblio_u, domaine),
+    fn sub(&self, autre_raw:&DonneeBrut, domaine:&VDomaine) -> Option<DonneeBrut> {
+        match autre_raw.oppose() {
+            Some(a) => self.add(&a, domaine),
             None => None,
         }
     }
 
     //fn add(&self, autre:&Donnee, biblio_u:&BibliothequeUnite) -> Option<Donnee>
-    fn add(&self, donnee:&Donnee, biblio_u:&BibliothequeUnite, domaine:&VDomaine) -> Option<Donnee> {
+    fn add(&self, donnee:&DonneeBrut, domaine:&VDomaine) -> Option<DonneeBrut> {
         match donnee {
-            Donnee::Nombre(_dnombre) => {
-                println!("TODO - dfs");
-                None
-            },
-            Donnee::Courbe(autre_raw) => {
-                // on va créer une courbe qui part du debut le plus elevé jusqu'à la fin la plus proche
-                /*if let Some((debut_a,_)) = self.enregistrement.first_key_value() 
-                && let Some((fin_a,_)) = self.enregistrement.last_key_value()
-                && let Some((debut_b,_)) = autre.enregistrement.first_key_value() 
-                && let Some((fin_b,_)) = autre.enregistrement.last_key_value() 
-                && debut_a.max(debut_b) <= fin_a.min(fin_b) {*/
-                    // ensuite on va ajouter chaque point
-                
-                if let Some(u_s) = &self.unite
-                && let Some(u_ar) = &autre_raw.unite
-                && biblio_u.grandeur(u_s) == biblio_u.grandeur(u_ar) {
-                    if let Some(autre) = autre_raw.convertir(u_s, biblio_u) {
-                        let mut r = DCourbe::creer(self.unite.clone());
+            DonneeBrut::Nombre(dnombre) => {
+                let mut r = DCourbe::creer();
 
-                        let mut enr_fus:Vec<i64> = self.enregistrement.iter().filter(|(k,_)| domaine.contient_instant(**k)).map(|(k,_)| *k).collect();
-                        enr_fus.append(&mut autre.enregistrement.iter().filter(|(k,_)| domaine.contient_instant(**k)).map(|(k,_)| *k).collect());
-
-                        if let VDomaine::Temporel(debut, fin) = domaine {
-                            enr_fus.push(*debut);
-                            enr_fus.push(*fin);
-                        }
-                        
-                        for ts in enr_fus {
-                            //print!("{} : ",ts);
-                            // pour l'instant on est cracra on fait que de la pente
-                            if let Some(va) = self.valeur(ts)
-                            && let Some(vb) = autre.valeur(ts)
-                            && let Some(pa) = self.pente(ts)
-                            && let Some(pb) = autre.pente(ts) {
-                                //println!("ok");
-                                let mut pc = PointCourbe::creer(ts, va+vb);
-                                pc.changer_interpolation(Interpolation::Pente);
-                                pc.pente = pa+pb;
-                                r.enregistrement.insert(ts, pc);
-                            }
-                            /*else{
-                                //println!("pas ok");
-                                println!("echec somme courbe (1) : {:?} {:?} {:?} {:?}",self.valeur(ts),autre.valeur(ts),self.pente(ts),autre.pente(ts));
-                                println!("dF : {} {}", debut, fin);
-                                println!("{:?}", self.validité());
-                                println!("{:?}", autre_raw.validité());
-                                panic!();
-                            }*/
-
-                        }
-                        return Some(Donnee::Courbe(r));
-                    }
-                    else {
-                        println!("echec de la somme (courbe) {:?} {:?}",self.unite, autre_raw.unite);
-                        
+                for (_,e) in &self.enregistrement {
+                    if let Some(v) = e.valeur.contenu() 
+                    && let Some(d) = e.date.contenu() {
+                        r.ajouter_enregistrement(d.clone(), v.add_dn(dnombre), e.interpolation.clone());
                     }
                 }
-                //println!("echec de l'addition de {:?} et {:?}", biblio_u.grandeur(&self.unite), biblio_u.grandeur(&autre_raw.unite));
-                None
-        /*}
-        else {
-            DCourbe::creer()
-        }*/
+                Some(DonneeBrut::Courbe(r))
+            },
+            DonneeBrut::Courbe(autre) => {
+                let mut r = DCourbe::creer();
+
+                let mut enr_fus:Vec<i64> = self.ordre.iter().filter(|(k,_)| domaine.contient_instant(**k)).map(|(k,_)| *k).collect();
+                enr_fus.append(&mut autre.ordre.iter().filter(|(k,_)| domaine.contient_instant(**k)).map(|(k,_)| *k).collect());
+
+                if let VDomaine::Temporel(debut, fin) = domaine {
+                    enr_fus.push(*debut);
+                    enr_fus.push(*fin);
+                }
+                
+                for ts in enr_fus {
+                    if let Some(va) = self.valeur(ts, false)
+                    && let Some(vb) = autre.valeur(ts, false)
+                    && let Some(pa) = self.pente(ts)
+                    && let Some(pb) = autre.pente(ts) {
+                        let date = DDate::depuis_nombre(ts);
+                        //let mut pc = PointCourbe::creer(date, va.add_dn(&vb), Interpolation::Pente);
+                        //pc.pente = pa+pb;
+                        // TODO : gerer interpolation somme
+                        let id = r.ajouter_enregistrement(date, va.add_dn(&vb), Interpolation::Pente);
+
+                        if let Some(e) = r.enregistrement.get_mut(&id) {
+                            e.changer_pente(pa+pb);
+                        }
+                    }
+                }
+                Some(DonneeBrut::Courbe(r))
             },
             _ => None,
         }
         
     }
     
+    fn inverse(&self) -> Option<DonneeBrut> {
+        let mut r = DCourbe::creer();
+
+        for (_,e) in &self.enregistrement {
+            if let Some(v) = e.valeur.contenu() 
+            && let Some(d) = e.date.contenu()
+            && let Some(inv) = v.inverse_dn() {
+                r.ajouter_enregistrement(d.clone(), inv, e.interpolation.clone());
+            }
+        }
+        Some(DonneeBrut::Courbe(r))
+    }
+
+    fn div(&self, autre_raw:&DonneeBrut, domaine:&VDomaine) -> Option<DonneeBrut> {
+        match autre_raw.inverse() {
+            Some(a) => self.mul(&a, domaine),
+            None => None,
+        }
+    }
+
+    fn mul(&self, donnee:&DonneeBrut, domaine:&VDomaine) -> Option<DonneeBrut> {
+        match donnee {
+            DonneeBrut::Nombre(dnombre) => {
+                let mut r = DCourbe::creer();
+
+                for (_,e) in &self.enregistrement {
+                    if let Some(v) = e.valeur.contenu() 
+                    && let Some(d) = e.date.contenu() {
+                        r.ajouter_enregistrement(d.clone(), v.mul_dn(dnombre), e.interpolation.clone());
+                    }
+                }
+                Some(DonneeBrut::Courbe(r))
+            },
+            DonneeBrut::Courbe(autre) => {
+                let mut r = DCourbe::creer();
+
+                let mut enr_fus:Vec<i64> = self.ordre.iter().filter(|(k,_)| domaine.contient_instant(**k)).map(|(k,_)| *k).collect();
+                enr_fus.append(&mut autre.ordre.iter().filter(|(k,_)| domaine.contient_instant(**k)).map(|(k,_)| *k).collect());
+
+                if let VDomaine::Temporel(debut, fin) = domaine {
+                    enr_fus.push(*debut);
+                    enr_fus.push(*fin);
+                }
+                
+                for ts in enr_fus {
+                    if let Some(va) = self.valeur(ts, false)
+                    && let Some(vb) = autre.valeur(ts, false)
+                    && let Some(pa) = self.pente(ts)
+                    && let Some(pb) = autre.pente(ts) {
+                        let date = DDate::depuis_nombre(ts);
+
+                        let id = r.ajouter_enregistrement(date, va.mul_dn(&vb), Interpolation::Pente);
+
+                        if let Some(e) = r.enregistrement.get_mut(&id) {
+                            e.changer_pente(pa+pb);
+                        }
+                    }
+                }
+                Some(DonneeBrut::Courbe(r))
+            },
+            _ => None,
+        }
+        
+    }
+
     fn synthese_editable(&self) -> bool {
         false
+    }
+    
+    fn scale(&self, facteur : f32) -> Option<DonneeBrut> {
+        todo!()
     }
 }
 
 impl DCourbe {
-    pub fn creer(unite:Option<Unite>) -> Self {
+    pub fn creer() -> Self {
         Self { 
-            texte_unite: String::new(), 
-            enregistrement: BTreeMap::new(), 
-            unite,
-            texte_unite_valide:true }
+            //texte_unite: String::new(), 
+            enregistrement: HashMap::new(), 
+            ordre : BTreeMap::new(),
+            id_maitre:0,
+            //unite,
+            //texte_unite_valide:true 
+        }
     }
 
-    pub fn valeur(&self, dt:i64) -> Option<f32> {
-        
-        if let Some((debut,_)) = self.enregistrement.first_key_value() 
-        && let Some((fin,_)) = self.enregistrement.last_key_value()
+    pub fn valeur(&self, dt:i64, etendu:bool) -> Option<DNombre> {
+        if let Some((debut,_)) = self.ordre.first_key_value() 
+        && let Some((fin,_)) = self.ordre.last_key_value()
         && dt >= *debut && dt <= *fin {
             debug_assert!(debut<=fin);
             // on recupere le point juste avant et le point juste apres
-            if let Some((precedent,prec_pc)) = self.enregistrement.range(debut..&(dt+1)).last() 
-            && let Some((suivant,suiv_pc)) = self.enregistrement.range(&(dt+1)..).next() {
+            if let Some((precedent,prec_pc_id_vec)) = self.ordre.range(debut..&(dt+1)).last() 
+            && let Some((suivant,suiv_pc_id_vec)) = self.ordre.range(&(dt+1)..).next()
+            && let Some(prec_pc_id) = prec_pc_id_vec.get(0)
+            && let Some(suiv_pc_id) = suiv_pc_id_vec.get(0)
+            && let Some(prec_pc) = self.enregistrement.get(&prec_pc_id) 
+            && let Some(suiv_pc) = self.enregistrement.get(&suiv_pc_id)
+            && let Some(prec_pc_cont) = prec_pc.valeur.contenu()
+            && let Some(suiv_pc_cont) = suiv_pc.valeur.contenu() {
                 // on calcule en fonction du mode d'interpolation
                 return match prec_pc.interpolation {
-                    Interpolation::Constant => Some(prec_pc.valeur),
-                    Interpolation::Lineaire => Some(prec_pc.valeur + (suiv_pc.valeur - prec_pc.valeur)* ((dt - precedent) as f32)/((suivant - precedent) as f32)),
-                    Interpolation::Pente => Some( prec_pc.valeur + prec_pc.pente*((dt - debut) as f32)),
+                    Interpolation::Constant => Some(prec_pc_cont.clone()),
+                    Interpolation::Lineaire =>  Some(DNombre::creer(prec_pc_cont.valeur() + (suiv_pc_cont.valeur() - prec_pc_cont.valeur())* ((dt - precedent) as f32)/((suivant - precedent) as f32))),
+                    Interpolation::Pente => Some(DNombre::creer(prec_pc_cont.valeur() + prec_pc.pente()*((dt - debut) as f32))),
                 };
             }
         }
         // si on est sur le dernier point
-        if let Some(point) = self.enregistrement.get(&dt) {
-            return Some(point.valeur);
+        if let Some(point_vec) = self.ordre.get(&dt) 
+        && let Some(point_id) = point_vec.get(0)
+        && let Some(point) = self.enregistrement.get(point_id) {
+            return point.valeur.contenu().clone();
         }
 
-        /*if let Some((debut,_)) = self.enregistrement.first_key_value() 
-        && let Some((fin,_)) = self.enregistrement.last_key_value(){
-            println!("{} {} {}",dt, debut, fin);
+        if etendu {
+            if let Some((debut,id_vec)) = self.ordre.first_key_value()
+            && dt <= *debut
+            && let Some(id) = id_vec.get(0)
+            && let Some(e) = self.enregistrement.get(id) {
+                return e.valeur.contenu().clone();
+            }
+            if let Some((fin,id_vec)) = self.ordre.last_key_value()
+            && dt >= *fin
+            && let Some(id) = id_vec.get(0)
+            && let Some(e) = self.enregistrement.get(id) {
+                return e.valeur.contenu().clone();
+            }
         }
-        else {
-            println!("vide...");
-        }*/
         None
     }
 
+    
     pub fn pente(&self, dt:i64) -> Option<f32> {
-
-        if let Some((debut,_)) = self.enregistrement.first_key_value() 
-        && let Some((fin,_)) = self.enregistrement.last_key_value()
+        if let Some((debut,_)) = self.ordre.first_key_value() 
+        && let Some((fin,_)) = self.ordre.last_key_value()
         && dt >= *debut && dt <= *fin {
             debug_assert!(debut<=fin);
             // on recupere le point juste avant et le point juste apres
-            if let Some((precedent,prec_pc)) = self.enregistrement.range(debut..&(dt+1)).last() 
-            && let Some((suivant,suiv_pc)) = self.enregistrement.range(&(dt+1)..).next() {
+            if let Some((precedent,prec_pc_id_vec)) = self.ordre.range(debut..&(dt+1)).last() 
+            && let Some((suivant,suiv_pc_id_vec)) = self.ordre.range(&(dt+1)..).next()
+            && let Some(prec_pc_id) = prec_pc_id_vec.get(0)
+            && let Some(suiv_pc_id) = suiv_pc_id_vec.get(0)
+            && let Some(prec_pc) = self.enregistrement.get(&prec_pc_id) 
+            && let Some(suiv_pc) = self.enregistrement.get(&suiv_pc_id)
+            && let Some(prec_pc_cont) = prec_pc.valeur.contenu()
+            && let Some(suiv_pc_cont) = suiv_pc.valeur.contenu() {
                 // on calcule en fonction du mode d'interpolation
                 return match prec_pc.interpolation {
                     Interpolation::Constant => Some(0.0),
-                    Interpolation::Lineaire => Some((suiv_pc.valeur - prec_pc.valeur)/((suivant - precedent) as f32)),
+                    Interpolation::Lineaire => Some((suiv_pc_cont.valeur() - prec_pc_cont.valeur())/((suivant - precedent) as f32)),
                     Interpolation::Pente => Some(prec_pc.pente),
                 };
             }
         }
         // si on est sur le dernier point
-        if let Some(_point) = self.enregistrement.get(&dt) {
-            /*if point.interpolation == Interpolation::Pente {
-                return Some(point.pente);
-            }
-            // s'il y a un point avant
-            if let Some((ts_avant,point_avant)) = self.enregistrement.range(debut..&(dt)).last() {
-                if point_avant.interpolation == Interpolation::Lineaire {
-                    return Some((point.valeur - point_avant.valeur)/((dt - ts_avant) as f32));
-                }
-                // TODO ici on prend la dérivée d'avant alros qu'il peut y avoir un decroché : cracra
-                if point_avant.interpolation == Interpolation::Pente {
-                    return Some(point_avant.pente);
-                }
-            }*/
-            
+        if let Some(point_vec) = self.ordre.get(&dt) 
+        && let Some(point_id) = point_vec.get(0)
+        && let Some(point) = self.enregistrement.get(point_id) {
             return Some(0.0);
         }
 
@@ -315,181 +337,40 @@ impl DCourbe {
     }
 
 
-    pub fn mul(&self, autre:&DCourbe, biblio_u:&BibliothequeUnite, debut :i64, fin:i64) -> Option<DCourbe> {
-        debug_assert!(debut<=fin);
-        let mut r = DCourbe::creer(None);
+    pub fn primitive(&self, val_init:DNombre,/*  unite:&Unite,*/ domaine:VDomaine, pas : i64, bibliotheque:&BibliothequeUnite) -> Self {
+        let mut r = Self::creer();
+        if let VDomaine::Temporel(debut, fin) = domaine {
+            let mut points_clefs:BTreeSet<i64> = self.ordre.keys().clone().map(|a| *a).collect();
+            points_clefs.retain(|k| domaine.contient_instant(*k));
 
-        if let Some(u_s) = &self.unite
-        && let Some(u_a) = &autre.unite {
-            let (unite, facteur) = u_s.multiplier(u_a, biblio_u);
-            r.changer_unite(unite, biblio_u)
-            ;
-            let mut enr_fus:Vec<i64> = self.enregistrement.clone().range(debut..fin+1).map(|(k,_)| *k).collect();
-            enr_fus.append(&mut autre.enregistrement.clone().range(debut..fin+1).map(|(k,_)| *k).collect());
-
-            enr_fus.push(debut);
-            enr_fus.push(fin);
-            for ts in enr_fus {
-                //print!("{} : ",ts);
-                // pour l'instant on est cracra on fait que de la pente
-                if let Some(va) = self.valeur(ts)
-                && let Some(vb) = autre.valeur(ts)
-                && let Some(pa) = self.pente(ts)
-                && let Some(pb) = autre.pente(ts) {
-                    //println!("ok");
-                    let mut pc = PointCourbe::creer(ts, va*vb*facteur);
-                    pc.changer_interpolation(Interpolation::Pente);
-                    pc.pente = pa*pb;
-                    r.enregistrement.insert(ts, pc);
-                }
-
-
-            }
-        }
-        return Some(r);
-    }
-    
-
-    pub fn div(&self, autre_raw:&DCourbe, biblio_u:&BibliothequeUnite, debut :i64, fin:i64) -> Option<DCourbe> {
-        self.mul(&autre_raw.inverse(), biblio_u, debut, fin)
-    }
-
-
-
-    pub fn inverse(&self) -> Self {
-        let mut r = self.clone();
-
-        if let Some(u) = &self.unite {
-            r.unite = Some(u.inverse());
-        }
-        
-        for ts in r.enregistrement.clone().keys() {
-            if let Some(enr) = r.enregistrement.get_mut(ts) {
-                enr.valeur = 1.0/enr.valeur;
-            }
-        }
-
-        r
-    }
-
-    pub fn convertir(&self, u:&Unite, biblio_u:&BibliothequeUnite) -> Option<Self> {
-        let mut r = DCourbe::creer(None);
-        if let Some(u_s) = &self.unite {
-            r.unite = Some(u_s.clone());
-        
-
-            let mut success = true;
-            for (ts, enr) in &self.enregistrement {
-                if let Some(nv) = biblio_u.essayer_convertir(enr.valeur, u_s, u) {
-                    let mut pc = PointCourbe::creer(*ts, nv);
-                    pc.changer_interpolation(enr.interpolation.clone());
-                    r.enregistrement.insert(*ts, pc);
-                }
-                else{
-                    success = false;
-                }
-            }
             
-            if success {
-                Some(r)
-            }
-            else{None}
-        }
-        else{None}
-    }
-
-    pub fn primitive(&self, val_init:f32,/*  unite:&Unite,*/ debut:i64, fin:i64, pas : i64, bibliotheque:&BibliothequeUnite) -> Self {
-        debug_assert!(debut<=fin);
-        // on calcule une primitive de la fonction entre debut et fin valant zero au depart
-        let mut r = DCourbe::creer(None);
-        if let Some(u_s) = &self.unite {
-            let (u_precalc,facteur) = u_s.multiplier(&bibliotheque.creer_unite_seconde(), bibliotheque);
+                points_clefs.insert(debut);
+                points_clefs.insert(fin);
             
-            // TODO tout privé !
-            r.unite = Some(u_precalc);
-            r.texte_unite = bibliotheque.unite_en_texte(u_s);
 
-            let mut cumul_val = val_init;
-            let mut curseur = debut;
+            // on rajoute des clefs intermediaires
+            let mut a_ajouter = BTreeSet::new();
 
-            r.enregistrement.insert(curseur, PointCourbe::creer(debut, cumul_val));
-            // s'il faut etendre avant parce que ça colle pas pile sur une clef
-            // TODO : ça fait un arrondi là
-            if let Some((ts, pc)) = self.enregistrement.range(debut..fin+1).next()
-            && *ts > debut {
-                if *ts < fin {
-                    curseur = *ts;
-
-                    if let Some(v) = self.valeur((ts+debut)/2) {
-                        cumul_val+=v * facteur;
-
-                    }
-                    else {
-                        cumul_val+=(ts - debut) as f32 * pc.valeur * facteur;
-                    }
-                }
-                else {
-                    cumul_val+=(fin - debut) as f32 * pc.valeur * facteur;
-                    curseur = fin;
-                }
-                r.enregistrement.insert(curseur, PointCourbe::creer(curseur, cumul_val));
-            }
-
-            let clefs : Vec<i64> = self.enregistrement.range(debut..fin+1).map(|(a,_)| *a).collect();
-            if curseur <= fin && clefs.len() > 0{
-                for i in 0..clefs.len()-1 {
-                    let courant = self.enregistrement[&clefs[i]].clone();
-                    let suivant = self.enregistrement[&clefs[i+1]].clone();
-
-                    if courant.interpolation == Interpolation::Constant
-                    || (courant.interpolation == Interpolation::Pente && courant.pente == 0.0) {
-                        cumul_val+= (suivant.timestamp - courant.timestamp) as f32 * courant.valeur * facteur;
-                        curseur = suivant.timestamp;
-
-                        r.enregistrement.insert(curseur, PointCourbe::creer(curseur, cumul_val));
-                    }
-                    else{
-                        // in on avance pas à pas
-                        while curseur < suivant.timestamp && curseur < fin{
-                            if curseur+pas < suivant.timestamp {
-                                cumul_val+= pas as f32 * self.valeur(curseur+pas/2).unwrap_or(10.0) * facteur;
-                                curseur += pas;
-
-                                r.enregistrement.insert(curseur, PointCourbe::creer(curseur, cumul_val));
-                            }
-                            else {
-                                cumul_val+= (suivant.timestamp - curseur) as f32 * self.valeur((suivant.timestamp + curseur)/2).unwrap_or(0.0) * facteur;
-                                curseur = suivant.timestamp;
-
-                                r.enregistrement.insert(curseur, PointCourbe::creer(curseur, cumul_val));
-                            }
+            if let Some(premier) = points_clefs.iter().next() {
+                let mut ancien = *premier;
+                for k in &points_clefs {
+                    if ancien+pas < *k {
+                        for i in ((ancien+pas)..*k).step_by(pas as usize) {
+                            a_ajouter.insert(i);
                         }
                     }
-                    if curseur > fin {break;}
+                    ancien = *k;
                 }
             }
-            
-            // de meme s'il faut etendre
-            if curseur < fin {
-                if let Some((_ts, pc)) = self.enregistrement.range(debut..fin).next(){
-                    if let Some((_ts_suivant, _suivant)) = self.enregistrement.range(fin..).next()
-                    && let Some(v) = self.valeur((fin+curseur)/2) {
-                        cumul_val+=((fin - curseur) as f32) * v * facteur;
-                        curseur = fin;
 
-                        r.enregistrement.insert(curseur, PointCourbe::creer(curseur, cumul_val));
-                    }
-                    else{
-                        cumul_val+=(fin - curseur) as f32 * pc.valeur * facteur;
-                        curseur = fin;
-                    
-                        r.enregistrement.insert(curseur, PointCourbe::creer(curseur, cumul_val));
-                    }
-                }
-                else {
-                    curseur = fin;
-                    
-                    r.enregistrement.insert(curseur, PointCourbe::creer(curseur, cumul_val));
+            points_clefs.append(&mut a_ajouter);
+
+            // et maintenant on crée juste la courbe
+            let mut curseur = debut;
+            for pc in &points_clefs {
+                if let Some(v) =self.valeur(*pc, true) {
+                    r.ajouter_enregistrement(DDate::depuis_nombre(*pc), v.scale_dn((pc - curseur) as f32), Interpolation::Lineaire);
+                    curseur = *pc;
                 }
             }
         }
@@ -497,7 +378,17 @@ impl DCourbe {
     }
 
     pub(crate) fn avance(&self, debut: i64, fin: i64, pas: i64, bibliotheque: &BibliothequeUnite) -> DCourbe {
-        debug_assert!(debut<=fin);
+        let mut r = DCourbe::creer();
+
+        for (_,e) in &self.enregistrement {
+            if let Some(v) = e.valeur.contenu() 
+            && let Some(d) = e.date.contenu() {
+                r.ajouter_enregistrement(DDate::depuis_nombre(d.en_nombre()+pas), v.clone(), e.interpolation.clone());
+            }
+        }
+
+        r
+        /*debug_assert!(debut<=fin);
         // on calcule une primitive de la fonction entre debut et fin valant zero au depart
         let mut r = DCourbe::creer(None);
         r.unite = self.unite.clone();
@@ -521,14 +412,40 @@ impl DCourbe {
             
         }
         
-        r
+        r*/
     }
 
-    pub(crate) fn enregistrement(&self) -> &BTreeMap<i64, PointCourbe> {
+    pub(crate) fn enregistrement(&self) -> &HashMap<usize, PointCourbe> {
         &self.enregistrement
     }
 
-    pub fn texte_unite(&self) -> &String {
+    pub(crate) fn ordre(&self) -> &BTreeMap<i64, Vec<usize>> {
+        &self.ordre
+    }
+
+    pub(crate) fn ajouter_enregistrement(&mut self, ts: DDate, v: DNombre, interpolation:Interpolation) -> usize {
+        self.id_maitre+=1;
+        self.enregistrement.insert(self.id_maitre, PointCourbe::creer(ts.clone(), v, interpolation));
+
+        if let Some(vec) = self.ordre.get_mut(&ts.en_nombre()) {
+            vec.push(self.id_maitre);
+        }
+        else {
+            self.ordre.insert(ts.en_nombre(), vec![self.id_maitre]);
+        }
+
+        self.id_maitre
+    }
+
+    pub(crate) fn debut(&self) -> Option<i64> {
+        Some(*self.ordre.first_key_value()?.0)
+    }
+
+    pub(crate) fn fin(&self) -> Option<i64> {
+        Some(*self.ordre.last_key_value()?.0)
+    }
+
+    /*pub fn texte_unite(&self) -> &String {
         &self.texte_unite
     }
 
@@ -541,9 +458,9 @@ impl DCourbe {
         self.texte_unite = nouveau_texte_unite.clone();
         self.unite =  bibliotheque.unite_depuis_texte(nouveau_texte_unite);
         !self.unite.is_none()
-    }
+    }*/
     
-    pub(crate) fn changer_date_enregistrement(&mut self, ts: i64, sd: String) {
+    /*pub(crate) fn changer_date_enregistrement(&mut self, ts: i64, sd: String) {
         if let Some(enr) = self.enregistrement.get_mut(&ts) {
             enr.changer_texte_date(sd);
         }
@@ -582,37 +499,9 @@ impl DCourbe {
         }
     }
     
-    /*pub(crate) fn texte(&self, bibliotheque:&BibliothequeUnite, date_actuelle: DDate) -> String {
-        if let Some(ts) = date_actuelle.en_nombre()
-        && let Some(v) = self.valeur(ts) {
-            if let Some(u) = &self.unite {
-                v.to_string()+" "+&bibliotheque.unite_en_texte(u)
-            }
-            else {
-                v.to_string()
-            }
-            
-        }
-        else{
-            String::new()
-        }
-    }*/
-    
-    pub(crate) fn debut(&self) -> Option<i64> {
-        if let Some((debut,_)) = self.enregistrement.first_key_value()  {
-            Some(*debut)
-        }
-        else{None}
-    }
 
-        pub(crate) fn fin(&self) -> Option<i64> {
-        if let Some((fin,_)) = self.enregistrement.last_key_value()  {
-            Some(*fin)
-        }
-        else{None}
-    }
     
-    pub(crate) fn scalaire(&self, facteur: DNombre, biblio_u: &BibliothequeUnite) -> DCourbe {
+    /*pub(crate) fn scalaire(&self, facteur: DNombre, biblio_u: &BibliothequeUnite) -> DCourbe {
         let mut r = self.clone();
 
         if let Some(u_s) = &self.unite
@@ -627,137 +516,27 @@ impl DCourbe {
             }
         }
         r
-    }
+    }*/
     
-    pub(crate) fn ajouter_enregistrement(&mut self, ts: i64, v: f32)  {
-        self.enregistrement.insert(ts, PointCourbe::creer(ts, v));
-    }
-    
+    pub(crate) fn ajouter_enregistrement(&mut self, ts: DDate, v: DNombre, interpolation:Interpolation) -> usize {
+        self.id_maitre+=1;
+        self.enregistrement.insert(self.id_maitre, PointCourbe::creer(ts, v, interpolation));
 
-    
-    
-}
-
-#[derive(Debug, Clone,Serialize, Deserialize)]
-pub struct PointCourbe{
-    texte_date:String,
-    texte_valeur:String,
-    texte_date_valide:bool,
-    texte_valeur_valide:bool,
-    pub timestamp:i64,
-    pub valeur:f32,
-    pub pente:f32,
-    pub interpolation:Interpolation,
-}
-
-impl PointCourbe {
-    pub fn creer_depuis_date(date:DDate, valeur:f32) -> Self {
-        Self{
-            texte_date : date.texte_brut().clone(),
-            texte_valeur : valeur.to_string(),
-            texte_date_valide : true,
-            texte_valeur_valide : true,
-            timestamp : date.en_nombre().unwrap_or(0),
-            valeur : valeur,
-            pente:0.0,
-            interpolation : Interpolation::Lineaire,
-        }
-    }
-
-    pub fn creer(timestamp:i64, valeur:f32) -> Self {
-        if let Some(date) = DDate::depuis_nombre(timestamp) {
-            Self{
-                texte_date : date.texte_brut().clone(),
-                texte_valeur : valeur.to_string(),
-                texte_date_valide : true,
-                texte_valeur_valide : true,
-                timestamp,
-                valeur,
-                pente:0.0,
-                interpolation : Interpolation::Lineaire,
-            }
-        }
-        else{
-            Self{
-                texte_date : String::new(),
-                texte_valeur : valeur.to_string(),
-                texte_date_valide : true,
-                texte_valeur_valide : true,
-                timestamp,
-                valeur,
-                pente:0.0,
-                interpolation : Interpolation::Lineaire,
-            }
-        }
-    }
-
-    pub fn en_date(&self) -> Option<DDate> {
-        DDate::depuis_nombre(self.timestamp)
-    }
-
-    pub fn texte_date(&self) -> &String{
-        &self.texte_date
-    }
-
-    pub fn texte_valeur(&self) -> &String{
-        &self.texte_valeur
-    }
-
-    pub fn texte_date_valide(&self) -> bool{
-        self.texte_date_valide
-    }
-
-    pub fn texte_valeur_valide(&self) -> bool{
-        self.texte_valeur_valide
-    }
-    
-    fn changer_texte_date(&mut self, sd: String)  {
-        self.texte_date = sd.clone();
-        
-        let d = DDate::depuis_texte(&sd);
-        if let Some(ts) = d.en_nombre() {
-            self.timestamp = ts;
-            self.texte_date_valide = true;
-        }
-        else{
-            self.texte_date_valide = false;
-        }
-    }
-    
-    fn changer_texte_valeur(&mut self, sv: String) {
-        self.texte_valeur = sv.clone();
-        match sv.parse::<f32>() {
-            Ok(v) => {
-                self.valeur = v;
-                self.texte_valeur_valide = true;
-            },
-            Err(_) => {
-                self.texte_valeur_valide = false;
-            },
-        }
-    }
-    
-    fn timestamp(&self) -> i64 {
-        self.timestamp
-    }
-
-    fn changer_timestamp(&mut self, timestamp: i64) {
-        let odate = DDate::depuis_nombre(timestamp);
-
-        if let Some(date) = odate {
-            self.timestamp = timestamp;
-            self.texte_date = date.texte_brut().clone();
-            self.texte_date_valide = true;
+        if let Some(vec) = self.ordre.get_mut(&ts.en_nombre()) {
+            vec.push(self.id_maitre);
         }
         else {
-            self.timestamp = timestamp;
-            self.texte_date = String::new();
-            self.texte_date_valide = false;
+            self.ordre.insert(ts.en_nombre(), vec![self.id_maitre]);
         }
-       
+
+        self.id_maitre
     }
     
-    fn changer_interpolation(&mut self, interpolation: Interpolation)  {
-        self.interpolation = interpolation;
-    }
+    fn acceder_enregistrement_mut(&mut self, id: usize) -> Option<&mut PointCourbe> {
+        self.enregistrement.get_mut(&id)
+    }*/
+    
+
+    
+    
 }

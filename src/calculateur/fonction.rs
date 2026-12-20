@@ -1,4 +1,5 @@
-use crate::corpus::donnee::TypeDonnee;
+
+use crate::corpus::donnee::typedonnee::TypeDonnee;
 
 use super::donnee_calc::TypeDonneeCalc;
 use super::operations::*;

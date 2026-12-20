@@ -1,5 +1,5 @@
 use crate::calculateur::donnee_calc::DonneeCalc;
-use crate::corpus::donnee::ddonnee::DDonnee;
+use crate::corpus::donnee::ddonnee::DDonneeBrut;
 use crate::corpus::donnee::unite::BibliothequeUnite;
 use crate::calculateur::calculateur::Calculateur;
 
@@ -14,7 +14,6 @@ pub fn essayer_resoudre_addition(calc: &mut Calculateur, args: &Vec<usize>, res:
                 let od_r = d_a.add(d_b, biblio_u, &domaine);
                 if let Some(d_r) = od_r
                 && let Some(DonneeCalc::Simple(_,d_r_mut)) = calc.acceder_mut(res[0]) {
-                    //md_r_mut.validité = d_validite;
                     d_r_mut.affiner(&d_r, biblio_u);
                 }
             }

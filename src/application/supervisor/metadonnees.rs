@@ -9,6 +9,6 @@ pub struct MetaDonnees {
 impl MetaDonnees {
     /// creer les metadonnees par défaut
     pub fn creer() -> Self {
-        Self { version: [0,0,3] }
+        Self { version: [0,0,4] }
     }
 }

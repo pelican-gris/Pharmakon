@@ -12,7 +12,7 @@ use crate::message::message::LAttributSelection;
 pub trait Registrable {
     fn creer(id:usize, clef:String) -> Self;
     fn clef(&self) -> &String;
-    fn actualiser(&mut self, message:AttributMessage, bibliotheque:&BibliothequeUnite, date_actuelle:DDate);
+    fn actualiser(&mut self, message:AttributMessage, bibliotheque:&BibliothequeUnite, date_actuelle:Option<DDate>);
     fn id(&self) -> usize;
     fn initialiser_reference_calculateur(&mut self);
 }
@@ -37,7 +37,7 @@ impl<A:Registrable> Registre<A> {
         &self.ordre_attributs
     }
 
-    pub fn actualiser(&mut self, message:RegistreMessage, bibliotheque:&BibliothequeUnite, date_actuelle:DDate) {
+    pub fn actualiser(&mut self, message:RegistreMessage, bibliotheque:&BibliothequeUnite, date_actuelle:Option<DDate>) {
         match message {
             RegistreMessage::AttributMessage(id, message) => {
                 match message.clone() {

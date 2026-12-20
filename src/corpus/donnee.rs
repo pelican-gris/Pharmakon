@@ -5,16 +5,24 @@ pub mod dnombre;
 pub mod dtexte;
 pub mod unite;
 pub mod dcourbe;
-pub mod dproba;
+//pub mod dproba;
 pub mod ddonnee;
+pub mod fiabilite;
+pub mod parametre;
+pub mod donneebrut;
+pub mod typedonnee;
 
 use ddate::*;
 //use dformule::*;
 use dnombre::*;
 use dtexte::*;
 use dcourbe::*;
-use dproba::*;
+//use dproba::*;
 use ddonnee::*;
+use fiabilite::*;
+use parametre::*;
+use donneebrut::*;
+use typedonnee::*;
 
 use serde::{Deserialize, Serialize};
 
@@ -22,271 +30,304 @@ use crate::corpus::donnee::unite::Unite;
 use crate::corpus::donnee::unite::PossedeUnite;
 use crate::corpus::donnee::unite::BibliothequeUnite;
 use crate::calculateur::domaine_validite::VDomaine;
+use crate::message::message::AttributMessage;
 
-#[derive(Clone,Deserialize, Serialize, Eq, PartialEq, Debug)]
-pub enum TypeDonnee {
-    Texte,
-    Nombre,
-    //Vide,
-    Date,
-    //Image,
-    Courbe,
-    Probabilité(GenerateurTypeDonnee),
-    //NA,
-}
 
-#[derive(Debug, Clone,Deserialize, Serialize, Eq, PartialEq)]
-pub enum GenerateurTypeDonnee {
-    SansGenerateur,
-    LoiUniforme(usize),
-}
 
-pub fn types_donnees(_compte_maillage:usize) -> Vec<TypeDonnee> {
-    vec![
-        TypeDonnee::Texte, 
-        TypeDonnee::Nombre, 
-        TypeDonnee::Date, 
-        TypeDonnee:: Courbe/*, 
-        TypeDonnee::Probabilité(GenerateurTypeDonnee::LoiUniforme(compte_maillage)),
-        TypeDonnee::Probabilité(GenerateurTypeDonnee::SansGenerateur)*/]
-}
 
-impl std::fmt::Display for TypeDonnee {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            TypeDonnee::Texte => f.write_str("texte"),
-            TypeDonnee::Nombre => f.write_str("nombre"),
-            //TypeDonnee::Vide => f.write_str("vide"),
-            TypeDonnee::Date => f.write_str("date"),
-            //TypeDonnee::Image => f.write_str("image"),
-            //TypeDonnee::Formule => f.write_str("formule"),
-            //TypeDonnee::NA => f.write_str("NA"),
-            TypeDonnee::Courbe => f.write_str("courbe"),
-            TypeDonnee::Probabilité(g) => {
-                match g {
-                    GenerateurTypeDonnee::SansGenerateur => f.write_str("loi uniforme"),
-                    GenerateurTypeDonnee::LoiUniforme(_) => f.write_str("probabilité"),
-                }
-            }
-            
-        }
-    }
-}
+
+
 #[derive(Debug, Clone,Serialize, Deserialize)]
-pub enum Donnee {
-    Texte(DTexte),
-    Nombre(DNombre),
-    //Vide,
-    Date(DDate),
-    //Image(String),
-    Courbe(DCourbe),
-    Probabilité(DProba),
+pub struct BlocDonnee {
+    type_donnee : TypeDonnee,
+    valeur : Parametre<DonneeBrut>,
+    unite : Parametre<Unite>,
+    source : Parametre<String>,
+    fiabilite : Parametre<Fiabilite>,
 }
 
-impl Donnee {
-    pub fn contenu(&self) -> Box<&dyn DDonnee> {
-        match self {
-            Donnee::Texte(s) => Box::new(s),
-            Donnee::Nombre(x) => Box::new(x),
-            //Donnee::Vide => String::new(),
-            Donnee::Date(s) => Box::new(s),
-            //Donnee::Image(s) => Box::new(s),
-            Donnee::Courbe(c) => Box::new(c),
-            Donnee::Probabilité(p) => Box::new(p),
+impl BlocDonnee {
+    pub fn creer(db:DonneeBrut, unite_o:Option<Unite>, bibliotheque:&BibliothequeUnite, date_actuelle:DDate) -> Self {
+        let mut unite = Parametre::vide();
+
+        if let Some(u) = unite_o {
+            unite = Parametre::creer_option(bibliotheque.unite_en_texte(&u), Some(u))
+        }
+
+        Self { 
+            valeur: Parametre::creer(db.synthese(Some(date_actuelle)), db.clone()), 
+            unite, 
+            source: Parametre::vide(), fiabilite: Parametre::vide(),
+            type_donnee : db.type_donnee(), 
         }
     }
 
-    pub fn contenu_mut(&mut self) -> Box<&mut dyn DDonnee> {
-        match self {
-            Donnee::Texte(s) => Box::new(s),
-            Donnee::Nombre(x) => Box::new(x),
-            //Donnee::Vide => String::new(),
-            Donnee::Date(s) => Box::new(s),
-            //Donnee::Image(s) => Box::new(s),
-            Donnee::Courbe(c) => Box::new(c),
-            Donnee::Probabilité(p) => Box::new(p),
+    pub fn creer_vide_type(type_donnee:TypeDonnee) -> Self {
+        Self { 
+            valeur: Parametre::vide(), 
+            unite: Parametre::vide(), 
+            source: Parametre::vide(), 
+            fiabilite: Parametre::vide(),
+            type_donnee : type_donnee, 
         }
     }
 
-    pub fn gest_unite(&self) -> Option<&dyn PossedeUnite> {
-        match self {
-            Donnee::Texte(_s) => None,
-            Donnee::Nombre(x) => Some(x),
-            //Donnee::Vide => String::new(),
-            Donnee::Date(_s) => None,
-            //Donnee::Image(s) => Box::new(s),
-            Donnee::Courbe(c) => Some(c),
-            Donnee::Probabilité(p) => Some(p),
-        }
-    }
-
-    pub fn gest_maillage(&self) -> Option<&dyn PossedeMaillage> {
-        match self {
-            Donnee::Texte(_s) => None,
-            Donnee::Nombre(_x) => None,
-            //Donnee::Vide => String::new(),
-            Donnee::Date(_s) => None,
-            //Donnee::Image(s) => Box::new(s),
-            Donnee::Courbe(_c) => None,
-            Donnee::Probabilité(p) => Some(p),
-        }
-    }
-
-    pub fn gest_editable_mut(&mut self) -> Option<&mut dyn DEditable> {
-        match self {
-            Donnee::Texte(s) => Some(s),
-            Donnee::Nombre(x) => Some(x),
-            //Donnee::Vide => String::new(),
-            Donnee::Date(d) => Some(d),
-            //Donnee::Image(s) => Box::new(s),
-            Donnee::Courbe(_c) => None,
-            Donnee::Probabilité(_p) => None,
-        }
-    }
-
-    pub fn gest_editable(&self) -> Option<& dyn DEditable> {
-        match self {
-            Donnee::Texte(s) => Some(s),
-            Donnee::Nombre(_x) => None,
-            //Donnee::Vide => String::new(),
-            Donnee::Date(_s) => None,
-            //Donnee::Image(s) => Box::new(s),
-            Donnee::Courbe(_c) => None,
-            Donnee::Probabilité(_p) => None,
+    pub fn creer_texte_vide() -> Self {
+        Self { 
+            valeur: Parametre::creer(String::new(), DonneeBrut::Texte(DTexte::depuis_texte(String::new()))), 
+            unite: Parametre::vide(), 
+            source: Parametre::vide(), 
+            fiabilite: Parametre::vide(),
+            type_donnee : TypeDonnee::Texte, 
         }
     }
 
 
-    pub fn synthese(&self, bibliotheque:&BibliothequeUnite, date_actuelle:DDate) -> String {
-        self.contenu().synthese(bibliotheque, date_actuelle)
+    pub fn contenu(&self) -> &Option<DonneeBrut> {
+        self.valeur.contenu()
+    }
+    
+    pub fn valeur(&self) -> &Parametre<DonneeBrut> {
+        &self.valeur
     }
 
-    pub fn type_donnee(&self) -> TypeDonnee {
-        match self {
-            Donnee::Texte(_) => TypeDonnee::Texte,
-            Donnee::Nombre(_dnombre) => TypeDonnee::Nombre,
-            //Donnee::Vide => TypeDonnee::Vide,
-            Donnee::Date(_ddate) => TypeDonnee::Date,
-            //Donnee::Image(_) => TypeDonnee::Image,
-            Donnee::Courbe(_dcourbe) => TypeDonnee::Courbe,
-            // TODO : retenir le generateur ?
-            Donnee::Probabilité(_dproba) => TypeDonnee::Probabilité(GenerateurTypeDonnee::SansGenerateur),
+    pub(crate) fn convertir_type(&self, type_donnee: TypeDonnee, bibliotheque:&BibliothequeUnite, date_actuelle:Option<DDate>) -> BlocDonnee {
+        let mut r = Parametre::vide();
+        if let Some(db) = self.valeur.contenu().clone()
+        && let Some(dbc) = db.convertir_type(type_donnee.clone(), date_actuelle.clone()) {
+            r = Parametre::creer(dbc.synthese(date_actuelle), dbc);
+        }
+
+        Self { type_donnee, 
+            valeur: r, 
+            unite: self.unite.clone(), 
+            source: self.source.clone(), 
+            fiabilite: self.fiabilite.clone(),
         }
     }
-
-    // o_id sert à donner un id à la dimension de fond de la probabilité generée
-    pub(crate) fn creer(type_donnee: TypeDonnee,  bibliotheque:&BibliothequeUnite, unite:Option<Unite>) -> Donnee {
-        match type_donnee {
-            TypeDonnee::Texte => Donnee::Texte(DTexte::depuis_texte(String::new())),
-            TypeDonnee::Nombre => Donnee::Nombre(DNombre::creer(None, unite, bibliotheque)),
-            //TypeDonnee::Vide => Donnee::Vide,
-            TypeDonnee::Date => Donnee::Date(DDate::aujourdhui()),
-            //TypeDonnee::Image => Donnee::Image(String::new()),
-            //TypeDonnee::NA => Donnee::Vide,
-            TypeDonnee::Courbe => Donnee::Courbe(DCourbe::creer(unite)),
-            TypeDonnee::Probabilité(generateur_type_donnee) => Donnee::Probabilité(DProba::creer(generateur_type_donnee)),
-        }
+    
+    pub(crate) fn changer_texte_unite(&mut self, texte_unite: String, bibliotheque: &BibliothequeUnite) {
+        let u = bibliotheque.unite_depuis_texte(&texte_unite);
+        self.unite = Parametre::creer_option(texte_unite, u);
     }
 
-}
+    pub(crate) fn changer_unite(&mut self, unite: Unite, bibliotheque: &BibliothequeUnite) {
+        self.unite = Parametre::creer(bibliotheque.unite_en_texte(&unite), unite);
+    }
+    
+    pub(crate) fn unite(&self) -> &Parametre<Unite> {
+        &self.unite
+    }
+    
+    pub(crate) fn validité(&self) -> VDomaine {
+        if let Some(v) = self.valeur.contenu() {
+            v.validité()
+        }
+        else {
+            VDomaine::Neant
+        }
+    }
+    
+    pub(crate) fn add(&self, d_b: &BlocDonnee, biblio_u: &BibliothequeUnite, domaine: &VDomaine) -> Option<BlocDonnee> {
+        if let Some(a) = self.contenu()
+        && let Some(b) = d_b.contenu() 
+        && let Some(u_a) = self.unite.contenu()
+        && let Some(u_b) = d_b.unite.contenu()
+        && let Some(facteur) = biblio_u.essayer_convertir(1.0, u_b, u_a) 
+        && let Some(bs) = b.scale(facteur) {
+            let v= a.add(&bs, domaine);
 
-impl DDonnee for Donnee {
-    fn convertir_type(&self, td: TypeDonnee, bibliotheque:&BibliothequeUnite, date_actuelle:DDate) -> Option<Donnee> {
-        self.contenu().convertir_type(td, bibliotheque, date_actuelle)
-        /*
-        match td {
-            TypeDonnee::Texte => {
-                match self {
-                    Donnee::Texte(_s) => Some(self.clone()),
-                    _ => {Some(Donnee::Texte(DTexte::depuis_texte(self.texte(bibliotheque, date_actuelle))))}
-                }
+            match v {
+                Some(vr) => return Some(Self {
+                    type_donnee: vr.type_donnee(),
+                    valeur: Parametre::creer(vr.synthese(None), vr),
+                    unite: self.unite.clone(),
+                    source: self.source.clone(),
+                    fiabilite: self.fiabilite.clone(),
+                }),
+                None => return Some(Self {
+                    type_donnee: self.type_donnee(),
+                    valeur: Parametre::creer_option(String::new(), None),
+                    unite: self.unite.clone(),
+                    source: self.source.clone(),
+                    fiabilite: self.fiabilite.clone(),
+                }),
+            }
+
+        }
+        None
+    }
+    
+    pub(crate) fn affiner(&mut self, d_r:&BlocDonnee , biblio_u: &BibliothequeUnite) {
+        todo!()
+    }
+    
+    pub(crate) fn mul(&self, d_b: &BlocDonnee, biblio_u: &BibliothequeUnite, domaine: &VDomaine) -> Option<BlocDonnee> {
+        if let Some(a) = self.contenu()
+        && let Some(b) = d_b.contenu() 
+        && let Some(u_a) = self.unite.contenu()
+        && let Some(u_b) = d_b.unite.contenu()
+        && biblio_u.grandeur(u_a) == biblio_u.grandeur(u_b) {
+            
+            let (u,f) = u_a.multiplier(u_b, biblio_u);
+            let v= a.mul(&b, domaine)?.scale(f);
+
+            match v {
+                Some(vr) => return Some(Self {
+                    type_donnee: vr.type_donnee(),
+                    valeur: Parametre::creer(vr.synthese(None), vr),
+                    unite: Parametre::creer(biblio_u.unite_en_texte(&u), u),
+                    source: self.source.clone(),
+                    fiabilite: self.fiabilite.clone(),
+                }),
+                None => return Some(Self {
+                    type_donnee: self.type_donnee(),
+                    valeur: Parametre::creer_option(String::new(), None),
+                    unite: Parametre::creer(biblio_u.unite_en_texte(&u), u),
+                    source: self.source.clone(),
+                    fiabilite: self.fiabilite.clone(),
+                }),
+            }
+
+        }
+        None
+    }
+    
+    pub(crate) fn div(&self, d_b: &BlocDonnee, biblio_u: &BibliothequeUnite, domaine: &VDomaine) -> Option<BlocDonnee> {
+        if let Some(a) = self.contenu()
+        && let Some(b) = d_b.contenu() 
+        && let Some(u_a) = self.unite.contenu()
+        && let Some(u_b) = d_b.unite.contenu()
+        && biblio_u.grandeur(u_a) == biblio_u.grandeur(u_b) {
+            
+            let (u,f) = u_a.multiplier(&u_b.inverse(), biblio_u);
+            let v= a.div(&b, domaine)?.scale(f);
+
+            match v {
+                Some(vr) => return Some(Self {
+                    type_donnee: vr.type_donnee(),
+                    valeur: Parametre::creer(vr.synthese(None), vr),
+                    unite: Parametre::creer(biblio_u.unite_en_texte(&u), u),
+                    source: self.source.clone(),
+                    fiabilite: self.fiabilite.clone(),
+                }),
+                None => return Some(Self {
+                    type_donnee: self.type_donnee(),
+                    valeur: Parametre::creer_option(String::new(), None),
+                    unite: Parametre::creer(biblio_u.unite_en_texte(&u), u),
+                    source: self.source.clone(),
+                    fiabilite: self.fiabilite.clone(),
+                }),
+            }
+
+        }
+        None
+    }
+    
+    pub(crate) fn sub(&self, d_b: &BlocDonnee, biblio_u: &BibliothequeUnite, domaine: &VDomaine) -> Option<BlocDonnee> {
+        if let Some(a) = self.contenu()
+        && let Some(b) = d_b.contenu() 
+        && let Some(u_a) = self.unite.contenu()
+        && let Some(u_b) = d_b.unite.contenu()
+        && let Some(facteur) = biblio_u.essayer_convertir(1.0, u_b, u_a) 
+        && let Some(bs) = b.scale(facteur) {
+            let v= a.sub(&bs, domaine);
+
+            match v {
+                Some(vr) => return Some(Self {
+                    type_donnee: vr.type_donnee(),
+                    valeur: Parametre::creer(vr.synthese(None), vr),
+                    unite: self.unite.clone(),
+                    source: self.source.clone(),
+                    fiabilite: self.fiabilite.clone(),
+                }),
+                None => return Some(Self {
+                    type_donnee: self.type_donnee(),
+                    valeur: Parametre::creer_option(String::new(), None),
+                    unite: self.unite.clone(),
+                    source: self.source.clone(),
+                    fiabilite: self.fiabilite.clone(),
+                }),
+            }
+
+        }
+        None
+    }
+    
+    pub(crate) fn synthese(&self, bibliotheque_unite: &BibliothequeUnite, date_actuelle: Option<DDate>) -> String {
+        let mut r = String::new();
+        if let Some(v) = self.valeur.contenu() {
+            r+= &v.synthese(date_actuelle);
+            if let Some(u) = self.unite().contenu() {
+                r=r+" "+&bibliotheque_unite.unite_en_texte(&u);
+            }
+        }
+
+        r
+    }
+
+    pub fn defini(&self) -> bool {
+        self.valeur.contenu().is_some()
+    }
+    
+    pub(crate) fn type_donnee(&self) -> TypeDonnee {
+        self.type_donnee.clone()
+    }
+    
+    pub(crate) fn actualiser(&mut self, message: crate::message::message::AttributMessage, bibliotheque: &BibliothequeUnite, date_actuelle: Option<DDate>) {
+        match message { 
+            AttributMessage::ChangerTexte (nouvelle_val) => {
+                self.valeur = Parametre::creer_option(nouvelle_val.clone(), DonneeBrut::creer_depuis_texte(self.type_donnee(), nouvelle_val));
             },
-            TypeDonnee::Nombre => {
-                match self {
-                    Donnee::Texte(s) => {
-                        match DNombre::depuis_texte(s.synthese(), bibliotheque) {
-                            Some(dn) => Some(Donnee::Nombre(dn)),
-                            None => None,
-                        }
-                    },
-                    Donnee::Nombre(_x) => Some(self.clone()),
-                    Donnee::Date(d) => match d.en_date() {
-                        Some(d) => Some(Donnee::Nombre(DNombre::creer(d.timestamp() as f32, bibliotheque.creer_unite_seconde(), bibliotheque))),
-                        None => None,
+            //AttributMessage::ChangerSource (nouvelle_source) => self.source = nouvelle_source,
+            AttributMessage::ChangerType(type_donnee) =>{
+                if let Some(c) = self.valeur.contenu() {
+                    if let Some(cr) = c.convertir_type(type_donnee.clone(), date_actuelle.clone()) {
+                        self.valeur = Parametre::creer(cr.synthese(date_actuelle), cr);
+                        self.type_donnee = type_donnee;
                     }
-                    _ => None,
+                    else {
+                        self.valeur = Parametre::creer_option(String::new(), None);
+                        self.type_donnee = type_donnee;
+                    }
+                }
+                
+            },
+
+            AttributMessage::ChangerUnite(texte) => {
+                self.unite = Parametre::creer_option(texte.clone(), bibliotheque.unite_depuis_texte(&texte));
+            },
+            /*AttributMessage::ChangerDateEnregistrement(ts, sd) => {
+                if let DonneeBrut::Courbe(mut dc) = self.valeur.clone() {
+                    dc.changer_date_enregistrement(ts, sd);
+                    self.valeur = DonneeBrut::Courbe(dc);
                 }
             },
-            TypeDonnee::Vide => Some(Donnee::Vide),
-            TypeDonnee::Date => {
-                match self {
-                    Donnee::Date(_) => Some(self.clone()),
-                    Donnee::Texte(s) => Some(Donnee::Date(DDate::depuis_texte(s.synthese()))),
-                    /*Donnee::Nombre(n) => match n.valeur() {
-                        Some(dt) => match DDate::depuis_nombre(*dt as i64) {
-                            Some(d) => Some(Donnee::Date(d)),
-                            None => None,
-                        },
-                        None => None,
-                    }*/
-                    _ => None,
+            AttributMessage::ChangerValeurEnregistrement(ts, sv) => {
+                if let DonneeBrut::Courbe(mut dc) = self.valeur.clone() {
+                    dc.changer_valeur_enregistrement(ts, sv);
+                    self.valeur = DonneeBrut::Courbe(dc);
                 }
             },
-            TypeDonnee::Image => todo!(),
-            /*TypeDonnee::Formule => {
-                match self {
-                    Donnee::Texte(s) => Some(Donnee::Formule(DFormule::depuis_texte(s.texte().clone()))),
-                    _ => None,
+            AttributMessage::AjouterEnregistrement => {
+                if let DonneeBrut::Courbe(mut dc) = self.valeur.clone() {
+                    dc.ajouter_enregistrement_vierge();
+                    self.valeur = DonneeBrut::Courbe(dc);
+                }
+            },
+            AttributMessage::ChangerInterpolationEnregistrement(ts, interpolation) => {
+                if let DonneeBrut::Courbe(mut dc) = self.valeur.clone() {
+                    dc.changer_interpolation(ts, interpolation);
+                    self.valeur = DonneeBrut::Courbe(dc);
                 }
             },*/
-            TypeDonnee::NA => Some(self.clone()),
-            TypeDonnee::Courbe => {
-                match self {
-                    Donnee::Nombre(n) => match n.valeur() {
-                        Some(dt) => match DDate::depuis_nombre(*dt as i64) {
-                            Some(d) => Some(Donnee::Date(d)),
-                            None => None,
-                        },
-                        None => None,
-                    },
-                    Donnee::Courbe(_) => {Some(self.clone())},
-                    _ => None,
-                }
-            },
+            _ => {}
         }
-        */
     }
     
-    fn synthese(&self, bibliotheque:&BibliothequeUnite, date_actuelle:DDate) -> String {
-        self.contenu().synthese(bibliotheque, date_actuelle)
-    }
 
-    fn valide(&self) -> bool{
-        self.contenu().valide()
-    }
-
-    fn validité(&self) -> VDomaine {
-        self.contenu().validité()
-    }
-    
-    fn affiner(&mut self, autre:&Donnee, biblio_u:&BibliothequeUnite) {
-        self.contenu_mut().affiner(autre, biblio_u);
-    }
-    
-    fn add(&self, autre:&Donnee, biblio_u:&BibliothequeUnite, domaine:&VDomaine) -> Option<Donnee> {
-        self.contenu().add(autre, biblio_u, domaine)
-    }
-
-    fn sub(&self, autre:&Donnee, biblio_u:&BibliothequeUnite, domaine:&VDomaine) -> Option<Donnee> {
-        self.contenu().sub(autre, biblio_u, domaine)
-    }
-
-    fn oppose(&self, biblio_u:&BibliothequeUnite) -> Option<Donnee> {
-        self.contenu().oppose(biblio_u)
-    }
-    
-    fn synthese_editable(&self) -> bool {
-        self.contenu().synthese_editable()
-    }
 }
+
+
+
 

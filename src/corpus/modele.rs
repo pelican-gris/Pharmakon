@@ -121,7 +121,7 @@ impl Modele {
             formules:Vec::new()/* , attributs:HashMap::new(), compte_id:0*/}
     }
 
-    pub fn actualiser(&mut self, message:ModeleMessage, bibliotheque:&BibliothequeUnite, date_actuelle:DDate) {
+    pub fn actualiser(&mut self, message:ModeleMessage, bibliotheque:&BibliothequeUnite, date_actuelle:Option<DDate>) {
         match message {
             ModeleMessage::ChangerNom { nouveau_nom } => {self.nom = nouveau_nom;},
             ModeleMessage::ChangerChampPrincipal { nom_clef } => {self.champ_principal = Some(nom_clef);},

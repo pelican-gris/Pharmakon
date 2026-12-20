@@ -28,7 +28,7 @@ impl Entite {
         Entite{id, modele_id, registre:Registre::creer(), commentaire:String::new(), formules:Vec::new(), pont_champ_modele_calculateur:Vec::new()}
     }
 
-    pub fn actualiser(&mut self, message:EntiteMessage, bibliotheque:&BibliothequeUnite, date_actuelle:DDate) {
+    pub fn actualiser(&mut self, message:EntiteMessage, bibliotheque:&BibliothequeUnite, date_actuelle:Option<DDate>) {
         
         match message {
             EntiteMessage::ChangerModele { id_modele } => self.modele_id = id_modele,
