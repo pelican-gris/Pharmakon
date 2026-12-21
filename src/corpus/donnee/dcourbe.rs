@@ -90,7 +90,8 @@ impl DDonneeBrut for DCourbe {
         }
     }
     
-    fn affiner(&mut self, a:&DonneeBrut) {
+    fn affiner(&self, a:&DonneeBrut) -> Option<DonneeBrut> {
+        let mut r = self.clone();
         match a {
             DonneeBrut::Courbe(aoc) => {
                 let mut autre_enr = aoc.enregistrement.clone();
@@ -104,12 +105,14 @@ impl DDonneeBrut for DCourbe {
                 for (_,e) in autre_enr {
                     if let Some(dc) = e.date.contenu()
                     && let Some(dv) = e.valeur.contenu() {
-                        self.ajouter_enregistrement(dc.clone(), dv.clone(), e.interpolation);
+                        r.ajouter_enregistrement(dc.clone(), dv.clone(), e.interpolation);
                     }
                 }
             },
             _ => {}
         }
+
+        Some(DonneeBrut::Courbe(r))
     }
     
     fn oppose(&self) -> Option<DonneeBrut> {

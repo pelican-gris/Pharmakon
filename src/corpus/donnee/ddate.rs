@@ -51,7 +51,10 @@ impl DDonneeBrut for DDate {
         VDomaine::Univers
     }
     
-    fn affiner(&mut self, autre:&DonneeBrut) {}
+    // on ne peut pas mieux affiner car on connait deja partout
+    fn affiner(&self, a:&DonneeBrut) -> Option<DonneeBrut>{
+        Some(DonneeBrut::Date(self.clone()))
+    }
     
     fn add(&self, autre:&DonneeBrut, _:&VDomaine) -> Option<DonneeBrut> {
         match autre {
@@ -65,6 +68,7 @@ impl DDonneeBrut for DDate {
     fn sub(&self, autre:&DonneeBrut, _domaine:&VDomaine) -> Option<DonneeBrut> {
         match autre {
             DonneeBrut::Date(rhs) => {
+                println!("RAS {}",self.en_nombre() - rhs.en_nombre());
                 Some(DonneeBrut::Nombre(DNombre::creer((self.en_nombre() - rhs.en_nombre()) as f32)))
             },
             _ => None
@@ -96,7 +100,10 @@ impl DDonneeBrut for DDate {
     }
     
     fn scale(&self, facteur : f32) -> Option<DonneeBrut> {
-        None
+        if facteur == 1.0 {
+            Some(DonneeBrut::Date(self.clone()))
+        }
+        else {None}
     }
 }
 

@@ -154,8 +154,8 @@ impl DDonneeBrut for DonneeBrut {
         self.contenu().validité()
     }
 
-    fn affiner(&mut self, autre:&DonneeBrut) {
-        self.contenu_mut().affiner(autre);
+    fn affiner(&self, autre:&DonneeBrut) -> Option<DonneeBrut> {
+        self.contenu().affiner(autre)
     }
 
     fn convertir(&self, facteur:f32) -> Option<DonneeBrut> {

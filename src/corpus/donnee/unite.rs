@@ -125,7 +125,8 @@ impl BibliothequeUnite {
                         break;
                     }
                 }
-                else {erreur = true; break;}
+                // si on a deux signes d'affilées ou si ça commence par un isgne (sauf le cas vide car l'on a rajouté un * artificiel à la fin)
+                else if texte.len() > 0 {erreur = true; break;}
                 if c=='/' {positif=false} else {positif=true}
                 etape = 0;
             }
@@ -252,29 +253,30 @@ impl Unite {
     // TODO : gerer la suppression auto des unités qui se compensent
     pub(crate) fn multiplier(&self, a: &Unite, biblio_u:&BibliothequeUnite) -> (Unite, f32) {
         let mut facteur = 1.0;
-        let mut composition_ancienne = self.composition.clone();
-        let mut composition_nouvelle = a.composition.clone();
+        let mut composition_propre = self.composition.clone();
+        let mut composition_autre = a.composition.clone();
         
         // puis on regarde les unites qui se compensent
-        for i in 0..composition_nouvelle.len() {
-            let id_ue_nouv = composition_nouvelle[i].0;
+        for i in 0..composition_autre.len() {
+            let id_ue_nouv = composition_autre[i].0;
             if let Some(ue_nouv) = biblio_u.unite_elementaire(id_ue_nouv) {
-                for j in 0..composition_ancienne.len() {
-                    let id_ue_anc = composition_ancienne[j].0;
+                for j in 0..composition_propre.len() {
+                    let id_ue_anc = composition_propre[j].0;
                     if let Some(ue_anc) = biblio_u.unite_elementaire(id_ue_anc) {
                         if ue_nouv.id_grandeur == ue_anc.id_grandeur
                         // si un exposant est strictement negatif et l'autre strictement positif
-                        &&  composition_nouvelle[i].1 * composition_ancienne[j].1 < 0{
-                            if composition_nouvelle[i].1 > 0 {
-                                composition_nouvelle[i].1 -= 1;
-                                composition_ancienne[j].1 += 1;
-                                facteur *= ue_nouv.echelle/ue_anc.echelle;
-                            }
-                            else {
-                                composition_nouvelle[i].1 += 1;
-                                composition_ancienne[j].1 -= 1;
-                                facteur *= ue_anc.echelle/ue_nouv.echelle;
-                            }
+                        &&  composition_autre[i].1 * composition_propre[j].1 < 0{
+                            let diff = ( composition_propre[j].1 - composition_autre[i].1)/2;
+                            //if composition_autre[i].1 > 0 {
+                                composition_autre[i].1 += diff;
+                                composition_propre[j].1 -= diff;
+                                facteur *= (ue_nouv.echelle/ue_anc.echelle).powf(-diff as f32);
+                            //}
+                            /*else {
+                                composition_autre[i].1 += diff;
+                                composition_propre[j].1 -= diff;
+                                facteur *= (ue_anc.echelle/ue_nouv.echelle).powf(-diff as f32);
+                            }*/
                         }
                     }
                 }
@@ -283,11 +285,11 @@ impl Unite {
 
         let mut composition = Vec::new();
 
-        for (id, exp) in composition_ancienne {
+        for (id, exp) in composition_propre {
             if exp != 0 { composition.push((id, exp));}
         }
 
-        for (id, exp) in composition_nouvelle {
+        for (id, exp) in composition_autre {
             if exp != 0 { composition.push((id, exp));}
         }
         (Unite{composition}, facteur)

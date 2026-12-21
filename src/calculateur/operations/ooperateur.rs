@@ -36,10 +36,11 @@ impl OOperateur {
     pub(crate) fn essayer_egaliser_unite(&self, calc: &mut Calculateur, args: &Vec<usize>, res: &Vec<usize>, biblio_u:&BibliothequeUnite) {
         match self {
             OOperateur::Addition => essayer_egaliser_unite_tous_egaux(calc, args, res, biblio_u),
-            OOperateur::Soustraction => essayer_egaliser_unite_tous_egaux(calc, args, res, biblio_u),
+            OOperateur::Soustraction => essayer_egaliser_unite_soustraction(calc, args, res, biblio_u),
             OOperateur::Multiplication => essayer_egaliser_unite_multiplication(calc, args, res, biblio_u),
             OOperateur::Division => essayer_egaliser_unite_division(calc, args, res, biblio_u),
             OOperateur::Egalite => essayer_egaliser_unite_tous_egaux(calc, args, res, biblio_u),
         }
     }
 }
+

@@ -30,7 +30,17 @@ pub fn afficher_champ_entite<'a, F:Fn(EntiteMessage) -> Message + 'static + Copy
                     move |td| f( AttributMessage::ChangerType(td).en_entite_message(id_attr)))
                 ], false));
 
-    if let Some(DonneeBrut::Date(n)) = ce.valeur().contenu() {
+    colonne = colonne.push(ligne_selectionnable(None, iced::widget::row![
+                texte("unite", false),
+                champ_libre_droite("unite...", ce.valeur().unite().texte(), Some(move |nouvelle_unite| f(AttributMessage::ChangerUnite(nouvelle_unite).en_entite_message(id_attr))), ce.valeur().unite().defini(), None)
+                ], false));
+
+    colonne = colonne.push(ligne_selectionnable(None, iced::widget::row![
+                texte("valeur", false),
+                champ_libre_droite("valeur...", ce.valeur().valeur().texte(), Some(move |nouvelle_val| {f(AttributMessage::ChangerTexte(nouvelle_val).en_entite_message(id_attr))}), ce.valeur().valeur().defini(), None)
+                ], false));
+                
+    /*if let Some(DonneeBrut::Date(n)) = ce.valeur().contenu() {
         colonne = colonne.push(ligne_selectionnable(None, iced::widget::row![
                 texte("date", false),
                 champ_libre_droite("date...", ce.valeur().valeur().texte(), Some(move |nouvelle_val| {f(AttributMessage::ChangerTexte(nouvelle_val).en_entite_message(id_attr))}), ce.valeur().valeur().defini(), None)
@@ -75,7 +85,7 @@ pub fn afficher_champ_entite<'a, F:Fn(EntiteMessage) -> Message + 'static + Copy
 
         colonne = colonne.push(
         bouton_icone_centré("data/icones/plus.png", f(AttributMessage::AjouterEnregistrement.en_entite_message(id_attr)), String::from("Ajouter un nouveau point de controle"))
-    );
-    }
+        );
+    }*/
     widget::container(colonne)
 }

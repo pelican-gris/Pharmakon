@@ -7,7 +7,7 @@ pub trait DDonneeBrut {
     //fn valide(&self) -> bool;
     fn validité(&self) -> VDomaine;
 
-    fn affiner(&mut self, autre:&DonneeBrut);
+    fn affiner(&self, autre:&DonneeBrut) -> Option<DonneeBrut>;
     fn convertir(&self, facteur:f32) -> Option<DonneeBrut>;
 
     fn add(&self, autre:&DonneeBrut, domaine:&VDomaine) -> Option<DonneeBrut>;

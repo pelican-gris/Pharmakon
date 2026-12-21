@@ -149,6 +149,13 @@ impl Operateur {
             droite:vec![TypeDonneeCalc::Simple(TypeDonnee::Courbe)],
             resultats:vec![TypeDonneeCalc::Simple(TypeDonnee::Courbe)],
             operation:Operation::Operateur(OOperateur::Division)},
+            Operateur{
+            priorite:0, 
+            signe:Signe::creer('/'), 
+            gauche:vec![TypeDonneeCalc::Simple(TypeDonnee::Nombre)], 
+            droite:vec![TypeDonneeCalc::Simple(TypeDonnee::Nombre)],
+            resultats:vec![TypeDonneeCalc::Simple(TypeDonnee::Nombre)],
+            operation:Operation::Operateur(OOperateur::Division)},
             
         /*Operateur{priorite:1, signe:Signe::creer('-'), gauche:vec![TypeAtome::Texte], droite:vec![TypeAtome::Texte]},
         Operateur{priorite:0, signe:Signe::creer('='), gauche:vec![TypeAtome::Texte], droite:vec![TypeAtome::Texte]},

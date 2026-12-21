@@ -39,7 +39,10 @@ impl DDonneeBrut for DTexte {
         VDomaine::Univers
     }
     
-    fn affiner(&mut self, _:&super::DonneeBrut) {}
+    // on ne peut pas mieux affiner car on connait deja partout
+    fn affiner(&self, a:&DonneeBrut) -> Option<DonneeBrut>{
+        Some(DonneeBrut::Texte(self.clone()))
+    }
     
     fn add(&self, _autre:&super::DonneeBrut, _domaine:&VDomaine) -> Option<super::DonneeBrut> {
         None

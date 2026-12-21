@@ -158,16 +158,35 @@ impl BlocDonnee {
         None
     }
     
-    pub(crate) fn affiner(&mut self, d_r:&BlocDonnee , biblio_u: &BibliothequeUnite) {
-        todo!()
+    pub(crate) fn affiner(&mut self, d_b:&BlocDonnee , biblio_u: &BibliothequeUnite) {
+        /*if let Some(u_a) = self.unite.contenu()
+        && let Some(u_b) = d_b.unite.contenu() {
+            println!("unites : {:?} - {:?}", u_a, u_b);
+        }*/
+
+        if let Some(b) = d_b.contenu() 
+        && let Some(u_a) = self.unite.contenu()
+        && let Some(u_b) = d_b.unite.contenu()
+        && let Some(facteur) = biblio_u.essayer_convertir(1.0, u_b, u_a)
+        && let Some(bc) = b.convertir(facteur)
+        && biblio_u.grandeur(u_a) == biblio_u.grandeur(u_b) {
+            match self.contenu() {
+                Some(s) => {self.valeur = Parametre::creer_option(bc.synthese(None), s.affiner(&bc));},
+                None => {self.valeur = Parametre::creer(bc.synthese(None), bc);},
+            }
+        }
     }
     
     pub(crate) fn mul(&self, d_b: &BlocDonnee, biblio_u: &BibliothequeUnite, domaine: &VDomaine) -> Option<BlocDonnee> {
+        /*if let Some(u_a) = self.unite.contenu()
+        && let Some(u_b) = d_b.unite.contenu() {
+            println!("unites : {:?} - {:?}", u_a, u_b);
+        }*/
+        
         if let Some(a) = self.contenu()
         && let Some(b) = d_b.contenu() 
         && let Some(u_a) = self.unite.contenu()
-        && let Some(u_b) = d_b.unite.contenu()
-        && biblio_u.grandeur(u_a) == biblio_u.grandeur(u_b) {
+        && let Some(u_b) = d_b.unite.contenu() {
             
             let (u,f) = u_a.multiplier(u_b, biblio_u);
             let v= a.mul(&b, domaine)?.scale(f);
@@ -197,8 +216,7 @@ impl BlocDonnee {
         if let Some(a) = self.contenu()
         && let Some(b) = d_b.contenu() 
         && let Some(u_a) = self.unite.contenu()
-        && let Some(u_b) = d_b.unite.contenu()
-        && biblio_u.grandeur(u_a) == biblio_u.grandeur(u_b) {
+        && let Some(u_b) = d_b.unite.contenu() {
             
             let (u,f) = u_a.multiplier(&u_b.inverse(), biblio_u);
             let v= a.div(&b, domaine)?.scale(f);
@@ -225,6 +243,12 @@ impl BlocDonnee {
     }
     
     pub(crate) fn sub(&self, d_b: &BlocDonnee, biblio_u: &BibliothequeUnite, domaine: &VDomaine) -> Option<BlocDonnee> {
+        /*if let Some(u_a) = self.unite.contenu()
+        && let Some(u_b) = d_b.unite.contenu() {
+            println!("unites : {:?} - {:?}", u_a, u_b);
+        }
+        else {println!("unite ??!");}*/
+        
         if let Some(a) = self.contenu()
         && let Some(b) = d_b.contenu() 
         && let Some(u_a) = self.unite.contenu()
@@ -232,7 +256,7 @@ impl BlocDonnee {
         && let Some(facteur) = biblio_u.essayer_convertir(1.0, u_b, u_a) 
         && let Some(bs) = b.scale(facteur) {
             let v= a.sub(&bs, domaine);
-
+            println!("v : {:?}", v);
             match v {
                 Some(vr) => return Some(Self {
                     type_donnee: vr.type_donnee(),
@@ -249,8 +273,8 @@ impl BlocDonnee {
                     fiabilite: self.fiabilite.clone(),
                 }),
             }
-
         }
+
         None
     }
     

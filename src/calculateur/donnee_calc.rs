@@ -117,6 +117,7 @@ impl DonneeCalc {
                     DonneeBrut::Courbe(dcourbe) => dcourbe.unite().clone(),
                     _ => None,
                 }*/
+                //println!("unite : '{:?}'", d.unite().contenu().clone());
                 d.unite().contenu().clone()
             },
             DonneeCalc::Nombre(_, _) => Some(Unite::creer()),

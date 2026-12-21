@@ -1,5 +1,5 @@
 
-use crate::{calculateur::domaine_validite::*, corpus::donnee::{DonneeBrut, TypeDonnee, ddate::DDate, ddonnee::{DDonneeBrut, DEditable}, dtexte::DTexte, unite::{BibliothequeUnite, PossedeUnite}}};
+use crate::{calculateur::domaine_validite::*, corpus::donnee::{BlocDonnee, DonneeBrut, TypeDonnee, ddate::DDate, ddonnee::{DDonneeBrut, DEditable}, dtexte::DTexte, unite::{BibliothequeUnite, PossedeUnite}}};
 
 use super::unite::Unite;
 use serde::{Deserialize, Serialize};
@@ -39,8 +39,10 @@ impl DDonneeBrut for DNombre {
         VDomaine::Univers
     }
     
-    // on ne peut pas affiner car on connait deja partout
-    fn affiner(&mut self, a:&DonneeBrut) {}
+    // on ne peut pas mieux affiner car on connait deja partout
+    fn affiner(&self, a:&DonneeBrut) -> Option<DonneeBrut>{
+        Some(DonneeBrut::Nombre(self.clone()))
+    }
     
     fn add(&self, a:&DonneeBrut, domaine:&VDomaine) -> Option<DonneeBrut> {
         match a {
@@ -69,7 +71,7 @@ impl DDonneeBrut for DNombre {
     }
     
     fn convertir(&self, facteur:f32) -> Option<DonneeBrut> {
-        todo!()
+        Some(DonneeBrut::Nombre(self.scale_dn(facteur)))
     }
     
     fn mul(&self, a:&DonneeBrut, domaine:&VDomaine) -> Option<DonneeBrut> {
@@ -84,7 +86,7 @@ impl DDonneeBrut for DNombre {
     }
     
     fn div(&self, autre:&DonneeBrut, domaine:&VDomaine) -> Option<DonneeBrut> {
-        todo!()
+        self.mul(&autre.inverse()?, domaine)
     }
     
     fn inverse(&self) -> Option<DonneeBrut> {
