@@ -59,6 +59,7 @@ pub fn essayer_resoudre_somme(calc: &mut Calculateur, args: &Vec<usize>, res: &V
 }
 
 
+// TODO refactor
 pub fn essayer_egaliser_fsomme(calc: &mut Calculateur, args: &Vec<usize>, res: &Vec<usize>, biblio_u:&BibliothequeUnite) {
     let mut o_u = None;
 

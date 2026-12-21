@@ -146,7 +146,7 @@ impl DDonneeBrut for DonneeBrut {
         self.contenu().synthese_editable()
     }
 
-    fn convertir_type(&self, td: TypeDonnee, date_actuelle: Option<DDate>/*, bibliotheque:&BibliothequeUnite, date_actuelle:DDate*/) -> Option<DonneeBrut> {
+    fn convertir_type(&self, td: TypeDonnee, date_actuelle: Option<DDate>) -> Option<DonneeBrut> {
         self.contenu().convertir_type(td, date_actuelle)
     }
 
@@ -158,8 +158,8 @@ impl DDonneeBrut for DonneeBrut {
         self.contenu().affiner(autre)
     }
 
-    fn convertir(&self, facteur:f32) -> Option<DonneeBrut> {
-        self.contenu().convertir(facteur)
+    fn scale(&self, facteur:f32) -> Option<DonneeBrut> {
+        self.contenu().scale(facteur)
     }
 
     fn add(&self, autre:&DonneeBrut, domaine:&crate::calculateur::domaine_validite::VDomaine) -> Option<DonneeBrut> {
@@ -186,10 +186,6 @@ impl DDonneeBrut for DonneeBrut {
 
     fn inverse(&self) -> Option<DonneeBrut> {
         self.contenu().inverse()
-    }
-    
-    fn scale(&self, facteur : f32) -> Option<DonneeBrut> {
-        self.contenu().scale(facteur)
     }
 }
 

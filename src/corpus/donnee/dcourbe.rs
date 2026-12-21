@@ -10,6 +10,7 @@ use crate::corpus::donnee::fiabilite::NiveauFiabilite::D;
 use crate::corpus::donnee::{DonneeBrut, Parametre, TypeDonnee};
 use crate::corpus::donnee::ddonnee::DDonneeBrut;
 use crate::corpus::donnee::unite::{BibliothequeUnite, PossedeUnite, Unite};
+use crate::message::message::AttributMessage;
 
 use super::ddate::DDate;
 use super::dnombre::DNombre;
@@ -67,7 +68,7 @@ impl DDonneeBrut for DCourbe {
         }
     }
     
-    fn convertir(&self, facteur:f32) -> Option<DonneeBrut> {
+    fn scale(&self, facteur:f32) -> Option<DonneeBrut> {
         let mut r = DCourbe::creer();
 
         for (_,e) in &self.enregistrement {
@@ -99,7 +100,7 @@ impl DDonneeBrut for DCourbe {
                 let validite = self.validité();
 
                 if let Some((fin,_)) = self.ordre.last_key_value(){
-                    autre_enr.retain(|_,v| {if let Some(d) = v.date.contenu() {validite.contient_instant(d.en_nombre())} else {false}});
+                    autre_enr.retain(|_,v| {if let Some(d) = v.date.contenu() {!validite.contient_instant(d.en_nombre())} else {false}});
                 }
   
                 for (_,e) in autre_enr {
@@ -116,7 +117,7 @@ impl DDonneeBrut for DCourbe {
     }
     
     fn oppose(&self) -> Option<DonneeBrut> {
-        self.convertir(-1.0)
+        self.scale(-1.0)
     }
 
     fn sub(&self, autre_raw:&DonneeBrut, domaine:&VDomaine) -> Option<DonneeBrut> {
@@ -157,9 +158,6 @@ impl DDonneeBrut for DCourbe {
                     && let Some(pa) = self.pente(ts)
                     && let Some(pb) = autre.pente(ts) {
                         let date = DDate::depuis_nombre(ts);
-                        //let mut pc = PointCourbe::creer(date, va.add_dn(&vb), Interpolation::Pente);
-                        //pc.pente = pa+pb;
-                        // TODO : gerer interpolation somme
                         let id = r.ajouter_enregistrement(date, va.add_dn(&vb), Interpolation::Pente);
 
                         if let Some(e) = r.enregistrement.get_mut(&id) {
@@ -241,10 +239,6 @@ impl DDonneeBrut for DCourbe {
 
     fn synthese_editable(&self) -> bool {
         false
-    }
-    
-    fn scale(&self, facteur : f32) -> Option<DonneeBrut> {
-        todo!()
     }
 }
 
@@ -340,15 +334,15 @@ impl DCourbe {
     }
 
 
-    pub fn primitive(&self, val_init:DNombre,/*  unite:&Unite,*/ domaine:VDomaine, pas : i64, bibliotheque:&BibliothequeUnite) -> Self {
+    pub fn primitive(&self, val_init:DNombre, domaine:VDomaine, pas : i64, bibliotheque:&BibliothequeUnite) -> Self {
         let mut r = Self::creer();
         if let VDomaine::Temporel(debut, fin) = domaine {
             let mut points_clefs:BTreeSet<i64> = self.ordre.keys().clone().map(|a| *a).collect();
             points_clefs.retain(|k| domaine.contient_instant(*k));
 
             
-                points_clefs.insert(debut);
-                points_clefs.insert(fin);
+            points_clefs.insert(debut);
+            points_clefs.insert(fin);
             
 
             // on rajoute des clefs intermediaires
@@ -370,10 +364,16 @@ impl DCourbe {
 
             // et maintenant on crée juste la courbe
             let mut curseur = debut;
+            let mut val = val_init.clone();
             for pc in &points_clefs {
                 if let Some(v) =self.valeur(*pc, true) {
-                    r.ajouter_enregistrement(DDate::depuis_nombre(*pc), v.scale_dn((pc - curseur) as f32), Interpolation::Lineaire);
+                    //println!("V0 : {:?} - v {:?} - [{} -> {}]", val, v, curseur, pc);
+                    val = val.add_dn(&v.scale_dn((pc - curseur) as f32));
+                    //println!("V1 : {:?}", val);
+                    r.ajouter_enregistrement(DDate::depuis_nombre(*pc), val.clone(), Interpolation::Lineaire);
+                    
                     curseur = *pc;
+
                 }
             }
         }
@@ -448,6 +448,59 @@ impl DCourbe {
         Some(*self.ordre.last_key_value()?.0)
     }
 
+    pub(crate) fn actualiser(&mut self, message: AttributMessage, bibliotheque: &BibliothequeUnite, date_actuelle: Option<DDate>) {
+        match message {
+            AttributMessage::ChangerDateEnregistrement(id, date) => {
+                if let Some(e) = self.enregistrement.get_mut(&id){
+                    let ancienne_date = match e.date.contenu() {
+                        Some(a) => a.en_nombre(),
+                        None => 0,
+                    };
+
+                    e.changer_texte_date(date);
+
+                    let mut asuppr = false;
+                    if let Some(v) = self.ordre.get_mut(&ancienne_date) {
+                        v.retain(|k| k != &id);
+                        if v.len() == 0 {asuppr=true}
+                    }
+                    if asuppr {
+                        self.ordre.remove(&ancienne_date);
+                    }
+
+                    let nouvelle_date = match e.date.contenu() {
+                        Some(a) => a.en_nombre(),
+                        None => 0,
+                    };
+
+                    if let Some(v) = self.ordre.get_mut(&nouvelle_date) {
+                        v.push(id);
+                    }
+                    else {
+                        self.ordre.insert(nouvelle_date, vec![id]);
+                    }
+
+
+                    
+                }
+            },
+            AttributMessage::ChangerValeurEnregistrement(id, val) => {
+                if let Some(e) = self.enregistrement.get_mut(&id){
+                    e.changer_texte_valeur(val);
+                }
+            },
+            AttributMessage::ChangerInterpolationEnregistrement(id, interpolation) => {
+                if let Some(e) = self.enregistrement.get_mut(&id){
+                    e.changer_interpolation(interpolation);
+                }
+            },
+            AttributMessage::AjouterEnregistrement => {
+                self.ajouter_enregistrement(DDate::aujourdhui(), DNombre::creer(0.0), Interpolation::Lineaire);
+            },
+            _ => {}
+        }
+    }
+
     /*pub fn texte_unite(&self) -> &String {
         &self.texte_unite
     }
@@ -486,21 +539,7 @@ impl DCourbe {
         }
     }
     
-    pub(crate) fn ajouter_enregistrement_vierge(&mut self)  {
-        let dernier = self.enregistrement.last_key_value().clone();
-        if let Some((ts,dv)) = dernier {
-            let mut dv_mut = dv.clone();
-            dv_mut.changer_timestamp(dv_mut.timestamp() + 1);
-            self.enregistrement.insert(ts+1, dv_mut);
-        }
-        else {
-            let date = DDate::aujourdhui();
-
-            if let Some(ts) = date.en_nombre() {
-                self.enregistrement.insert(ts, PointCourbe::creer_depuis_date(date, 0.0));
-            }
-        }
-    }
+    
     
 
     

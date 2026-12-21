@@ -24,22 +24,57 @@ pub fn afficher_champ_entite<'a, F:Fn(EntiteMessage) -> Message + 'static + Copy
     let mut colonne:iced::widget::Column<'a,Message> = iced::widget::Column::new().spacing(5.0).padding(5.0);
 
     let id_attr = ce.id();
+
     colonne = colonne.push(ligne_selectionnable(None, iced::widget::row![
                 texte("type", false),
                 liste_deroulante(etat_liste_donnees,"type...", Some(&ce.valeur().type_donnee()), 
                     move |td| f( AttributMessage::ChangerType(td).en_entite_message(id_attr)))
                 ], false));
 
-    colonne = colonne.push(ligne_selectionnable(None, iced::widget::row![
-                texte("unite", false),
-                champ_libre_droite("unite...", ce.valeur().unite().texte(), Some(move |nouvelle_unite| f(AttributMessage::ChangerUnite(nouvelle_unite).en_entite_message(id_attr))), ce.valeur().unite().defini(), None)
-                ], false));
+    if ce.valeur().type_donnee().a_unite_texte() {
+        colonne = colonne.push(ligne_selectionnable(None, iced::widget::row![
+            texte("unite", false),
+            champ_libre_droite("unite...", ce.valeur().unite().texte(), Some(move |nouvelle_unite| f(AttributMessage::ChangerUnite(nouvelle_unite).en_entite_message(id_attr))), ce.valeur().unite().defini(), None)
+            ], false));
+    }
+    if ce.valeur().type_donnee().a_valeur_texte() {
+        colonne = colonne.push(ligne_selectionnable(None, iced::widget::row![
+            texte("valeur", false),
+            champ_libre_droite("valeur...", ce.valeur().valeur().texte(), Some(move |nouvelle_val| {f(AttributMessage::ChangerTexte(nouvelle_val).en_entite_message(id_attr))}), ce.valeur().valeur().defini(), None)
+            ], false));
+    }
 
-    colonne = colonne.push(ligne_selectionnable(None, iced::widget::row![
-                texte("valeur", false),
-                champ_libre_droite("valeur...", ce.valeur().valeur().texte(), Some(move |nouvelle_val| {f(AttributMessage::ChangerTexte(nouvelle_val).en_entite_message(id_attr))}), ce.valeur().valeur().defini(), None)
-                ], false));
-                
+    if let Some(DonneeBrut::Courbe(dc)) = ce.valeur().contenu(){
+        //for (ts,ids) in dc.ordre() {
+
+            for (id,_) in dc.enregistrement() {
+                if let Some(enr) = dc.enregistrement().get(id) {
+                    let id_e = *id;
+                    colonne = colonne.push(ligne_selectionnable(None, iced::widget::row![
+                        champ_libre_droite(
+                            "date", 
+                            enr.texte_date(), 
+                            Some(move |n_date| f(AttributMessage::ChangerDateEnregistrement(id_e,n_date).en_entite_message(id_attr))),
+                            enr.date.defini(),
+                            Some(id_e.to_string()+"D")),
+                        champ_libre_centre(
+                            "valeur", 
+                            enr.texte_valeur(), 
+                            Some(move |n_val| f(AttributMessage::ChangerValeurEnregistrement(id_e,n_val).en_entite_message(id_attr))),
+                            enr.valeur.defini(),
+                            Some(id_e.to_string()+"V")),
+                        liste_deroulante(etat_liste_interpolation,"interpolation...", Some(&enr.interpolation), 
+                            move |ti| f(AttributMessage::ChangerInterpolationEnregistrement(id_e, ti).en_entite_message(id_attr))),
+                    ], false));
+                }
+            }
+        //}
+
+        colonne = colonne.push(
+        bouton_icone_centré("data/icones/plus.png", f(AttributMessage::AjouterEnregistrement.en_entite_message(id_attr)), String::from("Ajouter un nouveau point de controle"))
+        );
+    }
+
     /*if let Some(DonneeBrut::Date(n)) = ce.valeur().contenu() {
         colonne = colonne.push(ligne_selectionnable(None, iced::widget::row![
                 texte("date", false),

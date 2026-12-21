@@ -68,7 +68,6 @@ impl DDonneeBrut for DDate {
     fn sub(&self, autre:&DonneeBrut, _domaine:&VDomaine) -> Option<DonneeBrut> {
         match autre {
             DonneeBrut::Date(rhs) => {
-                println!("RAS {}",self.en_nombre() - rhs.en_nombre());
                 Some(DonneeBrut::Nombre(DNombre::creer((self.en_nombre() - rhs.en_nombre()) as f32)))
             },
             _ => None
@@ -83,8 +82,11 @@ impl DDonneeBrut for DDate {
         true
     }
     
-    fn convertir(&self, facteur:f32) -> Option<DonneeBrut> {
-        None
+    fn scale(&self, facteur:f32) -> Option<DonneeBrut> {
+        if facteur == 1.0 {
+            Some(DonneeBrut::Date(self.clone()))
+        }
+        else {None}
     }
     
     fn mul(&self, autre:&DonneeBrut, domaine:&VDomaine) -> Option<DonneeBrut> {
@@ -97,13 +99,6 @@ impl DDonneeBrut for DDate {
     
     fn inverse(&self) -> Option<DonneeBrut> {
         None
-    }
-    
-    fn scale(&self, facteur : f32) -> Option<DonneeBrut> {
-        if facteur == 1.0 {
-            Some(DonneeBrut::Date(self.clone()))
-        }
-        else {None}
     }
 }
 
@@ -131,7 +126,7 @@ impl DDate {
 
     pub fn en_texte(&self) -> String{
         if let Some(d) = DateTime::from_timestamp(self.timestamp, 0) {
-            d.format("%d/%m/%y %H:%M").to_string()
+            d.format("%d/%m/%y %H:%M:%S").to_string()
         }
         else {
             String::new()

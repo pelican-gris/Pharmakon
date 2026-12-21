@@ -3,10 +3,12 @@ use iced::{Color, Length, Point, Rectangle, Renderer, Theme, mouse, widget};
 
 use crate::calculateur::donnee_calc::DonneeCalc;
 use crate::corpus::corpus::Identifiant;
+use crate::corpus::donnee::dcourbe::DCourbe;
 use crate::corpus::donnee::dcourbe::pointcourbe::PointCourbe;
 use crate::corpus::donnee::ddate::DDate;
 use crate::corpus::donnee::ddonnee::DDonneeBrut;
 use crate::corpus::donnee::donneebrut::DonneeBrut;
+use crate::corpus::donnee::typedonnee::TypeDonnee;
 use crate::corpus::registre::Registrable;
 use crate::projet::elements_graphiques::*;
 use crate::projet::styles;
@@ -178,68 +180,80 @@ impl<'a> canvas::Program<Message> for GrapheProgramme<'a> {
                             let t_fin = t_fin_d.en_nombre();
                             let mut chemin = Vec::new();
 
-                            match ce.valeur().contenu() {
-                                Some(DonneeBrut::Nombre(dnombre)) => {
-                                    let v = dnombre.valeur();
-                                        /*let chemin =  canvas::Path::line(
-                                            Point{x:0.0, y:bounds.height/2.0 - etat.zoom() * v - etat.scroll_vert},
-                                            Point{x:bounds.width, y:bounds.height/2.0 - etat.zoom() * v - etat.scroll_vert});
-                                        frame.stroke(&chemin, couleur);*/
-                                    chemin.push((t_debut_d.clone(), v));
-                                    chemin.push((t_fin_d.clone(), v));
+                            match ce.valeur().type_donnee() {
+
+                                TypeDonnee::Nombre => {
+                                    if let Some(DonneeBrut::Nombre(dnombre)) = ce.valeur().contenu() {
+                                        let v = dnombre.valeur();
+                                            /*let chemin =  canvas::Path::line(
+                                                Point{x:0.0, y:bounds.height/2.0 - etat.zoom() * v - etat.scroll_vert},
+                                                Point{x:bounds.width, y:bounds.height/2.0 - etat.zoom() * v - etat.scroll_vert});
+                                            frame.stroke(&chemin, couleur);*/
+                                        chemin.push((t_debut_d.clone(), v));
+                                        chemin.push((t_fin_d.clone(), v));
+                                    }
                                     
                                 },
-                                Some(DonneeBrut::Courbe(dcourbe_l)) => {
-                                    let mut dcourbe = dcourbe_l.clone();
-                                    if dcourbe_l.enregistrement().len() == 0 
+                                TypeDonnee::Courbe => {
+                                    let mut dcourbe = DCourbe::creer();
+
+                                    if let Some(DonneeBrut::Courbe(dcourbe_l)) = ce.valeur().contenu() {
+                                        dcourbe = dcourbe_l.clone();
+                                    }
+
+                                    if !ce.valeur().defini()
                                     && let Some (ref_cal) = ce.ref_calc() {
                                         if let Some(DonneeCalc::Simple(_, db)) = self.manager.calc.acceder(ref_cal) 
                                         && let Some(DonneeBrut::Courbe(dc)) = db.contenu(){
                                             dcourbe = dc.clone();
                                         }
                                     }
-                                    let mut o_precedent: Option<&PointCourbe> = None;
-                                    for (_, point_courbe) in dcourbe.enregistrement() {
-                                        if let Some(precedent) = o_precedent {
-                                            if let Some(pcd) = point_courbe.date.contenu().clone()
-                                            && let Some(prd) = precedent.date.contenu().clone()
-                                            && let Some(prv) = precedent.valeur.contenu().clone()
-                                            && let Some(pcv) = point_courbe.valeur.contenu().clone() {
-                                                match precedent.interpolation {
-                                                
-                                                    crate::corpus::donnee::dcourbe::Interpolation::Constant => {
-                                                        
-                                                            chemin.push((pcd.clone(), prv.valeur()));
-                                                            chemin.push((pcd.clone(), pcv.valeur()));
-                                                        
-                                                        
-                                                        //let chemin =  canvas::Path::line(Point{x:x1, y:y1}, Point{x:x1, y:y2});
-                                                        //frame.stroke(&chemin, couleur);
-                                                        //frame.fill_rectangle(Point{x:x1-2.0,y:y1-2.0}, Size { width: 4.0, height: 4.0 }, styles::BLEU_ROI);
-                                                    },
-                                                    crate::corpus::donnee::dcourbe::Interpolation::Lineaire => {
-                                                        chemin.push((pcd.clone(), pcv.valeur()));
-                                                    },
-                                                    crate::corpus::donnee::dcourbe::Interpolation::Pente => {
-                                                        chemin.push((pcd.clone(), prv.valeur() + precedent.pente * (pcd.clone().en_nombre() - prd.en_nombre()) as f32));
-                                                        chemin.push((pcd.clone(), pcv.valeur()));
 
-                                                        //let x3 = x1 + pente * (point_courbe.timestamp - precedent.timestamp) as f32;
-                                                        //let chemin =  canvas::Path::line(Point{x:x1, y:y1}, Point{x:x3, y:y2});
-                                                        //frame.stroke(&chemin, couleur);
-                                                        //frame.fill_rectangle(Point{x:x1-2.0,y:y1-2.0}, Size { width: 4.0, height: 4.0 }, styles::BLEU_ROI);
-                                                    },
+                                    let mut o_precedent: Option<&PointCourbe> = None;
+                                    for (_, ids) in dcourbe.ordre() {
+                                        if let Some(id) = ids.get(0)
+                                        && let Some(point_courbe) = dcourbe.enregistrement().get(id) {
+                                            if let Some(precedent) = o_precedent {
+                                                if let Some(pcd) = point_courbe.date.contenu().clone()
+                                                && let Some(prd) = precedent.date.contenu().clone()
+                                                && let Some(prv) = precedent.valeur.contenu().clone()
+                                                && let Some(pcv) = point_courbe.valeur.contenu().clone() {
+                                                    match precedent.interpolation {
+                                                    
+                                                        crate::corpus::donnee::dcourbe::Interpolation::Constant => {
+                                                            
+                                                                chemin.push((pcd.clone(), prv.valeur()));
+                                                                chemin.push((pcd.clone(), pcv.valeur()));
+                                                            
+                                                            
+                                                            //let chemin =  canvas::Path::line(Point{x:x1, y:y1}, Point{x:x1, y:y2});
+                                                            //frame.stroke(&chemin, couleur);
+                                                            //frame.fill_rectangle(Point{x:x1-2.0,y:y1-2.0}, Size { width: 4.0, height: 4.0 }, styles::BLEU_ROI);
+                                                        },
+                                                        crate::corpus::donnee::dcourbe::Interpolation::Lineaire => {
+                                                            chemin.push((pcd.clone(), pcv.valeur()));
+                                                        },
+                                                        crate::corpus::donnee::dcourbe::Interpolation::Pente => {
+                                                            chemin.push((pcd.clone(), prv.valeur() + precedent.pente * (pcd.clone().en_nombre() - prd.en_nombre()) as f32));
+                                                            chemin.push((pcd.clone(), pcv.valeur()));
+
+                                                            //let x3 = x1 + pente * (point_courbe.timestamp - precedent.timestamp) as f32;
+                                                            //let chemin =  canvas::Path::line(Point{x:x1, y:y1}, Point{x:x3, y:y2});
+                                                            //frame.stroke(&chemin, couleur);
+                                                            //frame.fill_rectangle(Point{x:x1-2.0,y:y1-2.0}, Size { width: 4.0, height: 4.0 }, styles::BLEU_ROI);
+                                                        },
+                                                    }
+                                                }
+                                                
+                                            }
+                                            else{
+                                                if let Some(pcd) = point_courbe.date.contenu()
+                                                && let Some(pcv) = point_courbe.valeur.contenu() {
+                                                    chemin.push((pcd.clone(), pcv.valeur()));
                                                 }
                                             }
-                                            
+                                            o_precedent = Some(point_courbe);
                                         }
-                                        else{
-                                            if let Some(pcd) = point_courbe.date.contenu()
-                                            && let Some(pcv) = point_courbe.valeur.contenu() {
-                                                chemin.push((pcd.clone(), pcv.valeur()));
-                                            }
-                                        }
-                                        o_precedent = Some(point_courbe);
                                     }
                                 },
                                 _ => {},

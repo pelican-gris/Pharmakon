@@ -27,6 +27,10 @@ impl<A> Parametre<A> {
         &self.contenu
     }
 
+    pub(crate) fn contenu_mut(&mut self) -> &mut Option<A> {
+        &mut self.contenu
+    }
+
     pub fn texte(&self) -> &String {
         &self.texte
     }
@@ -34,4 +38,6 @@ impl<A> Parametre<A> {
     pub fn defini(&self) -> bool {
         self.contenu.is_some()
     }
+    
+
 }

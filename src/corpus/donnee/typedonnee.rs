@@ -49,3 +49,23 @@ impl std::fmt::Display for TypeDonnee {
         }
     }
 }
+
+impl TypeDonnee {
+    pub fn a_unite_texte(&self) -> bool {
+        match self {
+            TypeDonnee::Texte => false,
+            TypeDonnee::Nombre => true,
+            TypeDonnee::Date => false,
+            TypeDonnee::Courbe => true,
+        }
+    }
+
+    pub fn a_valeur_texte(&self) -> bool {
+        match self {
+            TypeDonnee::Texte => true,
+            TypeDonnee::Nombre => true,
+            TypeDonnee::Date => true,
+            TypeDonnee::Courbe => false,
+        }
+    }
+}

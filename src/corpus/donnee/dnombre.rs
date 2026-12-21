@@ -70,7 +70,7 @@ impl DDonneeBrut for DNombre {
         false
     }
     
-    fn convertir(&self, facteur:f32) -> Option<DonneeBrut> {
+    fn scale(&self, facteur:f32) -> Option<DonneeBrut> {
         Some(DonneeBrut::Nombre(self.scale_dn(facteur)))
     }
     
@@ -91,10 +91,6 @@ impl DDonneeBrut for DNombre {
     
     fn inverse(&self) -> Option<DonneeBrut> {
         Some(DonneeBrut::Nombre(self.inverse_dn()?))
-    }
-    
-    fn scale(&self, facteur : f32) -> Option<DonneeBrut> {
-        Some(DonneeBrut::Nombre(self.scale_dn(facteur)))
     }
 }
 

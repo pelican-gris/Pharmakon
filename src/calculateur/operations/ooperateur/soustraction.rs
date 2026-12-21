@@ -22,10 +22,9 @@ pub fn essayer_resoudre_soustraction(calc: &mut Calculateur, args: &Vec<usize>, 
                 
                 let domaine = d_a.validité().intersection(&d_b.validité()).droite(&d_r.validité());
                 let od_r = d_a.sub(d_b, biblio_u, &domaine);
-                println!("A {}", od_r.is_some());
+
                 if let Some(d_r) = od_r
                 && let Some(DonneeCalc::Simple(_md_r_mut,d_r_mut)) = calc.acceder_mut(res[0]) {
-                    println!("B");
                     d_r_mut.affiner(&d_r, biblio_u);
                 }
             }

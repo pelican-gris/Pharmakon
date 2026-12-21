@@ -47,15 +47,19 @@ pub struct BlocDonnee {
 }
 
 impl BlocDonnee {
-    pub fn creer(db:DonneeBrut, unite_o:Option<Unite>, bibliotheque:&BibliothequeUnite, date_actuelle:DDate) -> Self {
-        let mut unite = Parametre::vide();
+    pub fn creer(db:DonneeBrut, unite_o:Option<Unite>, bibliotheque:&BibliothequeUnite, date_actuelle:Option<DDate>) -> Self {
+        let mut unite = Parametre::creer(String::new(), Unite::creer());
 
         if let Some(u) = unite_o {
-            unite = Parametre::creer_option(bibliotheque.unite_en_texte(&u), Some(u))
+            unite = Parametre::creer(bibliotheque.unite_en_texte(&u), u)
+        }
+
+        if db.type_donnee() == TypeDonnee::Date {
+            unite = Parametre::creer(bibliotheque.unite_en_texte(&bibliotheque.creer_unite_seconde()), bibliotheque.creer_unite_seconde());
         }
 
         Self { 
-            valeur: Parametre::creer(db.synthese(Some(date_actuelle)), db.clone()), 
+            valeur: Parametre::creer(db.synthese(date_actuelle), db.clone()), 
             unite, 
             source: Parametre::vide(), fiabilite: Parametre::vide(),
             type_donnee : db.type_donnee(), 
@@ -86,18 +90,21 @@ impl BlocDonnee {
     pub fn contenu(&self) -> &Option<DonneeBrut> {
         self.valeur.contenu()
     }
-    
+
+
     pub fn valeur(&self) -> &Parametre<DonneeBrut> {
         &self.valeur
     }
 
-    pub(crate) fn convertir_type(&self, type_donnee: TypeDonnee, bibliotheque:&BibliothequeUnite, date_actuelle:Option<DDate>) -> BlocDonnee {
-        let mut r = Parametre::vide();
-        if let Some(db) = self.valeur.contenu().clone()
-        && let Some(dbc) = db.convertir_type(type_donnee.clone(), date_actuelle.clone()) {
-            r = Parametre::creer(dbc.synthese(date_actuelle), dbc);
-        }
+    pub fn valeur_mut(&mut self) -> &mut Parametre<DonneeBrut> {
+        &mut self.valeur
+    }
 
+    pub(crate) fn convertir_type(&self, type_donnee: TypeDonnee, bibliotheque:&BibliothequeUnite, date_actuelle:Option<DDate>) -> BlocDonnee {
+        let mut base = DonneeBrut::creer(type_donnee.clone());
+
+        let mut r = Parametre::creer(base.synthese(date_actuelle.clone()), base);
+        
         Self { type_donnee, 
             valeur: r, 
             unite: self.unite.clone(), 
@@ -168,7 +175,7 @@ impl BlocDonnee {
         && let Some(u_a) = self.unite.contenu()
         && let Some(u_b) = d_b.unite.contenu()
         && let Some(facteur) = biblio_u.essayer_convertir(1.0, u_b, u_a)
-        && let Some(bc) = b.convertir(facteur)
+        && let Some(bc) = b.scale(facteur)
         && biblio_u.grandeur(u_a) == biblio_u.grandeur(u_b) {
             match self.contenu() {
                 Some(s) => {self.valeur = Parametre::creer_option(bc.synthese(None), s.affiner(&bc));},
@@ -242,13 +249,7 @@ impl BlocDonnee {
         None
     }
     
-    pub(crate) fn sub(&self, d_b: &BlocDonnee, biblio_u: &BibliothequeUnite, domaine: &VDomaine) -> Option<BlocDonnee> {
-        /*if let Some(u_a) = self.unite.contenu()
-        && let Some(u_b) = d_b.unite.contenu() {
-            println!("unites : {:?} - {:?}", u_a, u_b);
-        }
-        else {println!("unite ??!");}*/
-        
+    pub(crate) fn sub(&self, d_b: &BlocDonnee, biblio_u: &BibliothequeUnite, domaine: &VDomaine) -> Option<BlocDonnee> {      
         if let Some(a) = self.contenu()
         && let Some(b) = d_b.contenu() 
         && let Some(u_a) = self.unite.contenu()
@@ -256,7 +257,6 @@ impl BlocDonnee {
         && let Some(facteur) = biblio_u.essayer_convertir(1.0, u_b, u_a) 
         && let Some(bs) = b.scale(facteur) {
             let v= a.sub(&bs, domaine);
-            println!("v : {:?}", v);
             match v {
                 Some(vr) => return Some(Self {
                     type_donnee: vr.type_donnee(),
@@ -274,7 +274,6 @@ impl BlocDonnee {
                 }),
             }
         }
-
         None
     }
     
@@ -291,7 +290,13 @@ impl BlocDonnee {
     }
 
     pub fn defini(&self) -> bool {
-        self.valeur.contenu().is_some()
+        if let Some(c) = self.contenu() 
+        && c.validité().defini() {
+            true
+        }
+        else {
+            false
+        }
     }
     
     pub(crate) fn type_donnee(&self) -> TypeDonnee {
@@ -305,13 +310,16 @@ impl BlocDonnee {
             },
             //AttributMessage::ChangerSource (nouvelle_source) => self.source = nouvelle_source,
             AttributMessage::ChangerType(type_donnee) =>{
+                //self.convertir_type(type_donnee, bibliotheque, date_actuelle);
                 if let Some(c) = self.valeur.contenu() {
                     if let Some(cr) = c.convertir_type(type_donnee.clone(), date_actuelle.clone()) {
                         self.valeur = Parametre::creer(cr.synthese(date_actuelle), cr);
                         self.type_donnee = type_donnee;
                     }
                     else {
-                        self.valeur = Parametre::creer_option(String::new(), None);
+                        let mut base = DonneeBrut::creer(type_donnee.clone());
+
+                        self.valeur = Parametre::creer(base.synthese(date_actuelle.clone()), base);
                         self.type_donnee = type_donnee;
                     }
                 }
@@ -321,33 +329,16 @@ impl BlocDonnee {
             AttributMessage::ChangerUnite(texte) => {
                 self.unite = Parametre::creer_option(texte.clone(), bibliotheque.unite_depuis_texte(&texte));
             },
-            /*AttributMessage::ChangerDateEnregistrement(ts, sd) => {
-                if let DonneeBrut::Courbe(mut dc) = self.valeur.clone() {
-                    dc.changer_date_enregistrement(ts, sd);
-                    self.valeur = DonneeBrut::Courbe(dc);
+            AttributMessage::ChangerClef(_) => {},
+            _ => {
+                if let Some(DonneeBrut::Courbe(dc)) = self.valeur.contenu_mut() {
+                    dc.actualiser(message, bibliotheque, date_actuelle);
                 }
-            },
-            AttributMessage::ChangerValeurEnregistrement(ts, sv) => {
-                if let DonneeBrut::Courbe(mut dc) = self.valeur.clone() {
-                    dc.changer_valeur_enregistrement(ts, sv);
-                    self.valeur = DonneeBrut::Courbe(dc);
-                }
-            },
-            AttributMessage::AjouterEnregistrement => {
-                if let DonneeBrut::Courbe(mut dc) = self.valeur.clone() {
-                    dc.ajouter_enregistrement_vierge();
-                    self.valeur = DonneeBrut::Courbe(dc);
-                }
-            },
-            AttributMessage::ChangerInterpolationEnregistrement(ts, interpolation) => {
-                if let DonneeBrut::Courbe(mut dc) = self.valeur.clone() {
-                    dc.changer_interpolation(ts, interpolation);
-                    self.valeur = DonneeBrut::Courbe(dc);
-                }
-            },*/
-            _ => {}
+            }
         }
     }
+    
+    
     
 
 }

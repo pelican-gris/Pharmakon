@@ -123,7 +123,18 @@ impl Corpus {
         match message {
             CorpusMessage::ModeleMessage(id, modele_message) => {
                 if let Some(m) = self.modeles.get_mut(&id) {
-                    m.actualiser(modele_message, &self.bibliotheque_unite, self.date_actuelle.contenu().clone());
+                    m.actualiser(modele_message.clone(), &self.bibliotheque_unite, self.date_actuelle.contenu().clone());
+                    match modele_message {
+                        ModeleMessage::ChangerType(type_modele) => {
+                            if self.modele_base_entite == None && type_modele == TypeModele::Entite {
+                                self.modele_base_entite = Some(id);
+                            }
+                            if self.modele_base_lien == None && type_modele == TypeModele::Lien {
+                                self.modele_base_lien = Some(id);
+                            }
+                        }
+                        _ => {}
+                    }
                 }
             },
             CorpusMessage::EntiteMessage(id, entite_message) => {

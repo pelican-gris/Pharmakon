@@ -31,11 +31,11 @@ impl PointCourbe {
     }
 
     
-    fn changer_texte_date(&mut self, sd: String)  {
+    pub fn changer_texte_date(&mut self, sd: String)  {
         self.date = Parametre::creer_option(sd.clone(), DDate::depuis_texte(&sd));
     }
     
-    fn changer_texte_valeur(&mut self, sv: String) {
+    pub fn changer_texte_valeur(&mut self, sv: String) {
         self.valeur = Parametre::creer_option(sv.clone(), DNombre::depuis_texte(&sv));
     }
     
@@ -47,7 +47,7 @@ impl PointCourbe {
         self.date = Parametre::creer(date.synthese(None), date);
     }
     
-    fn changer_interpolation(&mut self, interpolation: Interpolation)  {
+    pub fn changer_interpolation(&mut self, interpolation: Interpolation)  {
         self.interpolation = interpolation;
     }
     

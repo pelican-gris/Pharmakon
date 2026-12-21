@@ -60,8 +60,11 @@ impl DDonneeBrut for DTexte {
         true
     }
     
-    fn convertir(&self, facteur:f32) -> Option<DonneeBrut> {
-        Some(DonneeBrut::Texte(self.clone()))
+    fn scale(&self, facteur:f32) -> Option<DonneeBrut> {
+        if facteur == 1.0 {
+            Some(DonneeBrut::Texte(self.clone()))
+        }
+        else {None}
     }
     
     fn mul(&self, autre:&DonneeBrut, domaine:&VDomaine) -> Option<DonneeBrut> {
@@ -73,10 +76,6 @@ impl DDonneeBrut for DTexte {
     }
     
     fn inverse(&self) -> Option<DonneeBrut> {
-        None
-    }
-    
-    fn scale(&self, facteur : f32) -> Option<DonneeBrut> {
         None
     }
 }
