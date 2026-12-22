@@ -38,7 +38,7 @@ pub fn titre<'a>(o_icone:Option<&str>, txt:&'a str) -> Container<'a, Message>{
     }
     else {
         container(row![space().width(25.0),
-        text("Modeles")
+        text(txt)
         .font(iced::Font { weight: iced::font::Weight::Bold, ..Default::default() })
         .size(TITRE_TAILLE_TEXTE)])
     }
@@ -132,6 +132,27 @@ pub fn champ_libre_gauche<'a, F:Fn(String) -> Message + 'a>(placeholder:&str, va
         r = r.id(idr);
     }
     r
+}
+
+pub fn bouton<'a, S:IntoFragment<'a>>(txt:S, action:Message, indication:String) -> Container<'a,Message> {
+    iced::widget::Container::new(
+        iced::widget::mouse_area(
+            iced::widget::button(
+                iced::widget::container(
+                    texte(txt, true)
+                )
+            .width(Length::Fill)
+            .align_x(iced::Alignment::Center)
+            .align_y(iced::Alignment::Center)
+            )
+            .padding(0.0)
+            .style(|_,_| styles::bouton_sans_fond())
+            .on_press(action)
+            .width(Length::Shrink)
+            .height(HAUTEUR_LIGNE)
+        ).on_enter(Message::ChangerMessagePiedDePage(Some(indication)))
+        .on_exit(Message::ChangerMessagePiedDePage(None))
+    )
 }
 
 pub fn bouton_icone<'a>(icone:&str, action:Message, indication:String) -> Container<'a,Message> {

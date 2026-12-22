@@ -205,32 +205,31 @@ impl<'de> MoteurVL<'de, EtatOutliner, EtatDurableVide> for MoteurOutliner {
                                 Message::CorpusMessage(CorpusMessage::AjouterSelectionOuDeselectionner(Identifiant::Carte(*id_c)))}
                             else {Message::CorpusMessage(CorpusMessage::Selectionner(Identifiant::Carte(*id_c)))};
             if nom.to_lowercase().contains(&etat.champ_recherche.to_lowercase()){
-                /*colonne = colonne.push(button(row![
-                    space().width(10.0),
-                    image("data/icones/fleche.png").height(25.0),
-                    text(nom)
-                    .wrapping(text::Wrapping::None)
-                    .font(iced::Font { weight: if manager.corpus.selection().contient(&Identifiant::Carte(*id_c)) {iced::font::Weight::Bold} else {iced::font::Weight::Normal}, ..Default::default() })])
-                    .width(iced::Length::Fill)
-                    .on_press(
-                            if manager.etat_clavier.shift_presse {
-                                Message::CorpusMessage(CorpusMessage::AjouterSelection(Identifiant::Carte(*id_c)))
-                            }
-                            else {
-                                Message::CorpusMessage(CorpusMessage::Selectionner(Identifiant::Carte(*id_c)))
-                            })
-                    .style(|_,_| bouton_sans_fond()));*/
                 colonne = colonne.push(ligne_selectionnable(Some(action), iced::widget::row![
                         texte(nom.clone(), selectionne)
                         ], manager.corpus.selection.contient(&Identifiant::Carte(*id_c))));
             }
         }
 
-        /*colonne = colonne.push(row![image("data/icones/bdd.png").height(25.0),
-        text("Sources").font(iced::Font { weight: iced::font::Weight::Bold, ..Default::default() })]);*/
-        colonne = colonne.push(titre(
+        colonne = colonne.push(titre_avec_bouton_icone(
             Some("data/icones/bdd.png"), 
-            "Sources"));
+            "Sources",
+            "data/icones/plus.png", 
+            Message::CorpusMessage(CorpusMessage::CreerSource), String::from("Ajouter une source externe")));
+
+
+        for (id_c,c) in manager.corpus.sources() {
+            let nom = c.nom();
+            let selectionne = manager.corpus.selection().contient(&Identifiant::Source(*id_c));
+            let action = if manager.etat_clavier.shift_presse {
+                                Message::CorpusMessage(CorpusMessage::AjouterSelectionOuDeselectionner(Identifiant::Source(*id_c)))}
+                            else {Message::CorpusMessage(CorpusMessage::Selectionner(Identifiant::Source(*id_c)))};
+            if nom.to_lowercase().contains(&etat.champ_recherche.to_lowercase()){
+                colonne = colonne.push(ligne_selectionnable(Some(action), iced::widget::row![
+                        texte(nom.clone(), selectionne)
+                        ], manager.corpus.selection.contient(&Identifiant::Source(*id_c))));
+            }
+        }
 
         container(iced::widget::column![
             row![/*text_input("recherche...", &etat.champ_recherche).on_input(move |a| Message::VLMessage(pane, VLMessage::OutlinerMessage(OutlinerMessage::ModifierRecherche(a)))),

@@ -17,7 +17,7 @@ pub trait Registrable {
     fn initialiser_reference_calculateur(&mut self);
 }
 
-#[derive(Clone, Serialize, Deserialize, Debug)]
+#[derive(Clone, Serialize, Deserialize, Debug, Default)]
 pub struct Registre<A:Registrable> {
     attributs:HashMap<usize, A>,
     // passer d'un String à une liste d'id

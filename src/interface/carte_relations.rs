@@ -2,7 +2,7 @@ mod carte_relations_extension;
 
 use iced::widget::combo_box::State;
 use iced::{Length, mouse, widget};
-use iced::widget::canvas;
+use iced::widget::{Row, canvas};
 use iced::{Color, Rectangle, Renderer, Theme, Point};
 //use iced::border::Radius;
 use iced::keyboard::Key;
@@ -77,19 +77,37 @@ impl<'de> MoteurVL<'de, EtatCarteRelation, EtatDurableCarteRelation> for MoteurC
         let carte = if let Some(idc) = etat_durable.id_carte {manager.corpus.cartes().get(&idc)} else {None};
         let ref_carte = if let Some(c) = carte {Some(&c.nomable())} else {None};
 
-        widget::container(
-            iced::widget::row![liste_deroulante(&etat.etat_liste_carte, 
+            let mut ligne = Row::new();
+
+            ligne = ligne.push(liste_deroulante(&etat.etat_liste_carte, 
                 "carte...", ref_carte, 
                 move |a| Message::VLMessage(pane, VLMessage::CarteRelationMessage(CarteRelationMessage::ChoisirCarte(a))))
-            .width(150.0),
-            iced::widget::space().width(10.0),
-            widget::button(widget::image(
+            .width(150.0));
+            ligne = ligne.push(iced::widget::space().width(10.0));
+
+            /*ligne = ligne.push(widget::button(widget::image(
                 if  etat_durable.mode_fantome {"data/icones/fantome_plein.png"}
                 else {"data/icones/fantome_vide.png"}).height(25.0))
             .style(|_,_| bouton_sans_fond())
             .padding(0.0)
-            .on_press(Message::VLMessage(pane, VLMessage::CarteRelationMessage(CarteRelationMessage::ModeFantome(!etat_durable.mode_fantome))))])
+            .on_press(Message::VLMessage(pane, VLMessage::CarteRelationMessage(CarteRelationMessage::ModeFantome(!etat_durable.mode_fantome)))));*/
+            ligne = ligne.push(bouton_icone(if  etat_durable.mode_fantome {"data/icones/fantome_plein.png"} else {"data/icones/fantome_vide.png"},
+                 Message::VLMessage(pane, VLMessage::CarteRelationMessage(CarteRelationMessage::ModeFantome(!etat_durable.mode_fantome))), 
+                 String::from("Masquer/Afficher les briques passives")));
+
+            if let Some(id_carte) = etat_durable.id_carte {
+                ligne = ligne.push(bouton_icone("data/icones/fleche_epaisse_blanche.png", CorpusMessage::AjouterSelectionACarte{id_carte}.en_message(), String::from("Ajouter les briques selectionnées à la carte")));
+                /*ligne = ligne.push(widget::button(widget::image("data/icones/fleche_epaisse_blanche_gauche.png"))
+                .style(|_,_| bouton_sans_fond())
+                .padding(0.0)
+                .on_press(CorpusMessage::EnleverSelectionDeLaCarte{id_carte}.en_message()));*/
+                    ligne = ligne.push(bouton_icone("data/icones/fleche_epaisse_blanche_gauche.png", CorpusMessage::EnleverSelectionDeLaCarte{id_carte}.en_message(), String::from("Retirer les briques selectionnées de la carte")));
+
+
             
+            }
+        
+         widget::container(ligne)
             
     }
 
@@ -162,6 +180,12 @@ impl<'a> canvas::Program<Message> for CarteRelationProgramme<'a> {
                                 Key::Character("l") => {
                                     if let Some(_position) = cursor.position_in(bounds) {
                                         return Some(widget::Action::publish(Message::CorpusMessage(CorpusMessage::CreerLienEntreBriquesSelectionnees)));
+                                    }
+                                },
+                                Key::Character("m") => {
+                                    if let Some(_position) = cursor.position_in(bounds)
+                                    && let Some(id_carte) = self.etat_durable_super.id_carte {
+                                        return Some(widget::Action::publish(CorpusMessage::EnleverSelectionDeLaCarte{id_carte}.en_message()));
                                     }
                                 },
                                 /*Key::Named(Named::Delete) => {

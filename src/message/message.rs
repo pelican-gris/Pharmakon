@@ -3,7 +3,10 @@ use crate::calculateur::calculateur::Calculateur;
 use crate::corpus::corpus::{Identifiant, IdNom};
 
 use crate::corpus::donnee::dcourbe::Interpolation;
+use crate::corpus::donnee::ddate::DDate;
 use crate::corpus::donnee::typedonnee::TypeDonnee;
+use crate::corpus::donnee::unite::BibliothequeUnite;
+use crate::corpus::entite::Entite;
 //use crate::donnee::selection::Selection;
 use crate::corpus::modele::{Modele, TypeModele};
 use crate::interface::vue_locale::VueType;
@@ -11,6 +14,9 @@ use crate::interface::vue_locale::VueType;
 use iced::keyboard::Key;
 use iced::widget::pane_grid;
 
+pub trait Actualisable<M> {
+    fn actualiser(&mut self, message:M, bibliotheque:&BibliothequeUnite, date_actuelle:Option<DDate>);
+}
 // literralement tous les messages qui se communiquent entre objets
 // c'est une logique de boite aux lettres un message peut indiquer un "pool intermediaire" puis un sous message
 // on rajoute quelques fonctions "utiles" pour simplifier la redaction sur des combinaisons classiques
@@ -64,6 +70,7 @@ pub fn mess_cera(id_entite:usize,id_attribut:usize, m:AttributMessage) -> Messag
 #[derive(Clone, Debug)]
 pub enum Message {
     SansAction,
+    Erreur(String),
     Todo,
     MessagesMultiples(Vec<Message>),
     CorpusMessage(CorpusMessage),
@@ -181,13 +188,18 @@ pub enum CorpusMessage {
     // id_a, id_b, id de l'entite "interne"
     LienMessage((usize, usize), usize, EntiteMessage),
     CarteMessage(usize, CarteMessage),
+    SourceMessage(usize, SourceMessage),
     CreerBriqueEtAjouterACarte{id_carte:usize, x:f32, y:f32},
+    AjouterSelectionACarte{id_carte:usize},
+    EnleverSelectionDeLaCarte{id_carte:usize},
     CreerBrique,
+    ImporterBrique(Entite),
     SupprimerSelection,
     CreerLienEntreBriquesSelectionnees,
     CreerModele,
-    ImporterModele(Modele),
+    //ImporterModele(Modele),
     CreerCarte,
+    CreerSource,
 
     Selectionner(Identifiant),
     Deselectionner(Identifiant),
@@ -265,6 +277,23 @@ pub enum CarteMessage {
 impl CarteMessage {
     pub fn en_message(&self, id:usize) -> Message {
         CorpusMessage::CarteMessage(id, self.clone()).en_message()
+    }
+}
+
+#[derive(Clone, Debug)]
+pub enum SourceMessage {
+    Renommer(String),
+    ChangerAdresseAPI(String),
+    AppelerAPI,
+    RetourAPI(String),
+    ChangerCheminBoucle(String),
+    MessageParametreSortie(RegistreMessage),
+    ChangerModele(usize),
+}
+
+impl SourceMessage {
+    pub fn en_message(&self, id:usize) -> Message {
+        CorpusMessage::SourceMessage(id, self.clone()).en_message()
     }
 }
 

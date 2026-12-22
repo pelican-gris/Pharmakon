@@ -38,10 +38,19 @@ pub fn afficher_champ_entite<'a, F:Fn(EntiteMessage) -> Message + 'static + Copy
             ], false));
     }
     if ce.valeur().type_donnee().a_valeur_texte() {
-        colonne = colonne.push(ligne_selectionnable(None, iced::widget::row![
+        if ce.synthese_editable() {
+            colonne = colonne.push(ligne_selectionnable(None, iced::widget::row![
+            texte("valeur", false),
+            texte(ce.valeur().valeur().texte().clone(), false)
+            ], false));
+        }
+        else{
+            colonne = colonne.push(ligne_selectionnable(None, iced::widget::row![
             texte("valeur", false),
             champ_libre_droite("valeur...", ce.valeur().valeur().texte(), Some(move |nouvelle_val| {f(AttributMessage::ChangerTexte(nouvelle_val).en_entite_message(id_attr))}), ce.valeur().valeur().defini(), None)
             ], false));
+        }
+        
     }
 
     if let Some(DonneeBrut::Courbe(dc)) = ce.valeur().contenu(){

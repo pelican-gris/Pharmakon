@@ -68,4 +68,13 @@ impl TypeDonnee {
             TypeDonnee::Courbe => false,
         }
     }
+    
+    pub(crate) fn synthese_editable(&self) -> bool {
+        match self {
+            TypeDonnee::Texte => true,
+            TypeDonnee::Nombre => false,
+            TypeDonnee::Date => false,
+            TypeDonnee::Courbe => false,
+        }
+    }
 }

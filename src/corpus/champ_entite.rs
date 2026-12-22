@@ -14,7 +14,7 @@ use crate::calculateur::donnee_calc::DonneeCalc;
 use crate::calculateur::domaine_validite::VDomaine;
 use crate::calculateur::calculateur::Calculateur;
 
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize, Debug)]
 pub struct ChampEntite {
     id:usize,
     //favori:bool,
@@ -102,5 +102,9 @@ impl ChampEntite {
         else {
             String::new()
         }
+    }
+    
+    pub(crate) fn synthese_editable(&self) -> bool {
+        return self.valeur.type_donnee().synthese_editable()
     }
 }

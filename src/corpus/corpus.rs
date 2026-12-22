@@ -1,5 +1,6 @@
 use std::collections::BTreeMap;
 
+use iced::Task;
 use serde::{Deserialize, Serialize};
 
 use crate::calculateur::contexte::Contexte;
@@ -15,6 +16,7 @@ use crate::corpus::donnee::unite::BibliothequeUnite;
 use crate::corpus::formule::Formule;
 use crate::corpus::modele::*;
 use crate::corpus::donnee::*;
+use crate::corpus::source::Source;
 use crate::message::message::*;
 use super::selection::*;
 use super::entite::Entite;
@@ -31,6 +33,7 @@ pub enum Identifiant {
     Carte(usize),
     Attribut(Box<Identifiant>, usize),
     NA,
+    Source(usize),
 }
 
 // utile pour les combos box & co : forme legere des infos minimales
@@ -92,6 +95,8 @@ pub struct Corpus {
     pub pas_de_temps :Parametre<DNombre>,
     //#[serde(default)]
     //pub compte_maillage :usize,
+    #[serde(default)]
+    pub sources:BTreeMap<usize, Source>
 }
 
 
@@ -116,10 +121,11 @@ impl Corpus {
             // exprimé en seconde
             pas_de_temps: Parametre::creer(String::from("10"),DNombre::creer(10.0)),
             //compte_maillage:0,
+            sources:BTreeMap::new(),
         }
     }
 
-    pub fn actualiser(&mut self, message:CorpusMessage) {
+    pub fn actualiser(&mut self, message:CorpusMessage) -> iced::Task<Message>{
         match message {
             CorpusMessage::ModeleMessage(id, modele_message) => {
                 if let Some(m) = self.modeles.get_mut(&id) {
@@ -153,21 +159,31 @@ impl Corpus {
                     c.actualiser(carte_message);
                 }
             }
+            CorpusMessage::SourceMessage(id, source_message) => {
+                if let Some(c) = self.sources.get_mut(&id) {
+                    return c.actualiser(source_message, &self.bibliotheque_unite, self.date_actuelle.contenu().clone());
+                }
+            }
             CorpusMessage::CreerBriqueEtAjouterACarte{x,y, id_carte} => {
                 // TODO : a modifier une fois que l'on a créé la notion de carte
                 if let Some(mbe) = self.modele_base_entite {
                     let id = self.ajouter_entite(mbe);
-                    if let Some(_e) = self.briques.get_mut(&id){
-                        self.relation_carte.connecter(id, id_carte, (x, y));
-                        self.selection.selectionner(Identifiant::Entite(id));
-                    }
-                    else{panic!("corpus/message/creerbrique");}
+
+                    self.relation_carte.connecter(id, id_carte, (x, y));
+                    self.selection.selectionner(Identifiant::Entite(id));
+                    
+                    //else{panic!("corpus/message/creerbrique");}
                 }
             },
             CorpusMessage::CreerBrique => {
                 if let Some(mbe) = self.modele_base_entite{
                     self.ajouter_entite(mbe);
                 }
+            },
+            CorpusMessage::ImporterBrique(entite) => {
+                
+                let id = self.importer_entite(entite);
+                self.selection.ajouter_selection(Identifiant::Entite(id));
             },
             CorpusMessage::CreerCarte => {
                 self.ajouter_carte();
@@ -195,8 +211,11 @@ impl Corpus {
                 let modele = Modele::creer_base();
                 self.ajouter_modele(modele);
             },
-            CorpusMessage::ImporterModele(modele) => {
+            /*CorpusMessage::ImporterModele(modele) => {
                 self.ajouter_modele(modele);
+            },*/
+            CorpusMessage::CreerSource => {
+                self.ajouter_source();
             },
             CorpusMessage::Selectionner(id) => {self.selection.selectionner(id)},
             CorpusMessage::Deselectionner(id) => {self.selection.deselectionner(id)},
@@ -238,7 +257,57 @@ impl Corpus {
                 todo!()
                 //self.pas_de_temps.changer_texte_unite(&s, &self.bibliotheque_unite);
             },
+            CorpusMessage::AjouterSelectionACarte { id_carte } => {
+                for id in self.selection.selection() {
+                    match id {
+                        Identifiant::Entite(id_e) => {
+                            let (mut x,mut y) = (0.0,0.0);
+                            let mut max_x = 0.0;
+
+                            // un petit code rapide pour eviter que les objets tombent les uns sur les autres
+                            let mut retry = true;
+                            while retry {
+                                retry = false;
+                                for (id_a, id_b) in self.relation_carte.connexions() {
+                                    // on recupere la positio,n d'une carte, on regarde si ça empiete sur l'emplacement visé
+                                    if let Some((lx,ly)) = self.relation_carte.attribut(id_a, id_b) {
+                                        if *lx >= x -150.0 && *lx <= x+150.0
+                                        && *ly >= y -150.0 && *ly <= y+150.0 {
+                                            retry = true;
+                                            break;
+                                        }
+                                    }
+                                }
+
+                                if retry {
+                                    x -= 300.0;
+                                    y += 300.0;
+                                    if x< 0.0 {
+                                        max_x +=300.0;
+                                        x = max_x;
+                                        y = 0.0;
+                                    }
+                                }
+                            }
+                            self.relation_carte.connecter(*id_e, id_carte, (x, y));
+                        },
+                        _ => {}
+                    }
+                }
+            },
+            CorpusMessage::EnleverSelectionDeLaCarte { id_carte } => {
+                for id in self.selection.selection() {
+                    match id {
+                        Identifiant::Entite(id_e) => {
+                            self.relation_carte.supprimer_connexion(*id_e, id_carte);
+                        },
+                        _=>{}
+                    }
+                }
+            },
         }
+
+        Task::none()
     }
 
     pub fn selection(&self) -> &Selection {
@@ -248,6 +317,13 @@ impl Corpus {
     fn ajouter_entite(&mut self, modele_id:usize) -> usize {
         self.id_maitre+=1;
         self.briques.insert(self.id_maitre, Entite::creer(self.id_maitre, modele_id));
+        self.id_maitre
+    }
+
+    fn importer_entite(&mut self, mut entite:Entite) -> usize {
+        self.id_maitre+=1;
+        entite.force_changer_id(self.id_maitre);
+        self.briques.insert(self.id_maitre, entite);
         self.id_maitre
     }
 
@@ -272,30 +348,34 @@ impl Corpus {
         self.id_maitre
     }
 
+    fn ajouter_source(&mut self) -> usize {
+        self.id_maitre+=1;
+        self.sources.insert(self.id_maitre, Source::creer(self.id_maitre));
+        self.id_maitre
+    }
+
+
     fn supprimer(&mut self, id:Identifiant) {
         match id {
             Identifiant::Entite(id) => {
                 // si c'est une entite, on supprime tous les liens s'y référents
                 self.relations_entre_entites.supprimer_connexion_avec(id);
-                if self.briques.contains_key(&id) {
-                    
-                    //self.liens.retain(|_,l| l.entite_a() != id && l.entite_b() != id);
-                    self.briques.remove(&id);
-                }
+                self.relation_carte.supprimer_connexion_avec(id);
+                self.briques.remove(&id);
             },
             Identifiant::Lien(id_a, id_b) => {
                 self.relations_entre_entites.supprimer_connexion(id_a, id_b);
             },
             Identifiant::Modele(id) => {
-                println!("suppression d'un modele");
-                if self.modeles.contains_key(&id) {
-                    self.modeles.remove(&id);
-                }
+                self.modeles.remove(&id);
             },
             Identifiant::Carte(_id) => {/*TODO!*/},
             Identifiant::NA => {/*TODO!*/},
             Identifiant::Attribut(_identifiant, _) => {/*TODO!*/},
             Identifiant::EntiteDeLien(_, _, _) => {/*TODO!*/},
+            Identifiant::Source(id) => {
+                self.sources.remove(&id);
+            }
         }
     }
 
@@ -325,6 +405,10 @@ impl Corpus {
 
     pub fn cartes(& self) -> &BTreeMap<usize, Carte> {
         &self.cartes
+    }
+
+    pub fn sources(& self) -> &BTreeMap<usize, Source> {
+        &self.sources
     }
 
     pub fn relation_carte(&self) -> &Relation<(f32,f32)> {

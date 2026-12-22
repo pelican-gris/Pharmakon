@@ -9,7 +9,7 @@ use crate::corpus::formule::Formule;
 use crate::message::message::EntiteMessage;
 use crate::message::message::LAttributSelection;
 
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize, Debug)]
 pub struct Entite {
     id:usize,
     modele_id:usize,
@@ -78,5 +78,9 @@ impl Entite {
     
     pub(crate) fn initialiser_reference_calculateur(&mut self)  {
         self.registre.initialiser_reference_calculateur();
+    }
+    
+    pub(crate) fn force_changer_id(&mut self, id: usize)  {
+        self.id = id;
     }
 }

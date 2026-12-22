@@ -72,6 +72,7 @@ impl Supervisor {
                 self.manager.calc = c;
             },
             Message::ChangerMessagePiedDePage(ms) => {self.manager.infos_pied_de_page.texte = ms},
+            Message::Erreur(e) => println!("Message d'erreur : {}", e),
         }
         Task::none()
     }
@@ -139,7 +140,7 @@ impl Manager {
     pub fn actualiser(&mut self, message:Message)  -> Task<Message>{
         match message {
             Message::CorpusMessage(corpus_message) => {
-                self.corpus.actualiser(corpus_message.clone());
+                return self.corpus.actualiser(corpus_message.clone());
             },
             Message::ClavierMessage(cm) => {
                 match cm {
