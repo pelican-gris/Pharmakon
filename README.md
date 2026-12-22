@@ -72,7 +72,7 @@ Le logiciel ne contient aucun historique (ctrl-Z). Le code étant basé par une 
 
 Les probabilités et les courbes de probabilités permettent de gérer des données incertaines. Leurs intégrations sont en cours.
 
-### Intégration de sources de données extérieures
+### Intégration de sources de données extérieures [en cours]
 
 Pistes envisagées :
 - Pouvoir intégrer l'accès à des API JSON
