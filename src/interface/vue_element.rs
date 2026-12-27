@@ -6,6 +6,7 @@ use crate::corpus::donnee::typedonnee::{self, TypeDonnee};
 use crate::corpus::entite::Entite;
 use crate::corpus::registre::Registrable;
 use crate::corpus::donnee::{self, dcourbe};
+use crate::corpus::source::ModeAPI;
 use crate::interface::vue_locale::*;
 use crate::interface::widget::affichable;
 //use crate::message::message::CorpusMessage::EntiteMessage;
@@ -18,6 +19,20 @@ use iced::{Length, Color};
 use iced::widget::combo_box::State;
 use iced::widget::pane_grid;
 
+mod ve_source;
+use ve_source::*;
+
+mod ve_carte;
+use ve_carte::*;
+
+mod ve_modele;
+use ve_modele::*;
+
+mod ve_brique;
+use ve_brique::*;
+
+mod ve_lien;
+use ve_lien::*;
 
 #[derive(Clone)]
 pub struct EtatVueElement {
@@ -26,6 +41,7 @@ pub struct EtatVueElement {
     pub etat_liste_type_modele : State<TypeModele>,
     pub etat_liste_type_donnee : State<TypeDonnee>,
     pub etat_liste_interpolation : State<Interpolation>,
+    pub etat_liste_mode_api : State<ModeAPI>,
     pub attributs_detailles : Vec<Identifiant>,
 }
 
@@ -37,6 +53,7 @@ impl EtatVueLocale for EtatVueElement {
             etat_liste_modele_liens:State::new(Vec::new()),
             etat_liste_type_modele:State::new(liste_tm),
             etat_liste_type_donnee:State::new(Vec::new()),
+            etat_liste_mode_api:State::new(Vec::new()),
             etat_liste_interpolation:State::new(dcourbe::interpolations()),
             attributs_detailles:Vec::new()
         }
@@ -54,6 +71,7 @@ impl EtatVueLocale for EtatVueElement {
         self.etat_liste_modele_entites = State::new(liste_me);
         self.etat_liste_modele_liens = State::new(liste_ml);
         self.etat_liste_type_modele = State::new(liste_tm);
+        self.etat_liste_mode_api = State::new(ModeAPI::modes());
     }
 
     fn actualiser(&mut self, message:VLMessage) {
@@ -122,290 +140,9 @@ fn ajouter_ligne_clef_fixe_valeur<'a>(colonne:iced::widget::Column<'a,Message>, 
         ])
 }
 
-fn afficher_source<'a>(_pane:pane_grid::Pane, id_s:usize,etat_vue_detaillee:&'a EtatVueElement, manager:&'a Manager) -> iced::widget::Container<'a, Message> {
-    let mut colonne:iced::widget::Column<'a,Message> = iced::widget::Column::new().spacing(5.0).padding(5.0);
-
-    let oc = manager.corpus.sources().get(&id_s);
-    if let Some(source) = oc {
-        let mut omodele = None;
-        if let Some(id_m) = source.modele_sortie() {
-            omodele = manager.corpus.modele(id_m);
-        }
-        
-        let nom_mod = match omodele {
-            Some(m) => Some(&m.nomable()),
-            None => None,
-        };
-
-        colonne = colonne.push(champ_libre_seul("nom", source.nom(), Some(|s| {SourceMessage::Renommer(s).en_message(source.id())}),true));
-    
-
-        colonne = colonne.push(titre(Some("data/icones/API.png"), "API"));
-
-        colonne = colonne.push(titre(None, "URL"));
-        colonne = colonne.push(champ_libre_seul("adresse API", source.adresse(), Some(|s| {SourceMessage::ChangerAdresseAPI(s).en_message(source.id())}), true));
-
-        colonne = colonne.push(titre(None, "Liste à parcourir"));
-        colonne = colonne.push(champ_libre_seul("Chemin boucle : xx.yyy.[...]", source.chemin_boucle(), Some(|s| {SourceMessage::ChangerCheminBoucle(s).en_message(source.id())}), true));
-
-        colonne = colonne.push(titre(Some("data/icones/modele.png"), "Sorties"));
-
-        colonne = colonne.push(titre(None, "Modèle"));
-
-        
-        colonne = colonne.push(liste_deroulante(&etat_vue_detaillee.etat_liste_modele_entites,"Modele...", nom_mod, 
-                move |nouveau_modele| SourceMessage::ChangerModele(nouveau_modele.id).en_message(id_s)));
-
-        colonne = colonne.push(titre(None, "Champs"));
-
-        for id_e in source.parametres_sorties().ordre_attributs() {
-            if let Some(e) = source.parametres_sorties().acceder_attribut(LAttributSelection::ParID(*id_e)) {
-                let clef = e.clef();
-                let action_clef = Some(|n| SourceMessage::MessageParametreSortie(RegistreMessage::AttributMessage(*id_e, AttributMessage::ChangerClef(n))).en_message(source.id()));
-                let val_texte = e.texte();
-                let action_valeur = Some(|n| SourceMessage::MessageParametreSortie(RegistreMessage::AttributMessage(*id_e, AttributMessage::ChangerTexte(n))).en_message(source.id()));
-
-                colonne = colonne.push(iced::widget::row![
-                    champ_libre_gauche("clef", clef, action_clef, true, None),
-                    champ_libre_droite("valeur", val_texte, action_valeur, true, None),
-                    bouton_icone("data/icones/croix.png", SourceMessage::MessageParametreSortie(RegistreMessage::SupprimerAttribut { id_attribut: *id_e }).en_message(source.id()), String::from("Supprimer le champ")),
-
-                ].align_y(iced::Alignment::Center));
-            }
-        }
-        colonne = colonne.push(bouton_icone_centré("data/icones/plus.png",SourceMessage::MessageParametreSortie(RegistreMessage::AjouterAttribut(String::new())).en_message(source.id()), String::from("Ajouter une sortie")));
-
-        colonne = colonne.push(bouton("Charger",  SourceMessage::AppelerAPI.en_message(source.id()), String::from("charger la source")))
-    }
-    iced::widget::container(iced::widget::scrollable(colonne))
-    .style(|_theme| iced::widget::container::background(Color::WHITE))
-    .width(Length::Fill)
-    .height(Length::Fill)
-}
-
-fn afficher_carte<'a>(_pane:pane_grid::Pane, id_c:usize,_etat_vue_detaillee:&'a EtatVueElement, manager:&'a Manager) -> iced::widget::Container<'a, Message> {
-    let mut colonne:iced::widget::Column<'a,Message> = iced::widget::Column::new().spacing(5.0).padding(5.0);
-
-    let oc = manager.corpus.cartes().get(&id_c);
-    if let Some(carte) = oc {
-        colonne = ajouter_ligne_clef_fixe_valeur(colonne, "nom".to_string(), carte.nom(), |s| {CarteMessage::Renommer(s).en_message(carte.id())});
-    }
-
-    iced::widget::container(iced::widget::scrollable(colonne))
-    .style(|_theme| iced::widget::container::background(Color::WHITE))
-    .width(Length::Fill)
-    .height(Length::Fill)
-}
-
-fn afficher_modele<'a>(_pane:pane_grid::Pane, id_modele:usize,etat_vue_detaillee:&'a EtatVueElement, manager:&'a Manager) -> iced::widget::Container<'a, Message> {
-    let om = manager.corpus.modele(id_modele);
-    let mut colonne:iced::widget::Column<'a,Message> = iced::widget::Column::new().spacing(5.0).padding(5.0);
 
 
-    if let Some(m) = om {
-        colonne = colonne.push(titre(Some("data/icones/modele.png"), "Modeles"));
 
-        colonne = colonne.push(
-            liste_deroulante(&etat_vue_detaillee.etat_liste_type_modele,"Type...", Some(&m.type_modele()), 
-            move |type_modele| Message::CorpusMessage(CorpusMessage::ModeleMessage(id_modele, ModeleMessage::ChangerType(type_modele)))));
-
-        colonne = colonne.push(iced::widget::space().height(20.0));
-        colonne = ajouter_ligne_clef_fixe_valeur(colonne, "nom".to_string(), m.nom(), move |nouveau_nom| ModeleMessage::ChangerNom{nouveau_nom}.en_message(id_modele));
-        colonne = ajouter_ligne_clef_fixe_valeur(colonne, "champ principal".to_string(), &m.nom_champ_principal().unwrap_or(String::new()), move |nom_clef| ModeleMessage::ChangerChampPrincipal{nom_clef}.en_message(id_modele));
-        colonne = ajouter_ligne_clef_fixe_valeur(colonne, "champ secondaire".to_string(), &m.nom_champ_secondaire().unwrap_or(String::new()), move |nom_clef| ModeleMessage::ChangerChampSecondaire{nom_clef}.en_message(id_modele));
-        colonne = ajouter_ligne_clef_fixe_valeur(colonne, "debut".to_string(), &m.nom_debut().unwrap_or(String::new()), move |nom_clef| ModeleMessage::ChangerChampDebut{nom_clef}.en_message(id_modele));
-        colonne = ajouter_ligne_clef_fixe_valeur(colonne, "fin".to_string(), &m.nom_fin().unwrap_or(String::new()), move |nom_clef| ModeleMessage::ChangerChampFin{nom_clef}.en_message(id_modele));
-        colonne = colonne.push(iced::widget::space().height(20.0));
-
-        colonne = colonne.push(iced::widget::row![
-                            iced::widget::text("rouge").width(150.0),
-                            iced::widget::slider(0.0..=255.0, 255.0*m.rouge(), move |f| {ModeleMessage::ChangerCouleur { canal: 0, valeur: f/255.0 }.en_message(id_modele)})
-                            ]);
-
-
-        colonne = colonne.push(iced::widget::row![
-                            iced::widget::text("vert").width(150.0),
-                            iced::widget::slider(0.0..=255.0, 255.0*m.vert(), move |f| ModeleMessage::ChangerCouleur { canal: 1, valeur: f/255.0 }.en_message(id_modele))
-                            ]);
-
-        colonne = colonne.push(iced::widget::row![
-                            iced::widget::text("bleu").width(150.0),
-                            iced::widget::slider(0.0..=255.0, 255.0*m.bleu(), move |f| ModeleMessage::ChangerCouleur { canal: 2, valeur: f/255.0 }.en_message(id_modele))
-                            ]);
-
-        let eltd = &etat_vue_detaillee.etat_liste_type_donnee;
-        colonne = colonne.push(titre(Some("data/icones/attribut.png"), "Attributs"));
-        for id_atr in m.champs().ordre_attributs() {
-            
-            let idat = *id_atr;
-            let o_atr = m.champs().acceder_attribut(LAttributSelection::ParID(*id_atr));
-
-            if let Some(atr) = o_atr {
-                colonne = colonne.push(ligne_selectionnable(None, iced::widget::row![
-                    champ_libre_gauche("nom", &atr.clef, Some(move |c| AttributMessage::ChangerClef(c).en_message_depuis_modele(idat, id_modele)), true, None),
-                    liste_deroulante(eltd, "type", Some(&atr.type_valeur), move |t| AttributMessage::ChangerType(t).en_message_depuis_modele(idat, id_modele)),
-                    bouton_icone("data/icones/croix.png",Message::Todo, String::from("Supprimer le champ")),
-                ], false));
-            }
-        }
-
-        colonne = colonne.push(bouton_icone_centré("data/icones/plus.png", RegistreMessage::AjouterAttribut(String::new()).en_message_depuis_modele(id_modele), String::from("Ajouter un champ")));
-
-        // les formules
-        colonne = colonne.push(titre(Some("data/icones/formule.png"), "Formules"));
-
-        let mut id_formule = 0;
-        for f in m.formules() {
-            let action = Some(move |nouvelle_formule| ModeleMessage::ChangerFormule(id_formule, nouvelle_formule).en_message(id_modele));
-            colonne = colonne.push(ligne_selectionnable(None, iced::widget::row![
-                champ_libre_seul("formule", f.formule(), action, true),
-                bouton_icone("data/icones/croix.png",ModeleMessage::SupprimerFormule(id_formule).en_message(id_modele), String::from("Suppriemr la formule"))
-            ], false));
-
-            id_formule+=1;
-        }
-
-        colonne = colonne.push(bouton_icone_centré("data/icones/plus.png",ModeleMessage::AjouterFormule.en_message(id_modele), String::from("Ajouter une formule")));
-
-    }
-    iced::widget::container(iced::widget::scrollable(colonne))
-    .style(|_theme| iced::widget::container::background(Color::WHITE))
-    .width(Length::Fill)
-    .height(Length::Fill)
-}
-
-fn afficher_lien<'a>(pane:pane_grid::Pane, id_a:usize, id_b:usize,etat_vue_detaillee:&'a EtatVueElement, manager:&'a Manager) -> iced::widget::Container<'a, Message> {
-    let mut colonne = iced::widget::Column::new().spacing(5.0).padding(5.0);
-
-    let oes = manager.corpus.lien(id_a, id_b);
-
-    if let Some(es) = oes {
-        for (id_e, e) in es {
-            let omodele = manager.corpus.modele(e.modele_id());
-            let nom_mod = match omodele {
-                Some(m) => Some(&m.nomable()),
-                None => None,
-            };
-            let id_entite = e.id();
-
-            // le selectionneur de modele
-            colonne = colonne.push(titre(Some("data/icones/modele.png"), "Modeles"));
-
-            colonne = colonne.push(liste_deroulante(&etat_vue_detaillee.etat_liste_modele_liens,"Modele...", nom_mod, 
-                    move |nouveau_modele| EntiteMessage::ChangerModele{id_modele:nouveau_modele.id}.en_message_depuis_lien(id_a, id_b, id_entite)));
-
-            // les attributs
-            colonne = colonne.push(iced::widget::space().height(10.0));
-            colonne = colonne.push(titre(Some("data/icones/attribut.png"), "Attributs"));
-            colonne = ajouter_attribut_dans_colonne(pane, colonne, e,Identifiant::EntiteDeLien(id_a, id_b, *id_e), etat_vue_detaillee, manager, move |me| {me.en_message_depuis_lien(id_a, id_b, id_entite)});
-        
-            // les formules
-            colonne = colonne.push(iced::widget::space().height(10.0));
-            colonne = colonne.push(titre(Some("data/icones/formule.png"), "Formules"));
-
-        
-            let mut id_formule = 0;
-            for f in e.formules() {
-                let action = Some(move |nouvelle_formule| EntiteMessage::ChangerFormule(id_formule, nouvelle_formule).en_message_depuis_lien(id_a, id_b, *id_e));
-                colonne = colonne.push(ligne_selectionnable(None, iced::widget::row![
-                    champ_libre_seul("formule", f.formule(), action, true),
-                    bouton_icone("data/icones/croix.png",EntiteMessage::SupprimerFormule(id_formule).en_message_depuis_lien(id_a, id_b, *id_e), String::from("Supprimer la formule"))
-                ], false));
-
-                id_formule+=1;
-            }
-            colonne = colonne.push(bouton_icone_centré("data/icones/plus.png",EntiteMessage::AjouterFormule.en_message_depuis_lien(id_a, id_b, *id_e), String::from("Ajouter une formule")));
-
-            colonne = colonne.push(titre(Some("data/icones/formule.png"), "Formules héritées"));
-
-        
-            if let Some(m) = manager.corpus.modele(e.modele_id()){
-                //let mut id_formule = 0;
-                for f in m.formules() {
-                    //let action = Some(move |nouvelle_formule| EntiteMessage::ChangerFormule(id_formule, nouvelle_formule).en_message_depuis_brique(id_brique));
-                    colonne = colonne.push(ligne_selectionnable(None, iced::widget::row![
-                        champ_libre_seul("formule", f.formule(), None as Option<Box<dyn Fn(String) -> Message + 'a>>, true)
-                    ], false));
-
-                    //id_formule+=1;
-                }
-            }
-        }
-    }
-    
-    iced::widget::container(iced::widget::scrollable(colonne))
-            .style(|_theme| iced::widget::container::background(Color::WHITE))
-            .width(Length::Fill)
-            .height(Length::Fill)
-}
-
-fn afficher_entite<'a>(pane:pane_grid::Pane, id_brique:usize,etat_vue_detaillee:&'a EtatVueElement, manager:&'a Manager) -> iced::widget::Container<'a, Message> {
-    let mut colonne = iced::widget::Column::new().spacing(5.0).padding(5.0);
-
-    let oe = manager.corpus.entite(id_brique);
-
-    if let Some(e) = oe {
-        let omodele = manager.corpus.modele(e.modele_id());
-        let nom_mod = match omodele {
-                Some(m) => Some(&m.nomable()),
-                None => None,
-            };
-
-        // ajout modele
-        /*colonne = colonne.push(iced::widget::row![iced::widget::image("data/icones/modele.png").height(25.0),
-        iced::widget::text("Modeles").font(iced::Font { weight: iced::font::Weight::Bold, ..Default::default() })]);*/
-        colonne = colonne.push(titre(Some("data/icones/modele.png"), "Modeles"));
-
-             // le selectionneur de modele
-        colonne = colonne.push(liste_deroulante(&etat_vue_detaillee.etat_liste_modele_entites,"Modele...", nom_mod, 
-                move |nouveau_modele| EntiteMessage::ChangerModele{id_modele:nouveau_modele.id}.en_message_depuis_brique(id_brique)));
-
-        // les attributs
-        colonne = colonne.push(iced::widget::space().height(10.0));
-        
-        /*colonne = colonne.push(iced::widget::row![iced::widget::image("data/icones/attribut.png").height(25.0),
-        iced::widget::text("Attributs").font(iced::Font { weight: iced::font::Weight::Bold, ..Default::default() })]); */
-        colonne = colonne.push(titre(Some("data/icones/attribut.png"), "Attributs"));
-        //colonne = colonne.push(iced::widget::text("Attributs").font(iced::Font { weight: iced::font::Weight::Bold, ..Default::default() }));
-        colonne = ajouter_attribut_dans_colonne(pane, colonne, e, Identifiant::Entite(id_brique), etat_vue_detaillee, manager, move | me| me.en_message_depuis_brique(id_brique));
-    
-        // les formules
-        colonne = colonne.push(iced::widget::space().height(10.0));
-        colonne = colonne.push(titre(Some("data/icones/formule.png"), "Formules"));
-
-    
-        let mut id_formule = 0;
-        for f in e.formules() {
-            let action = Some(move |nouvelle_formule| EntiteMessage::ChangerFormule(id_formule, nouvelle_formule).en_message_depuis_brique(id_brique));
-            colonne = colonne.push(ligne_selectionnable(None, iced::widget::row![
-                champ_libre_seul("formule", f.formule(), action, true),
-                bouton_icone("data/icones/croix.png",EntiteMessage::SupprimerFormule(id_formule).en_message_depuis_brique(id_brique), String::from("Supprimer la formule"))
-            ], false));
-
-            id_formule+=1;
-        }
-        colonne = colonne.push(bouton_icone_centré("data/icones/plus.png",EntiteMessage::AjouterFormule.en_message_depuis_brique(id_brique), String::from("Ajouter une formule")));
-
-        colonne = colonne.push(titre(Some("data/icones/formule.png"), "Formules héritées"));
-
-    
-        if let Some(m) = manager.corpus.modele(e.modele_id()){
-            let mut id_formule = 0;
-            for f in m.formules() {
-                //let action = Some(move |nouvelle_formule| EntiteMessage::ChangerFormule(id_formule, nouvelle_formule).en_message_depuis_brique(id_brique));
-                colonne = colonne.push(ligne_selectionnable(None, iced::widget::row![
-                    champ_libre_seul("formule", f.formule(), None as Option<Box<dyn Fn(String) -> Message + 'a>>, true)
-                ], false));
-
-                id_formule+=1;
-            }
-        }
-    }
-    iced::widget::container(iced::widget::scrollable(colonne))
-    .style(|_theme| iced::widget::container::background(Color::WHITE))
-    .width(Length::Fill)
-    .height(Length::Fill)
-}
 
 // f est la fonction qui permet de former le message de sorte que ça atteingne l'attribut
 pub fn ajouter_attribut_dans_colonne<'a, F:Fn(EntiteMessage) -> Message + 'static + Copy> (pane:pane_grid::Pane, 

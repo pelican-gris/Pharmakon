@@ -9,6 +9,7 @@ use crate::corpus::donnee::unite::BibliothequeUnite;
 use crate::corpus::entite::Entite;
 //use crate::donnee::selection::Selection;
 use crate::corpus::modele::{Modele, TypeModele};
+use crate::corpus::source::ModeAPI;
 use crate::interface::vue_locale::VueType;
 
 use iced::keyboard::Key;
@@ -216,6 +217,8 @@ pub enum CorpusMessage {
 
     ChangerValeurPas(String),
     ChangerUnitePas(String),
+
+    RelierBriqueEtDerniereBrique{id_brique_source:usize, id_lien:usize},
 }
 
 impl CorpusMessage {
@@ -285,10 +288,19 @@ pub enum SourceMessage {
     Renommer(String),
     ChangerAdresseAPI(String),
     AppelerAPI,
-    RetourAPI(String),
+    // le texte et l'ID de l'entité ayant généré l'entrée
+    RetourAPI(String, Option<usize>),
     ChangerCheminBoucle(String),
     MessageParametreSortie(RegistreMessage),
-    ChangerModele(usize),
+    ChangerModeleEntree(usize),
+    ChangerModeleSortie(usize),
+    UtiliserModeleEntree(bool),
+    MessageParametreEntree(RegistreMessage),
+    MessageParametreHeader(RegistreMessage),
+    RelierEntreeSortie(bool),
+    ChangerModeleLienEntreeSortie(usize),
+    ChangerModeAPI(ModeAPI),
+    ChangerCorpsRequete(String),
 }
 
 impl SourceMessage {

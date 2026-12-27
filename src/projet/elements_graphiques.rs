@@ -134,6 +134,22 @@ pub fn champ_libre_gauche<'a, F:Fn(String) -> Message + 'a>(placeholder:&str, va
     r
 }
 
+pub fn gros_bouton<'a, S:IntoFragment<'a>>(txt:S, action:Message, indication:String) -> Container<'a,Message> {
+    iced::widget::Container::new(
+        iced::widget::mouse_area(
+            iced::widget::button(
+                iced::widget::container(
+                    texte(txt, true)
+                )
+            .align_x(iced::Alignment::Center)
+            .align_y(iced::Alignment::Center)
+            )
+            .on_press(action)
+        ).on_enter(Message::ChangerMessagePiedDePage(Some(indication)))
+        .on_exit(Message::ChangerMessagePiedDePage(None))
+    )
+}
+
 pub fn bouton<'a, S:IntoFragment<'a>>(txt:S, action:Message, indication:String) -> Container<'a,Message> {
     iced::widget::Container::new(
         iced::widget::mouse_area(
@@ -152,6 +168,17 @@ pub fn bouton<'a, S:IntoFragment<'a>>(txt:S, action:Message, indication:String) 
             .height(HAUTEUR_LIGNE)
         ).on_enter(Message::ChangerMessagePiedDePage(Some(indication)))
         .on_exit(Message::ChangerMessagePiedDePage(None))
+    )
+}
+
+pub fn case_a_cocher<'a, S:IntoFragment<'a>, F:Fn(bool) -> Message + 'static>(est_coché:bool, txt:S, action:F) -> Container<'a,Message> {
+    iced::widget::Container::new(
+        row![
+            iced::widget::checkbox(est_coché)
+            .on_toggle(action),
+            space().width(10.0),
+            texte(txt, false),
+        ].align_y(iced::Alignment::Center)
     )
 }
 

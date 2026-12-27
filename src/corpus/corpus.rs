@@ -161,7 +161,7 @@ impl Corpus {
             }
             CorpusMessage::SourceMessage(id, source_message) => {
                 if let Some(c) = self.sources.get_mut(&id) {
-                    return c.actualiser(source_message, &self.bibliotheque_unite, self.date_actuelle.contenu().clone());
+                    return c.actualiser(source_message, &self.briques, &self.selection, &self.bibliotheque_unite, self.date_actuelle.contenu().clone());
                 }
             }
             CorpusMessage::CreerBriqueEtAjouterACarte{x,y, id_carte} => {
@@ -207,6 +207,11 @@ impl Corpus {
                     }
                 }
             },
+            CorpusMessage::RelierBriqueEtDerniereBrique { id_brique_source, id_lien } => {
+                if let Some(derniere_brique) = self.entite(self.id_maitre) {
+                    self.ajouter_lien(id_brique_source, self.id_maitre, id_lien);
+                }
+            }
             CorpusMessage::CreerModele => {
                 let modele = Modele::creer_base();
                 self.ajouter_modele(modele);
@@ -262,7 +267,7 @@ impl Corpus {
                     match id {
                         Identifiant::Entite(id_e) => {
                             let (mut x,mut y) = (0.0,0.0);
-                            let mut max_x = 0.0;
+                            /*let mut max_x = 0.0;
 
                             // un petit code rapide pour eviter que les objets tombent les uns sur les autres
                             let mut retry = true;
@@ -288,7 +293,7 @@ impl Corpus {
                                         y = 0.0;
                                     }
                                 }
-                            }
+                            }*/
                             self.relation_carte.connecter(*id_e, id_carte, (x, y));
                         },
                         _ => {}
@@ -305,6 +310,7 @@ impl Corpus {
                     }
                 }
             },
+            
         }
 
         Task::none()

@@ -45,7 +45,11 @@ pub fn dessiner_lien(id_a:usize, id_b:usize, id_carte:usize, corpus:&Corpus, fra
 
                 // le vecteur normalisé (pour la fleche et "ecarter")
                 let vecteur = iced::Vector{x:c2_r.x-c1_r.x,y:c2_r.y-c1_r.y};
-                let vect_norm = vecteur.mul(1.0/((vecteur.x*vecteur.x+vecteur.y*vecteur.y).sqrt()));
+                // petit risque de division par zero, on trouve un subterfuge
+                let mut vect_norm = vecteur.mul(1.0/((vecteur.x*vecteur.x+vecteur.y*vecteur.y).sqrt()));
+                if (vecteur.x*vecteur.x+vecteur.y*vecteur.y) == 0.0 {
+                    vect_norm =iced::Vector{x:1.0,y:0.0};
+                }
                 let vect_orth = iced::Vector{x:-vect_norm.y, y:vect_norm.x};
 
                 // tous les sous liens
