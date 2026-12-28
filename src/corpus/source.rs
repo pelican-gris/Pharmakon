@@ -535,8 +535,24 @@ impl MoteurJSON {
         // on recupere l'array qui nou interesse : la chaine texte indique jusqu'où il faut naviguer pour effectuer l'extraction
         for etape in chemin_boucle.split('.') {
             if !etape.is_empty() {
-                json_corps = json_corps.get(etape)
-                .ok_or(serde_json::Error::custom("Erreur durant l'analyse du JSON (CE1)"))?.clone();
+                if let Ok(i) = etape.parse::<usize>() {
+                    println!("A");
+                    let mut t = None;
+                    if let Some(t1) = json_corps.as_array() {
+                        println!("B");
+                        t = t1.get(i);
+                    }
+                    
+                    match t {
+                        Some(jc) => {json_corps = jc.clone();println!("C");},
+                        None => {json_corps = json_corps.get(etape)
+                    .ok_or(serde_json::Error::custom("Erreur durant l'analyse du JSON (CE1b)"))?.clone();},
+                    }
+                }
+                else{
+                    json_corps = json_corps.get(etape)
+                    .ok_or(serde_json::Error::custom("Erreur durant l'analyse du JSON (CE1a)"))?.clone();
+                }
             }
         }
         
@@ -566,9 +582,31 @@ impl MoteurJSON {
                     // où bien l'on renvoie une référence vers un champ d'entrée
                     
                     for etape in s.texte().split('.') {
-                        if let Some(ecl) = ec.get(etape) {
-                            ec = ecl.clone();
+                        if !etape.is_empty() {
+                            if let Ok(i) = etape.parse::<usize>() {
+                                println!("A");
+                                let mut t = None;
+                                if let Some(t1) = ec.as_array() {
+                                    println!("B");
+                                    t = t1.get(i);
+                                }
+                                
+                                match t {
+                                    Some(jc) => {ec = jc.clone();println!("C");},
+                                    None => {
+                                        if let Some(ecl) = ec.get(etape) {
+                                            ec = ecl.clone();
+                                        }
+                                    },
+                                }
+                            }
+                            else{
+                                if let Some(ecl) = ec.get(etape) {
+                                    ec = ecl.clone();
+                                }
+                            }
                         }
+                        
                     }
 
                     

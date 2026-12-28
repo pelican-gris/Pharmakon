@@ -120,9 +120,7 @@ pub(super) fn afficher_source<'a>(_pane:pane_grid::Pane, id_s:usize,etat_vue_det
         colonne = colonne.push(champ_libre_seul("adresse API", source.adresse(), Some(|s| {SourceMessage::ChangerAdresseAPI(s).en_message(source.id())}), true));
         colonne = colonne.push(champ_libre_seul("corps requete", source.corps_requete(), Some(|s| {SourceMessage::ChangerCorpsRequete(s).en_message(source.id())}), true));
 
-        colonne = colonne.push(titre(None, "Liste à parcourir"));
-        colonne = colonne.push(champ_libre_seul("Chemin boucle : xx.yyy.[...]", source.chemin_boucle(), Some(|s| {SourceMessage::ChangerCheminBoucle(s).en_message(source.id())}), true));
-
+        
         colonne = colonne.push(titre(None, "Header"));
 
         for id_e in source.parametres_header().ordre_attributs() {
@@ -143,6 +141,8 @@ pub(super) fn afficher_source<'a>(_pane:pane_grid::Pane, id_s:usize,etat_vue_det
 
         colonne = colonne.push(bouton_icone_centré("data/icones/plus.png",SourceMessage::MessageParametreHeader(RegistreMessage::AjouterAttribut(String::new())).en_message(source.id()), String::from("Ajouter une ligne de header")));
 
+        colonne = colonne.push(titre(None, "Liste à parcourir"));
+        colonne = colonne.push(champ_libre_seul("Chemin boucle : xx.yyy.[...]", source.chemin_boucle(), Some(|s| {SourceMessage::ChangerCheminBoucle(s).en_message(source.id())}), true));
 
         colonne = colonne.push(titre(Some("data/icones/modele.png"), "Sorties"));
 

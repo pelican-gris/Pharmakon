@@ -16,11 +16,10 @@ impl Serialize for Duo {
 
 impl PartialOrd for Duo {
     fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
-        match self.a.partial_cmp(&other.a) {
-            Some(core::cmp::Ordering::Equal) => {}
-            ord => return ord,
+        return match self.a.partial_cmp(&other.a) {
+            Some(core::cmp::Ordering::Equal) => {self.b.partial_cmp(&other.b)}
+            ord => ord,
         }
-        self.b.partial_cmp(&other.b)
     }
 }
 
@@ -124,8 +123,8 @@ impl<A> Relation<A> {
     }
     
     pub(crate) fn modifier_attribut(&mut self, a: usize, b: usize, v: A) {
-        if self.attributs.contains_key(&Duo{a,b}) {
-            self.attributs.insert(Duo{a,b}, v);
-        }
+        //if self.attributs.contains_key(&Duo{a,b}) {
+        self.attributs.insert(Duo{a,b}, v);
+        //}
     }
 }
