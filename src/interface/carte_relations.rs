@@ -1,7 +1,9 @@
 mod carte_relations_extension;
 
+use iced::border::Radius;
+use iced::widget::canvas::Cache;
 use iced::widget::combo_box::State;
-use iced::{Length, mouse, widget};
+use iced::{Length, Size, mouse, widget};
 use iced::widget::{Row, canvas};
 use iced::{Color, Rectangle, Renderer, Theme, Point};
 //use iced::border::Radius;
@@ -140,6 +142,7 @@ pub struct EtatCarteRelationProgramme {
     pub delta_y:f32,
     // exposant de la vue
     pub zoom_exp:f32,
+    pub cache:Cache,
 }
 
 pub fn vers_local(souris:&Point, etat:&EtatCarteRelationProgramme, bounds:&Rectangle) -> Point {
@@ -378,6 +381,8 @@ impl<'a> canvas::Program<Message> for CarteRelationProgramme<'a> {
             for (id_e,_) in self.manager.corpus.entites() {
                 dessiner_entite(*id_e, id_carte, &self.manager.corpus, &mut frame, self.etat_durable_super.mode_fantome);
             }
+
+            
         }
         else {
             // fond blanc

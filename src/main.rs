@@ -20,7 +20,7 @@ fn main() {
         icon:iced::window::icon::from_file(Path::new("./data/icones/pharmakon.png")).ok(),
         ..iced::window::Settings::default()})
     .settings(iced::Settings {
-            antialiasing: true,
+            //antialiasing: true,
             ..iced::Settings::default()
         })
     .subscription(Application::souscription)
