@@ -4,7 +4,7 @@ use iced::widget::{Container, pane_grid::Pane};
 use serde::{Deserialize, Serialize};
 
 use crate::application::supervisor::Manager;
-use crate::interface::carte_relations::*;
+use crate::interface::vue_carte_relations::*;
 use crate::interface::outliner::*;
 use crate::interface::vue_element::*;
 use crate::interface::vue_chrono::*;

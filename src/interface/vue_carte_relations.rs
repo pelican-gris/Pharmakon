@@ -15,7 +15,7 @@ use std::ops::{Sub,Mul};
 
 use crate::application::supervisor::Manager;
 use crate::corpus::corpus::{Identifiant, IdNom};
-use crate::interface::carte_relations::carte_relations_extension::*;
+use crate::interface::vue_carte_relations::carte_relations_extension::*;
 use crate::interface::vue_locale::*;
 use crate::message::message::*;
 use crate::corpus::registre::Registrable;
